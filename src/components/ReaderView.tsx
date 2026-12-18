@@ -3,6 +3,7 @@ import { AppSettings, DeckCard, DialectOption, LanguagePack, LanguageProgress, S
 import { resolveDialect, toneColorClass } from '../engine/text';
 import { speech } from '../engine/speech';
 import { IconCheck, IconChevronLeft, IconPlay, IconPlus, IconStop, IconVolume, IconX } from './Icons';
+import { getTodayPlan, recommendedStoryFor } from '../engine/dailyPlan';
 
 interface Props {
   pack: LanguagePack;
@@ -12,6 +13,7 @@ interface Props {
   initialStoryId?: string | null;
   onClearInitialStory: () => void;
   onMarkStoryRead: (storyId: string) => void;
+  onBackToPlan: () => void;
   onAddCustomCard: (card: DeckCard) => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
 }
@@ -24,6 +26,7 @@ export const ReaderView: React.FC<Props> = ({
   initialStoryId,
   onClearInitialStory,
   onMarkStoryRead,
+  onBackToPlan,
   onAddCustomCard,
   onUpdateSettings
 }) => {
@@ -44,9 +47,15 @@ export const ReaderView: React.FC<Props> = ({
     }
   }, [initialStoryId, pack.stories]);
 
+  // Close the open story only when the user switches language (not on first mount,
+  // which would cancel a story opened directly from Today's Plan).
+  const langRef = useRef(pack.meta.id);
   useEffect(() => {
-    setActiveStory(null);
-    stopReading();
+    if (langRef.current !== pack.meta.id) {
+      langRef.current = pack.meta.id;
+      setActiveStory(null);
+      stopReading();
+    }
   }, [pack.meta.id]);
 
   const stopReading = () => {
@@ -95,6 +104,9 @@ export const ReaderView: React.FC<Props> = ({
     setSavedIds((prev) => new Set(prev).add(id));
   };
 
+  const pick = recommendedStoryFor(progress, pack);
+  const readDoneToday = getTodayPlan(progress).readDone;
+
   if (!activeStory) {
     const stories = pack.stories.filter((s) => filterLevel === 'ALL' || s.level === filterLevel);
     return (
@@ -136,7 +148,8 @@ export const ReaderView: React.FC<Props> = ({
                     <span className="pill pill-accent">{story.level}</span>
                     <span className="pill">{story.category}</span>
                     <span className="pill">{story.readingMin} min</span>
-                    {read && <span className="pill pill-ok">Read</span>}
+                    {read && <span className="pill pill-ok" data-testid="story-read-badge">Read ✓</span>}
+                    {pick && pick.id === story.id && <span className="pill pill-today" data-testid="story-today-pick">Today's Pick</span>}
                   </div>
                   <div style={{ fontFamily: 'var(--font-serif)', fontSize: 19, fontWeight: 700 }}>{story.title}</div>
                   <div style={{ fontSize: 13.5, color: 'var(--text-muted)', marginTop: 2 }}>{story.subtitle}</div>
@@ -308,16 +321,28 @@ export const ReaderView: React.FC<Props> = ({
 
         <div className="divider" />
 
-        <div className="row-between">
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            Tap any word above to inspect & save
+        <div className="story-complete stack" data-testid="story-complete-box">
+          {!isRead ? (
+            <button
+              className="btn btn-primary btn-full"
+              onClick={() => onMarkStoryRead(activeStory.id)}
+              data-testid="mark-story-complete"
+            >
+              <IconCheck size={16} /> Mark Story Complete
+            </button>
+          ) : (
+            <>
+              <div className="story-complete-done" data-testid="story-completed-note">
+                <IconCheck size={18} /> Story complete{readDoneToday ? ' · Read step done for today' : ''}
+              </div>
+              <button className="btn btn-secondary btn-full" onClick={() => { stopReading(); onBackToPlan(); }} data-testid="story-back-to-plan">
+                Back to Today's Plan
+              </button>
+            </>
+          )}
+          <span style={{ fontSize: 12.5, color: 'var(--text-muted)', textAlign: 'center' }}>
+            Tap any word above to inspect & save it to Review
           </span>
-          <button
-            className={`btn btn-sm ${isRead ? 'btn-secondary' : 'btn-primary'}`}
-            onClick={() => onMarkStoryRead(activeStory.id)}
-          >
-            <IconCheck size={15} /> {isRead ? 'Completed' : 'Mark as Read'}
-          </button>
         </div>
       </div>
 

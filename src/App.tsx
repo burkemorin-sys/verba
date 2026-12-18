@@ -14,6 +14,15 @@ import {
 } from './engine/storage';
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
 import { speech } from './engine/speech';
+import {
+  addExtraReview,
+  ensureDailyPlan,
+  markPlanStep,
+  recordLabProgress,
+  recordReviewInPlan,
+  reviewStatus
+} from './engine/dailyPlan';
+import { LabDrillId } from './types';
 import { Header } from './components/Header';
 import { TabBar, TabId } from './components/TabBar';
 import { TodayView } from './components/TodayView';
@@ -90,6 +99,20 @@ export const App: React.FC = () => {
     speech.setStudentGender(studentGender);
   }, [studentGender]);
 
+  // Make sure today's finite review session exists (and resets each morning).
+  useEffect(() => {
+    const cur = getLangProgress(state, pack);
+    const next = ensureDailyPlan(cur, pack);
+    if (next !== cur) {
+      setState((prev) => {
+        const c = getLangProgress(prev, pack);
+        const n = ensureDailyPlan(c, pack);
+        if (n === c) return prev;
+        return { ...prev, languages: { ...prev.languages, [pack.meta.id]: n } };
+      });
+    }
+  });
+
   const updateLangProgress = (updater: (prev: ReturnType<typeof getLangProgress>) => ReturnType<typeof getLangProgress>) => {
     setState((prev) => {
       const cur = getLangProgress(prev, pack);
@@ -127,18 +150,8 @@ export const App: React.FC = () => {
     });
   };
 
-  const dueCount = useMemo(() => {
-    const now = Date.now();
-    const allCards = [...progress.customCards, ...pack.deck];
-    let due = 0;
-    let fresh = 0;
-    for (const c of allCards) {
-      const rec = progress.fsrs[c.id];
-      if (!rec) fresh++;
-      else if (rec.due <= now) due++;
-    }
-    return due + Math.min(fresh, 12);
-  }, [progress.customCards, progress.fsrs, pack.deck]);
+  // Tab badge shows how many cards are left in today's finite review session.
+  const dueCount = reviewStatus(ensureDailyPlan(progress, pack)).left;
 
   return (
     <div className="app-shell">
@@ -172,7 +185,7 @@ export const App: React.FC = () => {
                   const completed = cur.completedLessons.includes(lessonId)
                     ? cur.completedLessons
                     : [...cur.completedLessons, lessonId];
-                  return logDailyItems({ ...cur, completedLessons: completed }, Math.max(2, total), Math.max(2, correct));
+                  return markPlanStep(logDailyItems({ ...cur, completedLessons: completed }, Math.max(2, total), Math.max(2, correct)), 'lessonDone');
                 });
               }}
             />
@@ -209,8 +222,11 @@ export const App: React.FC = () => {
                   progress={progress}
                   audioSpeed={state.settings.audioSpeed}
                   showPinyin={state.settings.showPinyin}
+                  review={reviewStatus(progress)}
+                  onPracticeMore={() => updateLangProgress((cur) => addExtraReview(cur, pack, 10))}
+                  onBackToPlan={() => setTab('today')}
                   onRateCard={(rec: FSRSCardRecord, passed: boolean) =>
-                    updateLangProgress((cur) => upsertFsrsRecord(cur, rec, passed))
+                    updateLangProgress((cur) => recordReviewInPlan(upsertFsrsRecord(cur, rec, passed), rec.cardId))
                   }
                   onAddCustomCard={(card: DeckCard) =>
                     updateLangProgress((cur) => addCustomCard(cur, card))
@@ -229,9 +245,13 @@ export const App: React.FC = () => {
                   onMarkStoryRead={(storyId) =>
                     updateLangProgress((cur) => {
                       const list = cur.readStories.includes(storyId) ? cur.readStories : [...cur.readStories, storyId];
-                      return logDailyItems({ ...cur, readStories: list }, 2, 2);
+                      return markPlanStep(logDailyItems({ ...cur, readStories: list }, 2, 2), 'readDone');
                     })
                   }
+                  onBackToPlan={() => {
+                    setInitialStoryId(null);
+                    setTab('today');
+                  }}
                   onAddCustomCard={(card) => updateLangProgress((cur) => addCustomCard(cur, card))}
                   onUpdateSettings={updateSettings}
                 />
@@ -242,11 +262,14 @@ export const App: React.FC = () => {
                 <LabView
                   pack={pack}
                   dialect={dialect}
+                  progress={progress}
                   settings={state.settings}
                   initialSubTab={labSubTab}
                   onRecordTopic={(topic, correct) =>
                     updateLangProgress((cur) => logDailyItems(recordTopicAnswer(cur, topic, correct), 1, 0.3))
                   }
+                  onLabProgress={(drill: LabDrillId) => updateLangProgress((cur) => recordLabProgress(cur, pack, drill, 1))}
+                  onBackToPlan={() => setTab('today')}
                   onAddCustomCard={(card) => updateLangProgress((cur) => addCustomCard(cur, card))}
                   onCompleteRoleplay={(id) =>
                     updateLangProgress((cur) => {
@@ -301,6 +324,7 @@ export const App: React.FC = () => {
           onChangeStudentGender={(g) => setState((prev) => ({ ...prev, studentGender: g }))}
           onChangeVoice={(uri) => setVoiceForDialect(dialect.id, uri)}
           onOpenPlacement={() => setShowPlacement(true)}
+          onChangeReviewGoal={(g) => updateLangProgress((cur) => ensureDailyPlan({ ...cur, reviewGoal: g }, pack))}
           onOpenStudyFlow={() => {
             setShowSettings(false);
             setShowStudyFlow(true);

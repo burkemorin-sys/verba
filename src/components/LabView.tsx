@@ -12,6 +12,9 @@ import {
 import { checkTypedAnswer, resolveDialect } from '../engine/text';
 import { hasSpeechRecognition, speech, startRecognition } from '../engine/speech';
 import { IconCheck, IconChevronLeft, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
+import { LabDrillId, LanguageProgress } from '../types';
+import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
+import { DrillCompleteCard, RoundCounter } from './DrillComplete';
 
 export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay';
 
@@ -24,6 +27,9 @@ interface Props {
   onAddCustomCard: (card: DeckCard) => void;
   onCompleteRoleplay: (id: string) => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  progress: LanguageProgress;
+  onLabProgress: (drill: LabDrillId) => void;
+  onBackToPlan: () => void;
 }
 
 export const LabView: React.FC<Props> = ({
@@ -34,7 +40,10 @@ export const LabView: React.FC<Props> = ({
   onRecordTopic,
   onAddCustomCard,
   onCompleteRoleplay,
-  onUpdateSettings
+  onUpdateSettings,
+  progress,
+  onLabProgress,
+  onBackToPlan
 }) => {
   const defaultTab: LabSubTab = initialSubTab
     ? initialSubTab === 'conjugation' && !pack.conjugation.supported
@@ -45,6 +54,8 @@ export const LabView: React.FC<Props> = ({
     : 'grammar';
 
   const [subTab, setSubTab] = useState<LabSubTab>(defaultTab);
+  const todayDrill = todaysLabDrill(pack);
+  const plan = getTodayPlan(progress);
 
   useEffect(() => {
     if (initialSubTab) {
@@ -95,16 +106,27 @@ export const LabView: React.FC<Props> = ({
             Roleplay
           </button>
         </div>
+        <div className="lab-today-strip" data-testid="lab-today-strip">
+          <span className="pill pill-today">Today's Pick</span>
+          <span>{LAB_DRILL_LABEL[todayDrill]}</span>
+          {plan.labDone ? (
+            <span className="pill pill-ok" data-testid="lab-done-today">Done today ✓</span>
+          ) : (
+            <span className="lab-today-count" data-testid="lab-today-count">
+              {Math.min(plan.labProgress, LAB_DRILL_TARGET[todayDrill])} / {LAB_DRILL_TARGET[todayDrill]}
+            </span>
+          )}
+        </div>
       </div>
 
       {subTab === 'conjugation' && pack.conjugation.supported && (
-        <ConjugationPanel pack={pack} dialect={dialect} audioSpeed={settings.audioSpeed} onRecordTopic={onRecordTopic} />
+        <ConjugationPanel pack={pack} dialect={dialect} audioSpeed={settings.audioSpeed} onRecordTopic={onRecordTopic} plan={plan} isToday={todayDrill === 'conjugation'} onLabProgress={onLabProgress} onBackToPlan={onBackToPlan} />
       )}
       {subTab === 'grammar' && (
-        <GrammarDrillsPanel pack={pack} dialect={dialect} onRecordTopic={onRecordTopic} />
+        <GrammarDrillsPanel pack={pack} dialect={dialect} onRecordTopic={onRecordTopic} plan={plan} isToday={todayDrill === 'grammar'} onLabProgress={onLabProgress} onBackToPlan={onBackToPlan} />
       )}
       {subTab === 'shadowing' && (
-        <ShadowingPanel pack={pack} dialect={dialect} settings={settings} onUpdateSettings={onUpdateSettings} />
+        <ShadowingPanel pack={pack} dialect={dialect} settings={settings} onUpdateSettings={onUpdateSettings} plan={plan} isToday={todayDrill === 'shadowing'} onLabProgress={onLabProgress} onBackToPlan={onBackToPlan} />
       )}
       {subTab === 'roleplay' && (
         <RoleplayPanel
@@ -113,6 +135,10 @@ export const LabView: React.FC<Props> = ({
           audioSpeed={settings.audioSpeed}
           onAddCustomCard={onAddCustomCard}
           onCompleteRoleplay={onCompleteRoleplay}
+          plan={plan}
+          isToday={todayDrill === 'roleplay'}
+          onLabProgress={onLabProgress}
+          onBackToPlan={onBackToPlan}
         />
       )}
     </div>
@@ -125,7 +151,15 @@ const ConjugationPanel: React.FC<{
   dialect: DialectOption;
   audioSpeed: 0.75 | 1.0 | 1.2;
   onRecordTopic: (topic: string, correct: boolean) => void;
-}> = ({ pack, dialect, audioSpeed, onRecordTopic }) => {
+  plan: ReturnType<typeof getTodayPlan>;
+  isToday: boolean;
+  onLabProgress: (drill: LabDrillId) => void;
+  onBackToPlan: () => void;
+}> = ({ pack, dialect, audioSpeed, onRecordTopic, plan, isToday, onLabProgress, onBackToPlan }) => {
+  const [roundDone, setRoundDone] = useState(0);
+  const [roundCorrect, setRoundCorrect] = useState(0);
+  const [showComplete, setShowComplete] = useState(false);
+  const ROUND = 5;
   const cfg = pack.conjugation;
   const tenses = Object.keys(cfg.tenseLabels) as TenseId[];
   const [selectedTense, setSelectedTense] = useState<TenseId>(tenses[0] || 'present');
@@ -170,6 +204,9 @@ const ConjugationPanel: React.FC<{
     const ok = status !== 'wrong';
     setResult({ status, answer: expected });
     setStreak((s) => (ok ? s + 1 : 0));
+    setRoundDone((n) => n + 1);
+    if (ok) setRoundCorrect((n) => n + 1);
+    onLabProgress('conjugation');
     onRecordTopic(`Conjugation: ${cfg.tenseLabels[selectedTense] || selectedTense}`, ok);
   };
 
@@ -198,7 +235,17 @@ const ConjugationPanel: React.FC<{
         </div>
       </div>
 
-      {inputMode === 'table' ? (
+      {showComplete ? (
+        <DrillCompleteCard
+          summary={'You answered ' + ROUND + ' conjugation prompts (' + roundCorrect + ' correct).' + (isToday && plan.labDone ? " Today's Lab step is done." : '')}
+          onBackToPlan={onBackToPlan}
+          onKeepGoing={() => {
+            setShowComplete(false);
+            setRoundDone(0);
+            setRoundCorrect(0);
+          }}
+        />
+      ) : inputMode === 'table' ? (
         <div className="card stack">
           <div className="row-between">
             <select
@@ -246,6 +293,7 @@ const ConjugationPanel: React.FC<{
             <span className="pill pill-accent">{cfg.tenseLabels[selectedTense]} · {dialect.shortLabel}</span>
             <span className="pill">Streak: {streak}</span>
           </div>
+          <RoundCounter label="This round" done={roundDone} total={ROUND} testId="conj-round" />
 
           <div style={{ padding: '10px 0 4px' }}>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Conjugate ({verb.english})</div>
@@ -320,8 +368,16 @@ const ConjugationPanel: React.FC<{
                 >
                   <IconVolume size={16} /> Listen
                 </button>
-                <button className="btn btn-primary" style={{ flex: 1 }} onClick={nextPrompt}>
-                  Next Verb
+                <button
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    nextPrompt();
+                    if (roundDone >= ROUND) setShowComplete(true);
+                  }}
+                  data-testid="conj-next"
+                >
+                  {roundDone >= ROUND ? 'Finish Round' : 'Next Verb'}
                 </button>
               </div>
             </>
@@ -337,8 +393,16 @@ const GrammarDrillsPanel: React.FC<{
   pack: LanguagePack;
   dialect: DialectOption;
   onRecordTopic: (topic: string, correct: boolean) => void;
-}> = ({ pack, dialect, onRecordTopic }) => {
+  plan: ReturnType<typeof getTodayPlan>;
+  isToday: boolean;
+  onLabProgress: (drill: LabDrillId) => void;
+  onBackToPlan: () => void;
+}> = ({ pack, dialect, onRecordTopic, plan, isToday, onLabProgress, onBackToPlan }) => {
   const [activeMod, setActiveMod] = useState<GrammarDrillModule | null>(null);
+  const [roundAnswered, setRoundAnswered] = useState(0);
+  const [roundCorrect, setRoundCorrect] = useState(0);
+  const [showComplete, setShowComplete] = useState(false);
+  const ROUND = 5;
   const [qIdx, setQIdx] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState(0);
@@ -397,7 +461,22 @@ const GrammarDrillsPanel: React.FC<{
         </div>
       )}
 
-      {finished ? (
+      {showComplete || (finished && roundAnswered > 0 && showComplete) ? (
+        <DrillCompleteCard
+          summary={'You answered ' + roundAnswered + ' grammar questions (' + roundCorrect + ' correct).' + (isToday && plan.labDone ? " Today's Lab step is done." : '')}
+          onBackToPlan={onBackToPlan}
+          onKeepGoing={() => {
+            setShowComplete(false);
+            setRoundAnswered(0);
+            setRoundCorrect(0);
+            if (finished) {
+              setQIdx(0);
+              setPicked(null);
+              setScore(0);
+            }
+          }}
+        />
+      ) : finished ? (
         <div className="card stack" style={{ textAlign: 'center', padding: 26 }}>
           <h2 className="page-title" style={{ margin: 0 }}>Drill Complete</h2>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>
@@ -425,6 +504,7 @@ const GrammarDrillsPanel: React.FC<{
             </span>
             <span className="pill">Score: {score}</span>
           </div>
+          <RoundCounter label="Today's round" done={roundAnswered} total={ROUND} testId="grammar-round" />
           <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{resolveDialect(q.prompt, dialect.id)}</div>
           {q.sentence && (
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: 21, fontWeight: 600 }}>
@@ -450,6 +530,9 @@ const GrammarDrillsPanel: React.FC<{
                     const ok = idx === q.correctIndex;
                     if (ok) setScore((s) => s + 1);
                     onRecordTopic(activeMod.title, ok);
+                    setRoundAnswered((n) => n + 1);
+                    if (ok) setRoundCorrect((n) => n + 1);
+                    onLabProgress('grammar');
                   }}
                 >
                   {opt}
@@ -465,12 +548,14 @@ const GrammarDrillsPanel: React.FC<{
               </div>
               <button
                 className="btn btn-primary btn-full"
+                data-testid="grammar-next"
                 onClick={() => {
                   setQIdx((i) => i + 1);
                   setPicked(null);
+                  if (roundAnswered >= ROUND) setShowComplete(true);
                 }}
               >
-                {qIdx + 1 < activeMod.questions.length ? 'Next Question' : 'See Results'}
+                {roundAnswered >= ROUND ? 'Finish Round' : qIdx + 1 < activeMod.questions.length ? 'Next Question' : 'See Results'}
               </button>
             </>
           )}
@@ -486,7 +571,13 @@ const ShadowingPanel: React.FC<{
   dialect: DialectOption;
   settings: AppSettings;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
-}> = ({ pack, dialect, settings, onUpdateSettings }) => {
+  plan: ReturnType<typeof getTodayPlan>;
+  isToday: boolean;
+  onLabProgress: (drill: LabDrillId) => void;
+  onBackToPlan: () => void;
+}> = ({ pack, dialect, settings, onUpdateSettings, plan, isToday, onLabProgress, onBackToPlan }) => {
+  const [shadowDone, setShadowDone] = useState(0);
+  const [showComplete, setShowComplete] = useState(false);
   const [idx, setIdx] = useState(0);
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -542,8 +633,18 @@ const ShadowingPanel: React.FC<{
 
   return (
     <div className="stack">
-      {item && (
+      {showComplete ? (
+        <DrillCompleteCard
+          summary={'You practiced ' + shadowDone + ' shadowing sentences.' + (isToday && plan.labDone ? " Today's Lab step is done." : '')}
+          onBackToPlan={onBackToPlan}
+          onKeepGoing={() => {
+            setShowComplete(false);
+            setShadowDone(0);
+          }}
+        />
+      ) : item && (
         <div className="card stack">
+          <RoundCounter label="Shadowing round" done={shadowDone} total={3} testId="shadow-round" />
           <div className="row-between">
             <span className="pill pill-accent">{item.level} · {idx + 1}/{pack.shadowing.length}</span>
             <div className="seg-control">
@@ -594,9 +695,14 @@ const ShadowingPanel: React.FC<{
                 setIdx((i) => (i + 1) % pack.shadowing.length);
                 setAudioUrl(null);
                 setTranscript(null);
+                const n = shadowDone + 1;
+                setShadowDone(n);
+                onLabProgress('shadowing');
+                if (n >= 3) setShowComplete(true);
               }}
+              data-testid="shadow-next"
             >
-              Next Sentence →
+              {shadowDone + 1 >= 3 ? 'Finish Round →' : 'Next Sentence →'}
             </button>
           </div>
 
@@ -652,7 +758,12 @@ const RoleplayPanel: React.FC<{
   audioSpeed: 0.75 | 1.0 | 1.2;
   onAddCustomCard: (card: DeckCard) => void;
   onCompleteRoleplay: (id: string) => void;
-}> = ({ pack, dialect, audioSpeed, onAddCustomCard, onCompleteRoleplay }) => {
+  plan: ReturnType<typeof getTodayPlan>;
+  isToday: boolean;
+  onLabProgress: (drill: LabDrillId) => void;
+  onBackToPlan: () => void;
+}> = ({ pack, dialect, audioSpeed, onAddCustomCard, onCompleteRoleplay, plan, isToday, onLabProgress, onBackToPlan }) => {
+  const [exchangeDone, setExchangeDone] = useState(false);
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
   const [turnIdx, setTurnIdx] = useState(0);
   const [draft, setDraft] = useState('');
@@ -702,6 +813,16 @@ const RoleplayPanel: React.FC<{
         </button>
         <span className="pill pill-accent">Turn {Math.min(turnIdx + 1, scenario.turns.length)} / {scenario.turns.length}</span>
       </div>
+
+      {exchangeDone && isToday && plan.labDone && (
+        <DrillCompleteCard
+          title="Exchange Complete!"
+          summary="You completed today's roleplay exchange. Today's Lab step is done."
+          onBackToPlan={onBackToPlan}
+          onKeepGoing={() => setExchangeDone(false)}
+          keepGoingLabel="Continue Roleplay"
+        />
+      )}
 
       {!turn ? (
         <div className="card stack" style={{ textAlign: 'center', padding: 26 }}>
@@ -761,7 +882,11 @@ const RoleplayPanel: React.FC<{
                   );
                 })}
               </div>
-              <button className="btn btn-primary" disabled={!draft.trim()} onClick={() => setSubmitted(draft.trim())}>
+              <button className="btn btn-primary" disabled={!draft.trim()} onClick={() => {
+                setSubmitted(draft.trim());
+                onLabProgress('roleplay');
+                setExchangeDone(true);
+              }} data-testid="roleplay-submit">
                 Send Reply
               </button>
             </>

@@ -265,7 +265,24 @@ export interface DailyActivity {
   minutes: number;
 }
 
+export type LabDrillId = 'shadowing' | 'conjugation' | 'grammar' | 'roleplay';
+
+/** Per-language record of today's 4-step Daily Plan (resets when 'date' changes). */
+export interface DailyPlanState {
+  date: string;
+  reviewSession: string[];
+  reviewDone: string[];
+  reviewExtra: string[];
+  lessonDone: boolean;
+  readDone: boolean;
+  labDone: boolean;
+  labProgress: number;
+}
+
 export interface LanguageProgress {
+  /** Daily review goal in cards (8 / 12 / 15 / 20). Defaults to 12. */
+  reviewGoal?: number;
+  dailyPlan?: DailyPlanState;
   dialect: string;
   placedLevel?: CEFRLevel;
   completedLessons: string[];

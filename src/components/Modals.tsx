@@ -1,3 +1,4 @@
+import { REVIEW_GOAL_OPTIONS, reviewGoalOf } from '../engine/dailyPlan';
 import { IconCompass } from './StudyFlow';
 import { COLOR_THEMES, DIALECT_THEME } from '../engine/themes';
 import React, { useEffect, useState } from 'react';
@@ -102,8 +103,9 @@ export const SettingsModal: React.FC<{
   onChangeStudentGender: (gender: StudentGender) => void;
   onOpenPlacement: () => void;
   onOpenStudyFlow: () => void;
+  onChangeReviewGoal: (goal: number) => void;
   onClose: () => void;
-}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, studentGender, onChangeStudentGender, onOpenPlacement, onOpenStudyFlow, onClose }) => {
+}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, studentGender, onChangeStudentGender, onOpenPlacement, onOpenStudyFlow, onChangeReviewGoal, onClose }) => {
   const [voices, setVoices] = useState<RankedVoice[]>(() => {
     speech.refreshVoices();
     return speech.getVoicesForDialect(dialect);
@@ -289,6 +291,26 @@ export const SettingsModal: React.FC<{
           {voiceNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{voiceNote}</div>}
           <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
             Sentences and lessons play the built-in studio voice. Pick a device voice above only if you prefer it.
+          </div>
+        </div>
+
+        <div className="stack" style={{ gap: 6 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Daily Review Goal ({pack.meta.name} · cards/day)</span>
+          <div className="seg-control" style={{ width: '100%' }}>
+            {REVIEW_GOAL_OPTIONS.map((g) => (
+              <button
+                key={g}
+                className={'seg-btn ' + (reviewGoalOf(progress) === g ? 'active' : '')}
+                style={{ flex: 1, minHeight: 44 }}
+                onClick={() => onChangeReviewGoal(g)}
+                data-testid={'review-goal-' + g}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+            Today’s Review is a finite session of this many cards: due cards first, then new cards at your level.
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { createNewRecord, formatInterval, isMastered, nextIntervalMs } from '../
 import { resolveDialect } from '../engine/text';
 import { speech } from '../engine/speech';
 import { IconCheck, IconPlus, IconVolume } from './Icons';
+import { ReviewStatus, getTodayPlan } from '../engine/dailyPlan';
 
 interface Props {
   pack: LanguagePack;
@@ -14,6 +15,9 @@ interface Props {
   showPinyin: boolean;
   onRateCard: (rec: FSRSCardRecord, passed: boolean) => void;
   onAddCustomCard: (card: DeckCard) => void;
+  review: ReviewStatus;
+  onPracticeMore: () => void;
+  onBackToPlan: () => void;
 }
 
 export const ReviewView: React.FC<Props> = ({
@@ -23,7 +27,10 @@ export const ReviewView: React.FC<Props> = ({
   audioSpeed,
   showPinyin,
   onRateCard,
-  onAddCustomCard
+  onAddCustomCard,
+  review,
+  onPracticeMore,
+  onBackToPlan
 }) => {
   const [mode, setMode] = useState<'queue' | 'browse'>('queue');
   const [revealed, setRevealed] = useState(false);
@@ -36,25 +43,16 @@ export const ReviewView: React.FC<Props> = ({
 
   const allCards = useMemo(() => [...progress.customCards, ...pack.deck], [progress.customCards, pack.deck]);
 
-  const now = Date.now();
-  const dueQueue = useMemo(() => {
-    const due: DeckCard[] = [];
-    const fresh: DeckCard[] = [];
-    for (const c of allCards) {
-      const rec = progress.fsrs[c.id];
-      if (!rec) {
-        fresh.push(c);
-      } else if (rec.due <= now) {
-        due.push(c);
-      }
-    }
-    // Sort due cards oldest-due first, then add up to 10 new cards
-    due.sort((a, b) => (progress.fsrs[a.id]?.due ?? 0) - (progress.fsrs[b.id]?.due ?? 0));
-    return [...due, ...fresh.slice(0, 12)];
-  }, [allCards, progress.fsrs, sessionCount]);
+  const plan = getTodayPlan(progress);
+  const extraQueue = plan.reviewExtra;
+  const inExtra = review.complete && extraQueue.length > 0;
+  const queueIds = inExtra ? extraQueue : review.remaining;
+  const dueQueue = queueIds
+    .map((id) => allCards.find((c) => c.id === id))
+    .filter((c): c is DeckCard => !!c);
 
   const current = dueQueue[0];
-  const currentRec = current ? progress.fsrs[current.id] ?? createNewRecord(current.id, now) : null;
+  const currentRec = current ? progress.fsrs[current.id] ?? createNewRecord(current.id, Date.now()) : null;
 
   const previews = useMemo(() => {
     if (!currentRec) return null;
@@ -130,13 +128,29 @@ export const ReviewView: React.FC<Props> = ({
         </div>
         <div className="seg-control">
           <button className={`seg-btn ${mode === 'queue' ? 'active' : ''}`} onClick={() => setMode('queue')}>
-            Study ({dueQueue.length})
+            {inExtra ? 'Extra' : 'Today'} ({dueQueue.length})
           </button>
           <button className={`seg-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>
             Deck ({allCards.length})
           </button>
         </div>
       </div>
+
+      {mode === 'queue' && (
+        <div className="card-flat rv-progress" data-testid="review-progress">
+          <div className="row-between" style={{ gap: 8 }}>
+            <span className="rv-progress-title">{inExtra ? 'Extra Practice (optional)' : "Today's Review"}</span>
+            <span className="rv-progress-count" data-testid="review-progress-count">
+              {inExtra
+                ? extraQueue.length + ' left'
+                : review.done + ' of ' + review.total + ' done · ' + review.left + ' left'}
+            </span>
+          </div>
+          <div className="dp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={inExtra ? undefined : review.total} aria-valuenow={inExtra ? undefined : review.done} aria-label="Review progress">
+            <div className="dp-bar-fill" style={{ width: (inExtra ? 0 : review.total ? (review.done / review.total) * 100 : 100) + '%' }} />
+          </div>
+        </div>
+      )}
 
       {mode === 'queue' && (
         <>
@@ -214,20 +228,26 @@ export const ReviewView: React.FC<Props> = ({
                 </>
               )}
             </div>
-          ) : (
-            <div className="card stack" style={{ textAlign: 'center', padding: 28 }}>
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--ok-soft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}>
-                <IconCheck size={24} />
+          ) : review.complete ? (
+            <div className="card stack rv-done" style={{ textAlign: 'center', padding: 28 }} data-testid="review-done">
+              <div style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--ok-soft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}>
+                <IconCheck size={28} />
               </div>
-              <h2 className="page-title" style={{ margin: 0 }}>Queue Complete</h2>
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                You’ve reviewed all due cards in {pack.meta.name}. Mastered: {masteredCount} / {allCards.length}.
+              <h2 className="page-title" style={{ margin: 0 }}>Reviews Done for Today!</h2>
+              <p style={{ margin: 0, color: 'var(--text-muted)' }} data-testid="review-done-summary">
+                {review.done} of {review.total} cards reviewed today. Mastered: {masteredCount} / {allCards.length}.
               </p>
+              <button className="btn btn-primary btn-full" onClick={onBackToPlan} data-testid="review-back-to-plan">
+                Back to Today's Plan
+              </button>
+              <button className="btn btn-ghost btn-full" onClick={onPracticeMore} data-testid="review-practice-more">
+                Practice 10 More (Optional)
+              </button>
             </div>
-          )}
+          ) : null}
 
           <div className="row-between" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            <span>Reviewed this session: {sessionCount}</span>
+            <span>{review.complete ? 'Daily review goal reached' : 'Next up: card ' + (review.done + 1) + ' of ' + review.total}</span>
             <span>Mastered: {masteredCount} / {allCards.length}</span>
           </div>
         </>
