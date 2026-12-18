@@ -105,7 +105,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
               </p>
               {c.tip && (
                 <div className="notice-bar">
-                  <strong style={{ color: 'var(--accent)' }}>Tip: </strong>
+                  <strong style={{ color: 'var(--accent-text)' }}>Tip: </strong>
                   {resolveDialect(c.tip, dialect.id)}
                 </div>
               )}
@@ -126,7 +126,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
                         <div>
                           <div style={{ fontWeight: 600, fontSize: 16 }}>{target}</div>
                           {exm.pinyin && (
-                            <div style={{ fontSize: 12.5, color: 'var(--accent)', marginTop: 1 }}>{exm.pinyin}</div>
+                            <div style={{ fontSize: 12.5, color: 'var(--accent-text)', marginTop: 1 }}>{exm.pinyin}</div>
                           )}
                           <div style={{ fontSize: 13.5, color: 'var(--text-muted)', marginTop: 2 }}>{exm.english}</div>
                           {exm.note && (

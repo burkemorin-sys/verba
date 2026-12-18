@@ -295,7 +295,7 @@ export const ReaderView: React.FC<Props> = ({
                 </div>
 
                 {sent.dialectNote && (
-                  <div style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--accent)', marginTop: 3 }}>
+                  <div style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: 'var(--accent-text)', marginTop: 3 }}>
                     Regional note: {sent.dialectNote}
                   </div>
                 )}
@@ -345,7 +345,7 @@ export const ReaderView: React.FC<Props> = ({
             </div>
 
             {selectedWord.token.pinyin && (
-              <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--accent)' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--accent-text)' }}>
                 {selectedWord.token.pinyin}
                 {selectedWord.token.tone ? ` · Tone ${selectedWord.token.tone === 5 ? 'neutral' : selectedWord.token.tone}` : ''}
               </div>

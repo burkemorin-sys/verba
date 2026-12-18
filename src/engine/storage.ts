@@ -14,6 +14,7 @@ const STORAGE_KEY = 'verba_v1_state';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
+  colorTheme: 'auto',
   dailyGoal: 15,
   showPinyin: true,
   toneColors: true,

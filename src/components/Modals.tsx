@@ -1,3 +1,4 @@
+import { COLOR_THEMES, DIALECT_THEME } from '../engine/themes';
 import React, { useState } from 'react';
 import { AppSettings, CEFRLevel, LanguageId, LanguagePack, LanguageProgress } from '../types';
 import { LANGUAGE_LIST } from '../packs';
@@ -117,6 +118,57 @@ export const SettingsModal: React.FC<{
           </div>
         </div>
 
+        <div className="stack" style={{ gap: 8 }}>
+          <div className="row-between">
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Color Theme</span>
+            <span style={{ fontSize: 12, color: 'var(--text-muted)' }} data-testid="color-theme-current">
+              {(settings.colorTheme || 'auto') === 'auto'
+                ? 'Auto · ' + (COLOR_THEMES.find((t) => t.id === DIALECT_THEME[progress.dialect])?.name || '')
+                : COLOR_THEMES.find((t) => t.id === settings.colorTheme)?.name}
+            </span>
+          </div>
+          <div className="theme-grid" role="group" aria-label="Color theme">
+            <button
+              className={'theme-option theme-option-auto' + ((settings.colorTheme || 'auto') === 'auto' ? ' active' : '')}
+              onClick={() => onUpdateSettings({ colorTheme: 'auto' })}
+              aria-pressed={(settings.colorTheme || 'auto') === 'auto'}
+              data-testid="color-theme-auto"
+            >
+              <span className="theme-swatches" aria-hidden="true">
+                {COLOR_THEMES.filter((t) => !t.showcase).slice(0, 4).map((t) => (
+                  <span key={t.id} style={{ background: t.light['--accent'] }} />
+                ))}
+              </span>
+              <span className="theme-option-text">
+                <span className="theme-option-name">Match Language &amp; Country</span>
+                <span className="theme-option-sub">Auto · changes with the country you choose</span>
+              </span>
+            </button>
+            {COLOR_THEMES.map((t) => {
+              const active = settings.colorTheme === t.id;
+              return (
+                <button
+                  key={t.id}
+                  className={'theme-option' + (active ? ' active' : '')}
+                  onClick={() => onUpdateSettings({ colorTheme: t.id })}
+                  aria-pressed={active}
+                  data-testid={'color-theme-' + t.id}
+                >
+                  <span className="theme-swatches" aria-hidden="true">
+                    <span style={{ background: t.light['--accent'] }} />
+                    <span style={{ background: t.light['--accent-2'] }} />
+                    <span style={{ background: t.light['--accent-3'] }} />
+                  </span>
+                  <span className="theme-option-text">
+                    <span className="theme-option-name">{t.name}</span>
+                    <span className="theme-option-sub">{t.showcase ? 'Showcase' : t.origin}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="stack" style={{ gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Daily Goal (items/day)</span>
           <div className="seg-control" style={{ width: '100%' }}>
@@ -222,7 +274,7 @@ export const PlacementModal: React.FC<{
         {done ? (
           <div className="stack" style={{ textAlign: 'center', padding: '12px 0' }}>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Recommended Starting Level</div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 42, fontWeight: 700, color: 'var(--accent)' }} data-testid="placement-result-level">
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 42, fontWeight: 700, color: 'var(--accent-text)' }} data-testid="placement-result-level">
               {finalLevel}
             </div>
             <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>

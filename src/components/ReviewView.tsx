@@ -107,7 +107,7 @@ export const ReviewView: React.FC<Props> = ({
             padding: '2px 8px',
             borderRadius: 8,
             background: showAnswer ? 'var(--ok-soft)' : 'var(--accent-soft)',
-            color: showAnswer ? 'var(--ok)' : 'var(--accent)',
+            color: showAnswer ? 'var(--ok)' : 'var(--accent-text)',
             fontWeight: 700
           }}
         >
@@ -172,7 +172,7 @@ export const ReviewView: React.FC<Props> = ({
               </div>
 
               {pack.meta.scriptType === 'hanzi' && showPinyin && current.pinyin && revealed && (
-                <div style={{ fontSize: 15, color: 'var(--accent)', fontWeight: 600 }}>{current.pinyin}</div>
+                <div style={{ fontSize: 15, color: 'var(--accent-text)', fontWeight: 600 }}>{current.pinyin}</div>
               )}
 
               <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>{current.translation}</div>

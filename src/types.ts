@@ -1,3 +1,4 @@
+import { ColorThemeSetting } from './engine/themes';
 export type LanguageId = 'es' | 'de' | 'pt' | 'fr' | 'zh';
 export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type ScriptType = 'latin' | 'hanzi';
@@ -280,6 +281,7 @@ export interface LanguageProgress {
 
 export interface AppSettings {
   theme: 'system' | 'dark' | 'light';
+  colorTheme?: ColorThemeSetting;
   dailyGoal: number;
   showPinyin: boolean;
   toneColors: boolean;

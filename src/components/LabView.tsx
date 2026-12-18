@@ -251,7 +251,7 @@ const ConjugationPanel: React.FC<{
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: 28, fontWeight: 700, marginTop: 2 }}>
               {verb.infinitive}
             </div>
-            <div style={{ fontSize: 17, color: 'var(--accent)', fontWeight: 600, marginTop: 4 }}>
+            <div style={{ fontSize: 17, color: 'var(--accent-text)', fontWeight: 600, marginTop: 4 }}>
               {pronouns[activePerson]} → ___
             </div>
           </div>
@@ -389,7 +389,7 @@ const GrammarDrillsPanel: React.FC<{
 
       {showSheet && (
         <div className="card-flat stack" style={{ gap: 6 }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--accent)' }}>{activeMod.cheatSheet.title}</div>
+          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--accent-text)' }}>{activeMod.cheatSheet.title}</div>
           {activeMod.cheatSheet.points.map((pt, i) => (
             <div key={i} style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>• {pt}</div>
           ))}
@@ -562,7 +562,7 @@ const ShadowingPanel: React.FC<{
           <div style={{ fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
             {text}
           </div>
-          {item.pinyin && <div style={{ color: 'var(--accent)', fontSize: 14, fontWeight: 600 }}>{item.pinyin}</div>}
+          {item.pinyin && <div style={{ color: 'var(--accent-text)', fontSize: 14, fontWeight: 600 }}>{item.pinyin}</div>}
           <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>{item.english}</div>
           <div className="notice-bar">
             <strong style={{ color: 'var(--text)' }}>Focus: </strong>{item.focus}
@@ -723,7 +723,7 @@ const RoleplayPanel: React.FC<{
               </button>
             </div>
             <div style={{ fontSize: 16.5, fontWeight: 600 }}>{partnerText}</div>
-            {turn.partnerPinyin && <div style={{ fontSize: 13, color: 'var(--accent)' }}>{turn.partnerPinyin}</div>}
+            {turn.partnerPinyin && <div style={{ fontSize: 13, color: 'var(--accent-text)' }}>{turn.partnerPinyin}</div>}
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{turn.partnerEnglish}</div>
           </div>
 
@@ -767,7 +767,7 @@ const RoleplayPanel: React.FC<{
           ) : (
             <>
               <div className="rp-bubble rp-user">
-                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent)' }}>You</div>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent-text)' }}>You</div>
                 <div style={{ fontSize: 15.5, fontWeight: 500 }}>{submitted}</div>
               </div>
 
@@ -779,7 +779,7 @@ const RoleplayPanel: React.FC<{
                   </button>
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{modelText}</div>
-                {turn.modelPinyin && <div style={{ fontSize: 13, color: 'var(--accent)' }}>{turn.modelPinyin}</div>}
+                {turn.modelPinyin && <div style={{ fontSize: 13, color: 'var(--accent-text)' }}>{turn.modelPinyin}</div>}
                 <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{turn.modelEnglish}</div>
                 {turn.dialectNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Note: {turn.dialectNote}</div>}
                 <button

@@ -12,6 +12,7 @@ import {
   setPlacedLevel,
   upsertFsrsRecord
 } from './engine/storage';
+import { applyColorTheme, resolveColorTheme } from './engine/themes';
 import { Header } from './components/Header';
 import { TabBar, TabId } from './components/TabBar';
 import { TodayView } from './components/TodayView';
@@ -44,19 +45,25 @@ export const App: React.FC = () => {
     saveState(state);
   }, [state]);
 
-  // Apply theme & language accent color dynamically
+  // Apply light/dark appearance and the per-country color theme
+  const [systemLight, setSystemLight] = useState(
+    () => !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)
+  );
   useEffect(() => {
-    const root = document.documentElement;
-    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-    const resolvedTheme =
-      state.settings.theme === 'system' ? (prefersLight ? 'light' : 'dark') : state.settings.theme;
-    root.setAttribute('data-theme', resolvedTheme);
-    root.style.setProperty('--accent', pack.meta.accentColor);
-    root.style.setProperty(
-      '--accent-soft',
-      resolvedTheme === 'light' ? pack.meta.accentSoftLight : pack.meta.accentSoftDark
-    );
-  }, [state.settings.theme, pack]);
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onChange = (e: MediaQueryListEvent) => setSystemLight(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const resolvedTheme: 'light' | 'dark' =
+    state.settings.theme === 'system' ? (systemLight ? 'light' : 'dark') : state.settings.theme;
+  const colorTheme = resolveColorTheme(state.settings.colorTheme, dialect.id, pack.meta.id);
+
+  useEffect(() => {
+    applyColorTheme(colorTheme, resolvedTheme);
+  }, [colorTheme, resolvedTheme]);
 
   const updateLangProgress = (updater: (prev: ReturnType<typeof getLangProgress>) => ReturnType<typeof getLangProgress>) => {
     setState((prev) => {

@@ -134,7 +134,7 @@ export const TodayView: React.FC<Props> = ({
         </button>
 
         {nextLesson && (
-          <button className="flow-step" onClick={() => onOpenLesson(nextLesson)}>
+          <button className="flow-step flow-step-2" onClick={() => onOpenLesson(nextLesson)}>
             <div className={`flow-num ${progress.completedLessons.includes(nextLesson.id) ? 'done' : ''}`}>
               {progress.completedLessons.includes(nextLesson.id) ? <IconCheck size={16} /> : '2'}
             </div>
@@ -149,7 +149,7 @@ export const TodayView: React.FC<Props> = ({
         )}
 
         {nextStory && (
-          <button className="flow-step" onClick={() => onOpenStory(nextStory.id)}>
+          <button className="flow-step flow-step-3" onClick={() => onOpenStory(nextStory.id)}>
             <div className={`flow-num ${progress.readStories.includes(nextStory.id) ? 'done' : ''}`}>
               {progress.readStories.includes(nextStory.id) ? <IconCheck size={16} /> : '3'}
             </div>
