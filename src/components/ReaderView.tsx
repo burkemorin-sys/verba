@@ -2,8 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AppSettings, DeckCard, DialectOption, LanguagePack, LanguageProgress, Story, StorySentence, StoryToken } from '../types';
 import { resolveDialect, toneColorClass } from '../engine/text';
 import { speech } from '../engine/speech';
-import { IconCheck, IconChevronLeft, IconPlay, IconPlus, IconStop, IconVolume, IconX } from './Icons';
+import { IconCheck, IconChevronLeft, IconPlay, IconPlus, IconStop, IconTrash, IconVolume, IconX } from './Icons';
 import { getTodayPlan, recommendedStoryFor } from '../engine/dailyPlan';
+import {
+  deletePastedPassage,
+  loadPastedPassages,
+  passageToStory,
+  PastedPassage,
+  savePastedPassage
+} from '../engine/pasteReader';
 
 interface Props {
   pack: LanguagePack;
@@ -36,7 +43,12 @@ export const ReaderView: React.FC<Props> = ({
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [selectedWord, setSelectedWord] = useState<{ token: StoryToken; sentence: StorySentence } | null>(null);
+  const [customMeaning, setCustomMeaning] = useState<string>('');
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [pastedPassages, setPastedPassages] = useState<PastedPassage[]>(() => loadPastedPassages(pack.meta.id));
+  const [showPasteComposer, setShowPasteComposer] = useState(false);
+  const [pasteTitle, setPasteTitle] = useState('');
+  const [pasteBody, setPasteBody] = useState('');
   const playingRef = useRef(false);
 
   useEffect(() => {
@@ -54,6 +66,8 @@ export const ReaderView: React.FC<Props> = ({
     if (langRef.current !== pack.meta.id) {
       langRef.current = pack.meta.id;
       setActiveStory(null);
+      setShowPasteComposer(false);
+      setPastedPassages(loadPastedPassages(pack.meta.id));
       stopReading();
     }
   }, [pack.meta.id]);
@@ -65,6 +79,11 @@ export const ReaderView: React.FC<Props> = ({
   };
 
   useEffect(() => () => stopReading(), []);
+
+  const openWordPopover = (token: StoryToken, sentence: StorySentence) => {
+    setSelectedWord({ token, sentence });
+    setCustomMeaning(token.en || '');
+  };
 
   const playFrom = (story: Story, startIdx: number) => {
     stopReading();
@@ -86,22 +105,52 @@ export const ReaderView: React.FC<Props> = ({
     step(startIdx);
   };
 
-  const handleSaveWordToDeck = (token: StoryToken, sentence: StorySentence) => {
+  const handleSaveWordToDeck = (token: StoryToken, sentence: StorySentence, meaningOverride?: string) => {
     const id = `reader-${pack.meta.id}-${(token.lemma || token.text).toLowerCase()}`;
+    const resolvedMeaning = (meaningOverride ?? token.en ?? '').trim();
+    const isPasted = activeStory?.category === 'Pasted Text';
     const card: DeckCard = {
       id,
       level: activeStory?.level || 'A1',
       freqBand: 'top-1500',
       sentence: sentence.text,
       clozeTarget: token.text,
-      translation: sentence.english,
-      literalNote: `${token.text} (${token.lemma || token.text}) = ${token.en || ''}${token.note ? ' · ' + token.note : ''}`,
-      grammarTag: 'From Reader',
+      translation: sentence.english || (resolvedMeaning ? `"${token.text}" — ${resolvedMeaning}` : `From "${activeStory?.title || 'Pasted Text'}"`),
+      literalNote: `${token.text}${token.lemma && token.lemma !== token.text.toLowerCase() ? ` (${token.lemma})` : ''}${resolvedMeaning ? ` = ${resolvedMeaning}` : ''}${token.note ? ' · ' + token.note : ''}`,
+      grammarTag: isPasted ? 'From Pasted Text' : 'From Reader',
       pinyin: token.pinyin,
       custom: true
     };
     onAddCustomCard(card);
     setSavedIds((prev) => new Set(prev).add(id));
+  };
+
+  const handleSavePastedText = () => {
+    const trimmed = pasteBody.trim();
+    if (!trimmed) return;
+    const passage: PastedPassage = {
+      id: `paste-${Date.now()}`,
+      langId: pack.meta.id,
+      title: pasteTitle.trim() || trimmed.split(/[.!?\n]/)[0].trim().slice(0, 44) || 'Pasted Text',
+      rawText: trimmed,
+      createdAt: Date.now()
+    };
+    savePastedPassage(passage);
+    setPastedPassages(loadPastedPassages(pack.meta.id));
+    setPasteTitle('');
+    setPasteBody('');
+    setShowPasteComposer(false);
+    setActiveStory(passageToStory(passage, pack));
+  };
+
+  const handleDeletePasted = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    deletePastedPassage(id);
+    setPastedPassages(loadPastedPassages(pack.meta.id));
+    if (activeStory?.id === id) {
+      stopReading();
+      setActiveStory(null);
+    }
   };
 
   const pick = recommendedStoryFor(progress, pack);
@@ -111,26 +160,110 @@ export const ReaderView: React.FC<Props> = ({
     const stories = pack.stories.filter((s) => filterLevel === 'ALL' || s.level === filterLevel);
     return (
       <div className="stack">
-        <div className="row-between">
+        <div className="row-between" style={{ alignItems: 'flex-start', gap: 10 }}>
           <div>
             <p className="eyebrow">Comprehensible Input</p>
             <h1 className="page-title" style={{ marginBottom: 0 }}>Graded Reader</h1>
           </div>
-          <div className="seg-control">
-            {['ALL', ...(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter((l) => pack.stories.some((s) => s.level === l)))].map((lvl) => (
-              <button
-                key={lvl}
-                className={`seg-btn ${filterLevel === lvl ? 'active' : ''}`}
-                onClick={() => setFilterLevel(lvl)}
-              >
-                {lvl}
+          <button
+            className={`btn btn-sm ${showPasteComposer ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => setShowPasteComposer((v) => !v)}
+            data-testid="paste-text-open-btn"
+          >
+            <IconPlus size={14} /> Paste Text
+          </button>
+        </div>
+
+        <p className="page-subtitle" style={{ marginBottom: 2 }}>
+          Tap any word in a story — or paste your own text — for instant translation, audio, and one-tap save to Review.
+        </p>
+
+        {showPasteComposer && (
+          <div className="card stack" data-testid="paste-text-composer">
+            <div className="row-between">
+              <div style={{ fontWeight: 700, fontSize: 15 }}>Paste Your Own Text</div>
+              <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => setShowPasteComposer(false)} aria-label="Close">
+                <IconX size={15} />
               </button>
+            </div>
+            <input
+              type="text"
+              className="text-input"
+              placeholder="Title (optional, e.g. News article or email)"
+              value={pasteTitle}
+              onChange={(e) => setPasteTitle(e.target.value)}
+              data-testid="paste-title-input"
+            />
+            <textarea
+              className="text-input"
+              rows={5}
+              placeholder="Paste any passage here to read sentence-by-sentence with tap-to-translate and Add to Review..."
+              value={pasteBody}
+              onChange={(e) => setPasteBody(e.target.value)}
+              style={{ resize: 'vertical', minHeight: 110, fontFamily: 'var(--font-serif)', fontSize: 15, lineHeight: 1.5 }}
+              data-testid="paste-body-input"
+            />
+            <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowPasteComposer(false)}>
+                Cancel
+              </button>
+              <button
+                className="btn btn-primary btn-sm"
+                disabled={!pasteBody.trim()}
+                onClick={handleSavePastedText}
+                data-testid="paste-save-btn"
+              >
+                Save & Read
+              </button>
+            </div>
+          </div>
+        )}
+
+        {pastedPassages.length > 0 && (
+          <div className="stack" style={{ gap: 8 }} data-testid="pasted-passages-list">
+            <div className="eyebrow" style={{ marginBottom: 0 }}>Your Pasted Texts</div>
+            {pastedPassages.map((p) => (
+              <div
+                key={p.id}
+                className="card-flat row-between"
+                style={{ cursor: 'pointer', gap: 10 }}
+                onClick={() => setActiveStory(passageToStory(p, pack))}
+                data-testid={`pasted-item-${p.id}`}
+              >
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="row" style={{ gap: 6, marginBottom: 4 }}>
+                    <span className="pill pill-accent">Pasted</span>
+                    <span className="pill">{p.rawText.trim().split(/\s+/).filter(Boolean).length} words</span>
+                  </div>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: 17, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {p.title}
+                  </div>
+                </div>
+                <button
+                  className="icon-btn"
+                  style={{ width: 34, height: 34, flexShrink: 0 }}
+                  onClick={(e) => handleDeletePasted(p.id, e)}
+                  aria-label="Delete pasted text"
+                  data-testid={`delete-pasted-${p.id}`}
+                >
+                  <IconTrash size={15} />
+                </button>
+              </div>
             ))}
           </div>
+        )}
+
+        <div className="seg-control" style={{ alignSelf: 'flex-start', flexWrap: 'wrap' }}>
+          {['ALL', ...(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter((l) => pack.stories.some((s) => s.level === l)))].map((lvl) => (
+            <button
+              key={lvl}
+              className={`seg-btn ${filterLevel === lvl ? 'active' : ''}`}
+              onClick={() => setFilterLevel(lvl)}
+            >
+              {lvl}
+            </button>
+          ))}
         </div>
-        <p className="page-subtitle" style={{ marginBottom: 4 }}>
-          Tap any word in a story for an instant translation, lemma, grammar note, and one-tap save to your FSRS deck.
-        </p>
 
         <div className="stack">
           {stories.map((story) => {
@@ -163,6 +296,7 @@ export const ReaderView: React.FC<Props> = ({
   }
 
   const isCjk = pack.meta.scriptType === 'hanzi';
+  const isPastedStory = activeStory.category === 'Pasted Text';
   const isRead = progress.readStories.includes(activeStory.id);
 
   return (
@@ -178,7 +312,7 @@ export const ReaderView: React.FC<Props> = ({
           <IconChevronLeft size={16} /> Library
         </button>
         <div className="row" style={{ gap: 6 }}>
-          <span className="pill pill-accent">{activeStory.level}</span>
+          {!isPastedStory && <span className="pill pill-accent">{activeStory.level}</span>}
           <span className="pill">{activeStory.category}</span>
         </div>
       </div>
@@ -216,13 +350,15 @@ export const ReaderView: React.FC<Props> = ({
           </div>
 
           <div className="row-wrap" style={{ gap: 6 }}>
-            <button
-              className={`btn btn-sm ${showTranslations ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => setShowTranslations((v) => !v)}
-              data-testid="toggle-translation-btn"
-            >
-              {showTranslations ? 'Hide English' : 'Show English'}
-            </button>
+            {!isPastedStory && (
+              <button
+                className={`btn btn-sm ${showTranslations ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => setShowTranslations((v) => !v)}
+                data-testid="toggle-translation-btn"
+              >
+                {showTranslations ? 'Hide English' : 'Show English'}
+              </button>
+            )}
             {isCjk && (
               <>
                 <button
@@ -253,7 +389,6 @@ export const ReaderView: React.FC<Props> = ({
           {activeStory.sentences.map((sent, sIdx) => {
             const resolved = resolveDialect(sent.text, dialect.id);
             const active = speakingIdx === sIdx;
-            // If dialect text differs from default tokenized text, keep tokens in sync for display
             const useDialectOverride = typeof sent.text !== 'string' && dialect.id !== pack.meta.defaultDialect;
             const displayTokens: StoryToken[] = useDialectOverride
               ? (resolved.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+/g) || []).map((part) => {
@@ -284,7 +419,7 @@ export const ReaderView: React.FC<Props> = ({
                         <React.Fragment key={tIdx}>
                           <span
                             className={`word-tok ${toneCls} ${isSel ? 'selected' : ''}`}
-                            onClick={() => setSelectedWord({ token: tok, sentence: sent })}
+                            onClick={() => openWordPopover(tok, sent)}
                             data-testid={sIdx === 0 && tIdx === 0 ? 'first-story-word' : undefined}
                           >
                             {isCjk && settings.showPinyin && tok.pinyin && (
@@ -313,7 +448,7 @@ export const ReaderView: React.FC<Props> = ({
                   </div>
                 )}
 
-                {showTranslations && <div className="sentence-en">{sent.english}</div>}
+                {showTranslations && sent.english && <div className="sentence-en">{sent.english}</div>}
               </div>
             );
           })}
@@ -321,29 +456,56 @@ export const ReaderView: React.FC<Props> = ({
 
         <div className="divider" />
 
-        <div className="story-complete stack" data-testid="story-complete-box">
-          {!isRead ? (
-            <button
-              className="btn btn-primary btn-full"
-              onClick={() => onMarkStoryRead(activeStory.id)}
-              data-testid="mark-story-complete"
-            >
-              <IconCheck size={16} /> Mark Story Complete
-            </button>
-          ) : (
-            <>
-              <div className="story-complete-done" data-testid="story-completed-note">
-                <IconCheck size={18} /> Story complete{readDoneToday ? ' · Read step done for today' : ''}
-              </div>
-              <button className="btn btn-secondary btn-full" onClick={() => { stopReading(); onBackToPlan(); }} data-testid="story-back-to-plan">
-                Back to Today's Plan
+        {isPastedStory ? (
+          <div className="story-complete stack" data-testid="pasted-story-footer">
+            <div className="row" style={{ gap: 8 }}>
+              <button
+                className="btn btn-secondary"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  stopReading();
+                  setActiveStory(null);
+                }}
+              >
+                Back to Library
               </button>
-            </>
-          )}
-          <span style={{ fontSize: 12.5, color: 'var(--text-muted)', textAlign: 'center' }}>
-            Tap any word above to inspect & save it to Review
-          </span>
-        </div>
+              <button
+                className="btn btn-ghost"
+                onClick={() => handleDeletePasted(activeStory.id)}
+                data-testid="delete-active-pasted"
+              >
+                <IconTrash size={15} /> Delete
+              </button>
+            </div>
+            <span style={{ fontSize: 12.5, color: 'var(--text-muted)', textAlign: 'center' }}>
+              Tap any word above to see its meaning, edit it, and add a cloze card to Review
+            </span>
+          </div>
+        ) : (
+          <div className="story-complete stack" data-testid="story-complete-box">
+            {!isRead ? (
+              <button
+                className="btn btn-primary btn-full"
+                onClick={() => onMarkStoryRead(activeStory.id)}
+                data-testid="mark-story-complete"
+              >
+                <IconCheck size={16} /> Mark Story Complete
+              </button>
+            ) : (
+              <>
+                <div className="story-complete-done" data-testid="story-completed-note">
+                  <IconCheck size={18} /> Story complete{readDoneToday ? ' · Read step done for today' : ''}
+                </div>
+                <button className="btn btn-secondary btn-full" onClick={() => { stopReading(); onBackToPlan(); }} data-testid="story-back-to-plan">
+                  Back to Today's Plan
+                </button>
+              </>
+            )}
+            <span style={{ fontSize: 12.5, color: 'var(--text-muted)', textAlign: 'center' }}>
+              Tap any word above to inspect & save it to Review
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Tap-to-Translate Word Popover */}
@@ -376,7 +538,27 @@ export const ReaderView: React.FC<Props> = ({
               </div>
             )}
 
-            <div style={{ fontSize: 18, fontWeight: 600 }}>{selectedWord.token.en || '—'}</div>
+            {isPastedStory || !selectedWord.token.en ? (
+              <div className="stack" style={{ gap: 6 }}>
+                {selectedWord.token.en ? (
+                  <div style={{ fontSize: 18, fontWeight: 600 }} data-testid="popover-lookup-en">{selectedWord.token.en}</div>
+                ) : (
+                  <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }} data-testid="popover-unknown-note">
+                    Not in offline dictionary — add a quick English meaning below to save it to Review.
+                  </div>
+                )}
+                <input
+                  type="text"
+                  className="text-input"
+                  placeholder="English meaning (editable)..."
+                  value={customMeaning}
+                  onChange={(e) => setCustomMeaning(e.target.value)}
+                  data-testid="popover-meaning-input"
+                />
+              </div>
+            ) : (
+              <div style={{ fontSize: 18, fontWeight: 600 }} data-testid="popover-lookup-en">{selectedWord.token.en}</div>
+            )}
 
             {selectedWord.token.lemma && selectedWord.token.lemma !== selectedWord.token.text.toLowerCase() && (
               <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>
@@ -390,7 +572,9 @@ export const ReaderView: React.FC<Props> = ({
 
             <div style={{ fontSize: 13, color: 'var(--text-muted)', padding: '8px 10px', borderRadius: 10, background: 'var(--bg-elev)' }}>
               <div>{resolveDialect(selectedWord.sentence.text, dialect.id)}</div>
-              <div style={{ color: 'var(--text-faint)', marginTop: 2 }}>{selectedWord.sentence.english}</div>
+              {selectedWord.sentence.english && (
+                <div style={{ color: 'var(--text-faint)', marginTop: 2 }}>{selectedWord.sentence.english}</div>
+              )}
             </div>
 
             <div className="row">
@@ -398,19 +582,20 @@ export const ReaderView: React.FC<Props> = ({
                 className="btn btn-secondary"
                 onClick={() => speech.speak(selectedWord.token.text, dialect, settings.audioSpeed)}
               >
-                <IconVolume size={16} /> Pronounce
+                <IconVolume size={16} /> Listen
               </button>
               {(() => {
                 const cid = `reader-${pack.meta.id}-${(selectedWord.token.lemma || selectedWord.token.text).toLowerCase()}`;
-                const already = savedIds.has(cid) || progress.customCards.some((c) => c.id === cid);
+                const alreadySaved = savedIds.has(cid) || progress.customCards.some((c) => c.id === cid);
                 return (
                   <button
-                    className={`btn ${already ? 'btn-secondary' : 'btn-primary'}`}
+                    className={`btn ${alreadySaved ? 'btn-secondary' : 'btn-primary'}`}
                     style={{ flex: 1 }}
-                    onClick={() => handleSaveWordToDeck(selectedWord.token, selectedWord.sentence)}
-                    data-testid="add-to-review-btn"
+                    disabled={alreadySaved}
+                    onClick={() => handleSaveWordToDeck(selectedWord.token, selectedWord.sentence, customMeaning)}
+                    data-testid="save-word-to-deck"
                   >
-                    {already ? <><IconCheck size={16} /> Added to Review</> : <><IconPlus size={16} /> Add to Review</>}
+                    {alreadySaved ? <><IconCheck size={16} /> Saved to Review</> : <><IconPlus size={16} /> Add to Review</>}
                   </button>
                 );
               })()}

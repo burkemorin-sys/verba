@@ -1,4 +1,6 @@
 import { DeckCard, CEFRLevel, DialectText } from '../../types';
+import { RAW_A1_EXTRA } from './deckA1Extra';
+import { RAW_A2_EXTRA } from './deckA2Extra';
 
 type RawCard = [
   string, // id
@@ -224,7 +226,7 @@ const RAW: RawCard[] = [
   ['es-c200', 'C2', 'advanced', 'Quien mucho abarca, poco aprieta: mejor profundizar con constancia.', 'Quien mucho abarca', 'Don’t bite off more than you can chew: better to go deep with consistency.', 'Classic Spanish proverb ("He who grasps too much holds little tightly").', 'Proverbs']
 ];
 
-export const spanishDeck: DeckCard[] = RAW.map(
+export const spanishDeck: DeckCard[] = [...RAW, ...RAW_A1_EXTRA, ...RAW_A2_EXTRA].map(
   ([id, level, freqBand, sentence, clozeTarget, translation, literalNote, grammarTag]) => ({
     id,
     level,

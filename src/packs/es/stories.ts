@@ -1,5 +1,6 @@
 import { Story, StorySentence, StoryToken } from '../../types';
 import { spanishAdvancedStories } from './storiesAdvanced';
+import { spanishA1ExtraStories, spanishA2ExtraStories } from './storiesFoundations';
 
 interface LexEntry {
   lemma: string;
@@ -8,7 +9,7 @@ interface LexEntry {
   note?: string;
 }
 
-const LEX: Record<string, LexEntry> = {
+export const SPANISH_CORE_LEX: Record<string, LexEntry> = {
   // Core function words & pronouns
   'el': { lemma: 'el', pos: 'art.', en: 'the (masc. sg.)' },
   'la': { lemma: 'la', pos: 'art.', en: 'the (fem. sg.) / her, it' },
@@ -463,7 +464,7 @@ function tok(sentence: string): StoryToken[] {
   return parts.map((part) => {
     const isWord = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/.test(part);
     if (!isWord) return { text: part, punct: true };
-    const entry = LEX[part.toLowerCase()];
+    const entry = SPANISH_CORE_LEX[part.toLowerCase()];
     if (entry) {
       return { text: part, lemma: entry.lemma, pos: entry.pos, en: entry.en, note: entry.note };
     }
@@ -489,7 +490,7 @@ function s(
   };
 }
 
-export const spanishStories: Story[] = [
+const baseStories: Story[] = [
   {
     id: 'es-st-cafe',
     level: 'A1',
@@ -638,4 +639,12 @@ export const spanishStories: Story[] = [
     ]
   },
   ...spanishAdvancedStories
+];
+
+export const spanishStories: Story[] = [
+  ...baseStories.filter((st) => st.level === 'A1'),
+  ...spanishA1ExtraStories,
+  ...baseStories.filter((st) => st.level === 'A2'),
+  ...spanishA2ExtraStories,
+  ...baseStories.filter((st) => st.level !== 'A1' && st.level !== 'A2')
 ];
