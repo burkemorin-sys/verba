@@ -1,16 +1,20 @@
 import { DialectOption } from '../types';
 
+export type StudentGender = 'male' | 'female';
+
 export interface SpeechResult {
   spoken: boolean;
   notice?: string;
 }
 
 export type VoiceQuality = 'premium' | 'enhanced' | 'natural' | 'standard';
+export type VoiceGender = 'male' | 'female' | 'unknown';
 
 export interface RankedVoice {
   voice: SpeechSynthesisVoice;
   label: string;
   quality: VoiceQuality;
+  gender: VoiceGender;
   exactDialect: boolean;
   novelty: boolean;
   score: number;
@@ -31,7 +35,92 @@ const QUALITY_LABEL: Record<VoiceQuality, string> = {
   standard: 'Standard'
 };
 
+const GENDER_LABEL: Record<VoiceGender, string> = {
+  male: 'Male',
+  female: 'Female',
+  unknown: ''
+};
+
+const fold = (s: string) =>
+  (s || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 const norm = (s: string) => (s || '').toLowerCase().replace(/_/g, '-');
+
+/**
+ * Curated voice-name -> gender map for Apple (iOS/macOS), Google and Microsoft voices
+ * in Spanish, German, Portuguese, French and Mandarin. Keys are accent-folded lowercase.
+ */
+const MALE_NAMES = [
+  // Spanish
+  'juan', 'jorge', 'diego', 'carlos', 'mateo', 'alvaro', 'alonso', 'pablo', 'enrique', 'tomas',
+  'andres', 'emilio', 'raul', 'dario', 'martin', 'luis', 'arnau', 'gerardo', 'liberto', 'miguel',
+  // German
+  'markus', 'viktor', 'yannick', 'stefan', 'conrad', 'killian', 'hans', 'florian', 'bernd',
+  // Portuguese
+  'felipe', 'joaquim', 'cristiano', 'antonio', 'duarte', 'ricardo', 'julio', 'thiago', 'fabio', 'nicolau',
+  // French
+  'thomas', 'nicolas', 'henri', 'mathieu', 'remy', 'paul', 'claude', 'guillaume', 'antoine', 'alain', 'maurice', 'jean',
+  // Mandarin
+  'li-mu', 'limu', 'li mu', 'yunxi', 'yunjian', 'yunyang', 'kangkang', 'binbin', 'yunfeng', 'yunhao',
+  // shared names that are male in these languages
+  'daniel', 'eddy-male'
+];
+
+const FEMALE_NAMES = [
+  // Spanish
+  'paulina', 'monica', 'marisol', 'angelica', 'isabela', 'sofia', 'jimena', 'soledad', 'francisca', 'elena',
+  'elvira', 'dalia', 'paloma', 'lucia', 'conchita', 'laura', 'sabina', 'helena', 'penelope', 'esperanza', 'camila-es',
+  // German
+  'anna', 'petra', 'katja', 'amala', 'marlene', 'vicki', 'hedda', 'helena-de', 'klara', 'louisa',
+  // Portuguese
+  'luciana', 'joana', 'catarina', 'ines', 'fernanda', 'raquel', 'camila', 'vitoria', 'maria', 'francisca-pt',
+  // French
+  'amelie', 'audrey', 'aurelie', 'chantal', 'denise', 'celine', 'lea', 'julie', 'hortense', 'sylvie', 'marie', 'flo-female',
+  // Mandarin
+  'tingting', 'ting-ting', 'ting ting', 'meijia', 'mei-jia', 'mei jia', 'sinji', 'sin-ji', 'sin ji',
+  'xiaoxiao', 'xiaoyi', 'huihui', 'yaoyao', 'lili', 'zhiyu', 'xiaobei', 'xiaoni', 'hsiaochen'
+];
+
+/**
+ * Apple Siri voices are exposed with numbered names that differ by platform.
+ * Where the numbering is documented we map it; otherwise the gender stays unknown.
+ */
+const SIRI_GENDER: Record<string, VoiceGender> = {};
+
+function tokens(name: string): string[] {
+  return fold(name)
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[^a-z\- ]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export function classifyVoiceGender(v: { name: string; voiceURI?: string }): VoiceGender {
+  const raw = fold((v.name || '') + ' ' + (v.voiceURI || ''));
+  if (/\bfemale\b|\bwoman\b|#female|_female|-female/.test(raw)) return 'female';
+  if (/\bmale\b|\bman\b|#male|_male|-male/.test(raw)) return 'male';
+
+  const siri = fold(v.name).match(/siri\s*(?:voice)?\s*(\d+)/);
+  if (siri && SIRI_GENDER[siri[1]]) return SIRI_GENDER[siri[1]];
+
+  const toks = tokens(v.name);
+  const joined = toks.join(' ');
+  const uriTail = fold(v.voiceURI || '').split('.').pop() || '';
+  const candidates = [...toks, joined, uriTail, uriTail.replace(/-/g, ' ')];
+  // multi-word Mandarin names
+  for (const key of ['li-mu', 'li mu', 'ting-ting', 'ting ting', 'mei-jia', 'mei jia', 'sin-ji', 'sin ji']) {
+    if (fold(v.name).includes(key)) candidates.push(key);
+  }
+  for (const c of candidates) {
+    const base = c.replace(/-(es|de|pt|fr)$/, '');
+    if (FEMALE_NAMES.includes(c) || FEMALE_NAMES.includes(base)) return 'female';
+    if (MALE_NAMES.includes(c) || MALE_NAMES.includes(base)) return 'male';
+  }
+  return 'unknown';
+}
 
 function isNovelty(v: SpeechSynthesisVoice): boolean {
   const name = (v.name || '').toLowerCase();
@@ -60,10 +149,46 @@ function cleanName(name: string): string {
   return (name || '').replace(/\s*\(.*$/, '').replace(/\s+-\s+.*$/, '').trim() || name;
 }
 
+
+export interface VoiceRecommendation {
+  dialectId: string;
+  gender: StudentGender;
+  /** Short reason, e.g. "No Male Enhanced or Premium voice found for Spanish (LatAm)". */
+  reason: string;
+  /** Recommended iOS voices to download, e.g. ["Juan", "Carlos"]. */
+  voices: string[];
+  dialectLabel: string;
+}
+
+const RECOMMENDED_IOS_VOICES: Record<string, Record<StudentGender, string[]>> = {
+  'es-419': { male: ['Juan', 'Carlos'], female: ['Paulina', 'Isabela'] },
+  'es-ES': { male: ['Jorge'], female: ['Mónica', 'Marisol'] },
+  'de-DE': { male: ['Markus', 'Viktor'], female: ['Anna', 'Petra'] },
+  'pt-BR': { male: ['Felipe'], female: ['Luciana'] },
+  'pt-PT': { male: ['Joaquim'], female: ['Joana', 'Catarina'] },
+  'fr-FR': { male: ['Thomas', 'Nicolas'], female: ['Audrey', 'Amélie'] },
+  'fr-CA': { male: ['Nicolas'], female: ['Amélie', 'Chantal'] },
+  'zh-CN': { male: ['Li-Mu'], female: ['Tingting', 'Meijia'] }
+};
+
+const DIALECT_LABELS: Record<string, string> = {
+  'es-419': 'Spanish (LatAm)',
+  'es-ES': 'Spanish (Spain)',
+  'de-DE': 'German',
+  'pt-BR': 'Portuguese (Brazil)',
+  'pt-PT': 'Portuguese (Portugal)',
+  'fr-FR': 'French (France)',
+  'fr-CA': 'French (Québec)',
+  'zh-CN': 'Mandarin'
+};
+
+export const IPHONE_VOICE_PATH = 'iPhone Settings → Accessibility → Spoken Content → Voices';
+
 class SpeechManager {
   private voices: SpeechSynthesisVoice[] = [];
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private voiceByDialect: Record<string, string> = {};
+  private studentGender: StudentGender = 'male';
   private listeners = new Set<() => void>();
 
   constructor() {
@@ -106,6 +231,18 @@ class SpeechManager {
     this.voiceByDialect = { ...(prefs || {}) };
   }
 
+  setStudentGender(gender: StudentGender | undefined) {
+    const g: StudentGender = gender === 'female' ? 'female' : 'male';
+    if (g !== this.studentGender) {
+      this.studentGender = g;
+      this.listeners.forEach((l) => l());
+    }
+  }
+
+  getStudentGender(): StudentGender {
+    return this.studentGender;
+  }
+
   getVoicePref(dialectId: string): string {
     const v = this.voiceByDialect[dialectId];
     return v && v !== 'auto' ? v : '';
@@ -127,25 +264,34 @@ class SpeechManager {
     const exactDialect = prefs.includes(lang) || lang === norm(dialect.bcp47);
     const quality = qualityOf(v);
     const novelty = isNovelty(v);
-    let score = exactDialect ? 1000 : 100;
+    const gender = classifyVoiceGender(v);
+
+    // Priority: novelty last > exact dialect > gender match > quality tier.
+    let score = exactDialect ? 100000 : 0;
+    if (gender === this.studentGender) score += 10000;
+    else if (gender === 'unknown') score += 1000; // unknown sits between matching and opposite gender
     score += qualityScore(quality);
-    if (novelty) score -= 5000;
+    if (novelty) score -= 1000000;
     // Prefer local voices slightly, and keep the browser order as the final tiebreaker.
     if (v.localService) score += 5;
     if (v.default) score += 2;
     score -= index * 0.001;
+
     const region = (v.lang || '').replace(/_/g, '-');
+    const tags = [novelty ? 'Novelty' : QUALITY_LABEL[quality]];
+    if (gender !== 'unknown') tags.push(GENDER_LABEL[gender]);
     return {
       voice: v,
       quality,
+      gender,
       exactDialect,
       novelty,
       score,
-      label: cleanName(v.name) + ' (' + region + ' · ' + (novelty ? 'Novelty' : QUALITY_LABEL[quality]) + ')'
+      label: cleanName(v.name) + ' (' + region + ' · ' + tags.join(' · ') + ')'
     };
   }
 
-  /** All voices for the dialect's language, best first (exact dialect and higher quality first). */
+  /** All voices for the dialect's language, best first for the current student gender. */
   getVoicesForDialect(dialect: DialectOption): RankedVoice[] {
     const base = dialect.bcp47.split('-')[0].toLowerCase();
     return this.currentVoices()
@@ -159,6 +305,41 @@ class SpeechManager {
   getAutoVoice(dialect: DialectOption): RankedVoice | null {
     const ranked = this.getVoicesForDialect(dialect);
     return ranked.length ? ranked[0] : null;
+  }
+
+
+  /**
+   * Suggests iOS Enhanced/Premium voices to download when the active dialect has no
+   * high-quality voice matching the student's gender. Returns null when no notice is needed.
+   */
+  getVoiceRecommendation(dialect: DialectOption, gender: StudentGender = this.studentGender): VoiceRecommendation | null {
+    if (!this.supported()) return null;
+    const voices = this.currentVoices();
+    if (!voices.length) return null; // voices not loaded yet (iOS loads them asynchronously)
+    const prefs = dialect.voicePrefs.map(norm);
+    const dialectVoices = this.getVoicesForDialect(dialect).filter(
+      (r) => !r.novelty && (prefs.includes(norm(r.voice.lang)) || norm(r.voice.lang) === norm(dialect.bcp47))
+    );
+    const matching = dialectVoices.filter((r) => r.gender === gender);
+    const highQuality = matching.some((r) => r.quality === 'premium' || r.quality === 'enhanced' || r.quality === 'natural');
+    if (highQuality) return null;
+
+    const g = gender === 'female' ? 'Female' : 'Male';
+    const label = DIALECT_LABELS[dialect.id] || dialect.label;
+    let reason: string;
+    if (matching.length === 0) {
+      reason = 'No ' + g + ' voice found for ' + label + '.';
+    } else {
+      reason = 'No ' + g + ' Enhanced or Premium voice found for ' + label + '.';
+    }
+    const rec = RECOMMENDED_IOS_VOICES[dialect.id];
+    return {
+      dialectId: dialect.id,
+      gender,
+      reason,
+      voices: rec ? rec[gender] : [],
+      dialectLabel: label
+    };
   }
 
   /** Resolves the voice to use: saved choice if still installed, otherwise Auto. */

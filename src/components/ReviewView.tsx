@@ -1,3 +1,4 @@
+import { applyStudentGender } from '../engine/gender';
 import React, { useMemo, useState } from 'react';
 import { DeckCard, DialectOption, FSRSCardRecord, LanguagePack, LanguageProgress, Rating } from '../types';
 import { createNewRecord, formatInterval, isMastered, nextIntervalMs } from '../engine/fsrs';
@@ -149,7 +150,7 @@ export const ReviewView: React.FC<Props> = ({
                 </div>
                 <button
                   className="icon-btn"
-                  onClick={() => speech.speak(resolveDialect(current.sentence, dialect.id), dialect, audioSpeed)}
+                  onClick={() => speech.speak(applyStudentGender(resolveDialect(current.sentence, dialect.id), speech.getStudentGender(), pack.meta.id), dialect, audioSpeed)}
                   aria-label="Play audio"
                 >
                   <IconVolume size={18} />
@@ -165,7 +166,7 @@ export const ReviewView: React.FC<Props> = ({
                 }}
               >
                 {renderClozeSentence(
-                  resolveDialect(current.sentence, dialect.id),
+                  applyStudentGender(resolveDialect(current.sentence, dialect.id), speech.getStudentGender(), pack.meta.id),
                   resolveDialect(current.clozeTarget, dialect.id),
                   revealed
                 )}
@@ -183,7 +184,7 @@ export const ReviewView: React.FC<Props> = ({
                   style={{ marginTop: 10 }}
                   onClick={() => {
                     setRevealed(true);
-                    speech.speak(resolveDialect(current.sentence, dialect.id), dialect, audioSpeed);
+                    speech.speak(applyStudentGender(resolveDialect(current.sentence, dialect.id), speech.getStudentGender(), pack.meta.id), dialect, audioSpeed);
                   }}
                   data-testid="reveal-card-btn"
                 >
@@ -285,7 +286,7 @@ export const ReviewView: React.FC<Props> = ({
             .filter((c) => filterLevel === 'ALL' || c.level === filterLevel)
             .map((c) => {
               const rec = progress.fsrs[c.id];
-              const text = resolveDialect(c.sentence, dialect.id);
+              const text = applyStudentGender(resolveDialect(c.sentence, dialect.id), speech.getStudentGender(), pack.meta.id);
               return (
                 <div key={c.id} className="card-flat row-between">
                   <div style={{ flex: 1 }}>

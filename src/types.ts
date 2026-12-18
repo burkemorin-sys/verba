@@ -295,4 +295,8 @@ export interface PersistedState {
   languages: Partial<Record<LanguageId, LanguageProgress>>;
   /** dialect id -> chosen voiceURI; missing, '' or 'auto' means Auto (Best Available) */
   voiceByDialect?: Record<string, string>;
+  /** Student gender: picks the matching default Auto voice and first-person gendered forms. */
+  studentGender?: 'male' | 'female';
+  /** Dismissed voice-download notices, keyed as 'dialectId:gender'. */
+  dismissedVoiceNotices?: string[];
 }

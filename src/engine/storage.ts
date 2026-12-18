@@ -55,7 +55,9 @@ export function loadState(): PersistedState {
         activeLanguage: 'es',
         settings: { ...DEFAULT_SETTINGS },
         languages: {},
-        voiceByDialect: {}
+        voiceByDialect: {},
+      studentGender: 'male',
+      dismissedVoiceNotices: []
       };
     }
     const parsed = JSON.parse(raw) as PersistedState;
@@ -64,7 +66,9 @@ export function loadState(): PersistedState {
       activeLanguage: parsed.activeLanguage || 'es',
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
       languages: parsed.languages || {},
-      voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect)
+      voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
+      studentGender: parsed.studentGender === 'female' ? 'female' : 'male',
+      dismissedVoiceNotices: Array.isArray(parsed.dismissedVoiceNotices) ? parsed.dismissedVoiceNotices.filter((k) => typeof k === 'string') : []
     };
   } catch {
     return {
@@ -72,7 +76,9 @@ export function loadState(): PersistedState {
       activeLanguage: 'es',
       settings: { ...DEFAULT_SETTINGS },
       languages: {},
-      voiceByDialect: {}
+      voiceByDialect: {},
+      studentGender: 'male',
+      dismissedVoiceNotices: []
     };
   }
 }
@@ -186,7 +192,9 @@ export function parseImportedState(raw: string): PersistedState | null {
       activeLanguage: parsed.activeLanguage || 'es',
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
       languages: parsed.languages,
-      voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect)
+      voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
+      studentGender: parsed.studentGender === 'female' ? 'female' : 'male',
+      dismissedVoiceNotices: Array.isArray(parsed.dismissedVoiceNotices) ? parsed.dismissedVoiceNotices.filter((k) => typeof k === 'string') : []
     };
   } catch {
     return null;

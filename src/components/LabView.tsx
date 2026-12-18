@@ -1,3 +1,4 @@
+import { applyStudentGender } from '../engine/gender';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppSettings,
@@ -496,7 +497,7 @@ const ShadowingPanel: React.FC<{
   const stopRecogRef = useRef<(() => void) | null>(null);
 
   const item = pack.shadowing[idx % pack.shadowing.length];
-  const text = item ? resolveDialect(item.text, dialect.id) : '';
+  const text = item ? applyStudentGender(resolveDialect(item.text, dialect.id), speech.getStudentGender(), pack.meta.id) : '';
 
   const startRec = async () => {
     setNotice(null);
@@ -691,7 +692,7 @@ const RoleplayPanel: React.FC<{
 
   const turn = scenario.turns[turnIdx];
   const partnerText = turn ? resolveDialect(turn.partnerLine, dialect.id) : '';
-  const modelText = turn ? resolveDialect(turn.modelAnswer, dialect.id) : '';
+  const modelText = turn ? applyStudentGender(resolveDialect(turn.modelAnswer, dialect.id), speech.getStudentGender(), pack.meta.id) : '';
 
   return (
     <div className="stack">
@@ -752,7 +753,7 @@ const RoleplayPanel: React.FC<{
               )}
               <div className="row-wrap">
                 {turn.quickReplies.map((qr, i) => {
-                  const t = resolveDialect(qr, dialect.id);
+                  const t = applyStudentGender(resolveDialect(qr, dialect.id), speech.getStudentGender(), pack.meta.id);
                   return (
                     <button key={i} className="btn btn-secondary btn-sm" onClick={() => setDraft(t)}>
                       Quick assist: {t.slice(0, 36)}…

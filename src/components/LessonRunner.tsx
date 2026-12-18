@@ -1,3 +1,4 @@
+import { applyStudentGender } from '../engine/gender';
 import React, { useState } from 'react';
 import { DialectOption, LanguagePack, Lesson } from '../types';
 import { checkTypedAnswer, resolveDialect } from '../engine/text';
@@ -45,7 +46,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
 
   const handleCheckCloze = () => {
     if (checked || ex.type !== 'cloze') return;
-    const expected = resolveDialect(ex.answer, dialect.id);
+    const expected = applyStudentGender(resolveDialect(ex.answer, dialect.id), speech.getStudentGender(), pack.meta.id);
     const res = checkTypedAnswer(typed, expected, ex.accepted || []);
     if (res !== 'wrong') setScore((s) => s + 1);
     setChecked({
@@ -57,11 +58,11 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
 
   const handleCheckBuild = () => {
     if (checked || ex.type !== 'build') return;
-    const res = checkTypedAnswer(built.join(' '), ex.answer);
+    const res = checkTypedAnswer(built.join(' '), typeof ex.answer === 'string' ? applyStudentGender(ex.answer, speech.getStudentGender(), pack.meta.id) : ex.answer);
     if (res !== 'wrong') setScore((s) => s + 1);
     setChecked({
       status: res,
-      answer: ex.answer,
+      answer: typeof ex.answer === 'string' ? applyStudentGender(ex.answer, speech.getStudentGender(), pack.meta.id) : ex.answer,
       explanation: resolveDialect(ex.explanation, dialect.id)
     });
   };
@@ -111,7 +112,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
               )}
               <div className="stack" style={{ gap: 8 }}>
                 {c.examples.map((exm, eIdx) => {
-                  const target = resolveDialect(exm.target, dialect.id);
+                  const target = applyStudentGender(resolveDialect(exm.target, dialect.id), speech.getStudentGender(), pack.meta.id);
                   return (
                     <div
                       key={eIdx}
@@ -172,7 +173,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
               </div>
               <div className="opt-list">
                 {ex.options.map((o, i) => {
-                  const text = resolveDialect(o, dialect.id);
+                  const text = applyStudentGender(resolveDialect(o, dialect.id), speech.getStudentGender(), pack.meta.id);
                   const cls = checked
                     ? i === ex.correctIndex
                       ? 'opt-btn correct'
@@ -193,7 +194,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
           {ex.type === 'cloze' && (
             <>
               <div style={{ fontSize: 19, fontWeight: 600, fontFamily: 'var(--font-serif)' }}>
-                {resolveDialect(ex.sentence, dialect.id)}
+                {applyStudentGender(resolveDialect(ex.sentence, dialect.id), speech.getStudentGender(), pack.meta.id)}
               </div>
               <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{ex.translation}</div>
               {ex.hint && <div style={{ fontSize: 12.5, color: 'var(--text-faint)' }}>Hint: {ex.hint}</div>}

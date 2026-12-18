@@ -1,7 +1,9 @@
 import { COLOR_THEMES, DIALECT_THEME } from '../engine/themes';
 import React, { useEffect, useState } from 'react';
 import { DialectOption } from '../types';
-import { speech, RankedVoice } from '../engine/speech';
+import { speech, RankedVoice, StudentGender } from '../engine/speech';
+import { applyStudentGender, langOf } from '../engine/gender';
+import { useVoiceRecommendation, VoiceRecommendationCard } from './VoiceNotice';
 import { AppSettings, CEFRLevel, LanguageId, LanguagePack, LanguageProgress } from '../types';
 import { LANGUAGE_LIST } from '../packs';
 import { resolveDialect } from '../engine/text';
@@ -95,9 +97,11 @@ export const SettingsModal: React.FC<{
   dialect: DialectOption;
   voiceURI: string;
   onChangeVoice: (voiceURI: string) => void;
+  studentGender: StudentGender;
+  onChangeStudentGender: (gender: StudentGender) => void;
   onOpenPlacement: () => void;
   onClose: () => void;
-}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, onOpenPlacement, onClose }) => {
+}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, studentGender, onChangeStudentGender, onOpenPlacement, onClose }) => {
   const [voices, setVoices] = useState<RankedVoice[]>(() => {
     speech.refreshVoices();
     return speech.getVoicesForDialect(dialect);
@@ -125,13 +129,15 @@ export const SettingsModal: React.FC<{
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
-  }, [dialect]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dialect, studentGender]);
 
+  const voiceRec = useVoiceRecommendation(dialect, studentGender);
   const savedMissing = voiceURI !== 'auto' && !!voiceURI && !voices.some((v) => v.voice.voiceURI === voiceURI);
   const autoVoice = voices.length ? voices[0] : null;
 
   const testVoice = () => {
-    const res = speech.speak(voiceSample(dialect), dialect, settings.audioSpeed, undefined, savedMissing ? 'auto' : voiceURI || 'auto');
+    const res = speech.speak(applyStudentGender(voiceSample(dialect), studentGender, langOf(dialect.bcp47)), dialect, settings.audioSpeed, undefined, savedMissing ? 'auto' : voiceURI || 'auto');
     setVoiceNote(res.notice || null);
   };
 
@@ -228,6 +234,27 @@ export const SettingsModal: React.FC<{
           </div>
         </div>
 
+        <div className="stack" style={{ gap: 6 }} data-testid="student-section">
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Student</span>
+          <div className="seg-control" style={{ width: '100%' }} role="group" aria-label="Student gender">
+            {(['male', 'female'] as const).map((g) => (
+              <button
+                key={g}
+                className={'seg-btn ' + (studentGender === g ? 'active' : '')}
+                style={{ flex: 1, minHeight: 44, textTransform: 'capitalize' }}
+                onClick={() => { onChangeStudentGender(g); setVoiceNote(null); }}
+                aria-pressed={studentGender === g}
+                data-testid={'student-' + g}
+              >
+                {g === 'male' ? 'Male' : 'Female'}
+              </button>
+            ))}
+          </div>
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+            Auto picks the best voice matching the student, and first-person phrases like “encantado/a” agree with it.
+          </div>
+        </div>
+
         <div className="stack" style={{ gap: 6 }} data-testid="voice-section">
           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>
             Voice ({pack.meta.name} · {dialect.shortLabel})
@@ -266,6 +293,7 @@ export const SettingsModal: React.FC<{
             </div>
           )}
           {voiceNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{voiceNote}</div>}
+          {voiceRec && <VoiceRecommendationCard rec={voiceRec} />}
           <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
             On iPhone: Settings → Accessibility → Spoken Content → Voices to download Enhanced/Premium voices, then reopen Verba.
           </div>
@@ -464,18 +492,10 @@ export const PlacementModal: React.FC<{
 
 function voiceSample(dialect: DialectOption): string {
   const base = dialect.bcp47.split('-')[0].toLowerCase();
-  if (base === 'es') {
-    return dialect.id === 'es-ES'
-      ? 'Hola, esta es tu voz de práctica en Verba.'
-      : 'Hola, esta es tu voz de práctica en Verba.';
-  }
+  if (base === 'es') return '¡Hola! Estoy encantado/a de practicar contigo en Verba.';
   if (base === 'de') return 'Hallo, das ist deine Übungsstimme in Verba.';
-  if (base === 'pt') {
-    return dialect.id === 'pt-PT'
-      ? 'Olá, esta é a sua voz de prática no Verba.'
-      : 'Olá, esta é a sua voz de prática no Verba.';
-  }
-  if (base === 'fr') return 'Bonjour, voici votre voix d’entraînement dans Verba.';
+  if (base === 'pt') return 'Olá! Muito obrigado/a, estou pronto/a para praticar no Verba.';
+  if (base === 'fr') return 'Bonjour ! Je suis enchanté/e de pratiquer avec vous dans Verba.';
   if (base === 'zh') return '你好，这是你在 Verba 的练习语音。';
   return 'Hello, this is your practice voice in Verba.';
 }

@@ -14,6 +14,7 @@ import {
 } from './engine/storage';
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
 import { speech } from './engine/speech';
+import { VoiceNoticeBanner } from './components/VoiceNotice';
 import { Header } from './components/Header';
 import { TabBar, TabId } from './components/TabBar';
 import { TodayView } from './components/TodayView';
@@ -80,6 +81,13 @@ export const App: React.FC = () => {
       return { ...prev, voiceByDialect: next };
     });
   };
+
+  // Keep the speech engine and first-person text in sync with the student gender
+  const studentGender: 'male' | 'female' = state.studentGender === 'female' ? 'female' : 'male';
+  speech.setStudentGender(studentGender);
+  useEffect(() => {
+    speech.setStudentGender(studentGender);
+  }, [studentGender]);
 
   const updateLangProgress = (updater: (prev: ReturnType<typeof getLangProgress>) => ReturnType<typeof getLangProgress>) => {
     setState((prev) => {
@@ -170,6 +178,18 @@ export const App: React.FC = () => {
           ) : (
             <>
               {tab === 'today' && (
+                <>
+                <VoiceNoticeBanner
+                  dialect={dialect}
+                  gender={studentGender}
+                  dismissed={state.dismissedVoiceNotices || []}
+                  onDismiss={(key) =>
+                    setState((prev) => ({
+                      ...prev,
+                      dismissedVoiceNotices: Array.from(new Set([...(prev.dismissedVoiceNotices || []), key]))
+                    }))
+                  }
+                />
                 <TodayView
                   pack={pack}
                   dialect={dialect}
@@ -188,6 +208,7 @@ export const App: React.FC = () => {
                   }}
                   onOpenPlacement={() => setShowPlacement(true)}
                 />
+                </>
               )}
 
               {tab === 'review' && (
@@ -226,6 +247,18 @@ export const App: React.FC = () => {
               )}
 
               {tab === 'lab' && (
+                <>
+                <VoiceNoticeBanner
+                  dialect={dialect}
+                  gender={studentGender}
+                  dismissed={state.dismissedVoiceNotices || []}
+                  onDismiss={(key) =>
+                    setState((prev) => ({
+                      ...prev,
+                      dismissedVoiceNotices: Array.from(new Set([...(prev.dismissedVoiceNotices || []), key]))
+                    }))
+                  }
+                />
                 <LabView
                   pack={pack}
                   dialect={dialect}
@@ -245,6 +278,7 @@ export const App: React.FC = () => {
                   }
                   onUpdateSettings={updateSettings}
                 />
+                </>
               )}
 
               {tab === 'stats' && (
@@ -283,6 +317,8 @@ export const App: React.FC = () => {
           onChangeDialect={(dId) => updateLangProgress((cur) => ({ ...cur, dialect: dId }))}
           dialect={dialect}
           voiceURI={(state.voiceByDialect || {})[dialect.id] || 'auto'}
+          studentGender={studentGender}
+          onChangeStudentGender={(g) => setState((prev) => ({ ...prev, studentGender: g }))}
           onChangeVoice={(uri) => setVoiceForDialect(dialect.id, uri)}
           onOpenPlacement={() => setShowPlacement(true)}
           onClose={() => setShowSettings(false)}
