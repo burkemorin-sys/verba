@@ -1,5 +1,5 @@
 export type LanguageId = 'es' | 'de' | 'pt' | 'fr' | 'zh';
-export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type ScriptType = 'latin' | 'hanzi';
 
 export interface DialectOption {
@@ -99,7 +99,7 @@ export interface Lesson {
 export interface DeckCard {
   id: string;
   level: CEFRLevel;
-  freqBand: 'top-500' | 'top-1500' | 'top-3000';
+  freqBand: 'top-500' | 'top-1500' | 'top-3000' | 'advanced';
   sentence: DialectText;
   clozeTarget: DialectText;
   translation: string;
@@ -144,9 +144,13 @@ export type TenseId =
   | 'present'
   | 'preterite'
   | 'imperfect'
+  | 'presentPerfect'
+  | 'pluperfect'
   | 'future'
   | 'conditional'
-  | 'subjunctive';
+  | 'subjunctive'
+  | 'imperfectSubjunctive'
+  | 'pluperfectSubjunctive';
 
 export interface ConjugationForms {
   // 6 slots: 0=1sg, 1=2sg, 2=3sg, 3=1pl, 4=2pl (vosotros/ihr/vous), 5=3pl (ustedes/sie/ils)

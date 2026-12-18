@@ -1,4 +1,5 @@
 import { Story, StorySentence, StoryToken } from '../../types';
+import { spanishAdvancedStories } from './storiesAdvanced';
 
 interface LexEntry {
   lemma: string;
@@ -635,5 +636,6 @@ export const spanishStories: Story[] = [
       s('fu4', '—Te recomiendo que hables con dos médicos que trabajan allí antes de decidir.', '“I recommend that you speak with two doctors who work there before deciding.”', 'Mateo'),
       s('fu5', '—Tienes razón. Aunque da un poco de miedo el cambio, creo que esta aventura vale la pena.', '“You are right. Even though change is a little scary, I think this adventure is worth it.”', 'Sofía')
     ]
-  }
+  },
+  ...spanishAdvancedStories
 ];

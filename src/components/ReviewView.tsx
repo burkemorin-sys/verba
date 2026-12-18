@@ -236,7 +236,7 @@ export const ReviewView: React.FC<Props> = ({
         <div className="stack">
           <div className="row-between">
             <div className="seg-control">
-              {['ALL', 'A1', 'A2', 'B1'].map((lvl) => (
+              {['ALL', ...(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter((l) => allCards.some((c) => c.level === l)))].map((lvl) => (
                 <button
                   key={lvl}
                   className={`seg-btn ${filterLevel === lvl ? 'active' : ''}`}

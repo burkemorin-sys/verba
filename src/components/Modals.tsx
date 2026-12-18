@@ -200,10 +200,16 @@ export const PlacementModal: React.FC<{
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
 
+  const [chosen, setChosen] = useState<CEFRLevel | null>(null);
   const q = pack.placement[idx];
   const done = idx >= pack.placement.length;
   const pct = done ? score / Math.max(1, pack.placement.length) : 0;
-  const recommended: CEFRLevel = pct >= 0.78 ? 'B1' : pct >= 0.45 ? 'A2' : 'A1';
+  const hasC2 = pack.curriculum.some((l) => l.level === 'C2');
+  const recommended: CEFRLevel = hasC2
+    ? pct >= 0.92 ? 'C2' : pct >= 0.75 ? 'C1' : pct >= 0.58 ? 'B2' : pct >= 0.42 ? 'B1' : pct >= 0.25 ? 'A2' : 'A1'
+    : pct >= 0.78 ? 'B1' : pct >= 0.45 ? 'A2' : 'A1';
+  const allLevels: CEFRLevel[] = hasC2 ? ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] : ['A1', 'A2', 'B1'];
+  const finalLevel = chosen ?? recommended;
 
   return (
     <div className="popover-backdrop" onClick={onClose} data-testid="placement-modal">
@@ -216,20 +222,33 @@ export const PlacementModal: React.FC<{
         {done ? (
           <div className="stack" style={{ textAlign: 'center', padding: '12px 0' }}>
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Recommended Starting Level</div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 42, fontWeight: 700, color: 'var(--accent)' }}>
-              {recommended}
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 42, fontWeight: 700, color: 'var(--accent)' }} data-testid="placement-result-level">
+              {finalLevel}
             </div>
             <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
-              You answered {score} of {pack.placement.length} correctly. You can still open any lesson at any level.
+              You answered {score} of {pack.placement.length} correctly. Recommended: <strong>{recommended}</strong> — or pick any starting level below:
+            </div>
+            <div className="seg-control" style={{ margin: '4px auto' }}>
+              {allLevels.map((lvl) => (
+                <button
+                  key={lvl}
+                  className={`seg-btn ${finalLevel === lvl ? 'active' : ''}`}
+                  onClick={() => setChosen(lvl)}
+                  data-testid={`placement-pick-${lvl}`}
+                >
+                  {lvl}
+                </button>
+              ))}
             </div>
             <button
               className="btn btn-primary btn-full"
               onClick={() => {
-                onFinish(recommended);
+                onFinish(finalLevel);
                 onClose();
               }}
+              data-testid="placement-confirm-btn"
             >
-              Start at {recommended}
+              Start at {finalLevel}
             </button>
           </div>
         ) : (

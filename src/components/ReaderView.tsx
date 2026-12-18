@@ -105,7 +105,7 @@ export const ReaderView: React.FC<Props> = ({
             <h1 className="page-title" style={{ marginBottom: 0 }}>Graded Reader</h1>
           </div>
           <div className="seg-control">
-            {['ALL', 'A1', 'A2', 'B1'].map((lvl) => (
+            {['ALL', ...(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter((l) => pack.stories.some((s) => s.level === l)))].map((lvl) => (
               <button
                 key={lvl}
                 className={`seg-btn ${filterLevel === lvl ? 'active' : ''}`}

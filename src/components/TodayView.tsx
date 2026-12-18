@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DialectOption, LanguagePack, LanguageProgress, Lesson } from '../types';
 import { computeStreak, todayItemCount } from '../engine/storage';
 import { IconCheck, IconChevronRight, IconPlay } from './Icons';
@@ -35,8 +35,13 @@ export const TodayView: React.FC<Props> = ({
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - pct / 100);
 
+  const [levelFilter, setLevelFilter] = useState<string>('ALL');
+  const cefrOrder = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const placedIdx = progress.placedLevel ? cefrOrder.indexOf(progress.placedLevel) : 0;
   const nextLesson =
-    pack.curriculum.find((l) => !progress.completedLessons.includes(l.id)) || pack.curriculum[0];
+    pack.curriculum.find((l) => cefrOrder.indexOf(l.level) >= placedIdx && !progress.completedLessons.includes(l.id)) ||
+    pack.curriculum.find((l) => !progress.completedLessons.includes(l.id)) ||
+    pack.curriculum[0];
   const nextStory =
     pack.stories.find((s) => !progress.readStories.includes(s.id)) || pack.stories[0];
 
@@ -58,8 +63,9 @@ export const TodayView: React.FC<Props> = ({
     }
   };
 
-  // Group curriculum by unit
-  const units = Array.from(new Set(pack.curriculum.map((l) => l.unit)));
+  const availLevels = cefrOrder.filter((lvl) => pack.curriculum.some((l) => l.level === lvl));
+  const filteredCurriculum = pack.curriculum.filter((l) => levelFilter === 'ALL' || l.level === levelFilter);
+  const units = Array.from(new Set(filteredCurriculum.map((l) => l.unit)));
 
   return (
     <div className="stack">
@@ -207,11 +213,25 @@ export const TodayView: React.FC<Props> = ({
       <div className="section-heading">
         <span>Curriculum ({progress.completedLessons.length}/{pack.curriculum.length})</span>
       </div>
+      {availLevels.length > 1 && (
+        <div className="seg-control" style={{ marginBottom: 4 }}>
+          {['ALL', ...availLevels].map((lvl) => (
+            <button
+              key={lvl}
+              className={`seg-btn ${levelFilter === lvl ? 'active' : ''}`}
+              onClick={() => setLevelFilter(lvl)}
+              data-testid={`curr-filter-${lvl}`}
+            >
+              {lvl}
+            </button>
+          ))}
+        </div>
+      )}
 
       {units.map((unit) => (
         <div key={unit} className="stack" style={{ gap: 8 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-muted)', marginTop: 4 }}>{unit}</div>
-          {pack.curriculum
+          {filteredCurriculum
             .filter((l) => l.unit === unit)
             .map((lesson) => {
               const done = progress.completedLessons.includes(lesson.id);

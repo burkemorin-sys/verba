@@ -588,5 +588,439 @@ export const spanishCurriculum: Lesson[] = [
         explanation: '"Sin embargo" is the classic, polished connector for "however".'
       }
     ]
+  },
+  // ==================== UNIT 4 · B2 UPPER-INTERMEDIATE ====================
+  {
+    id: 'es-l15',
+    unit: 'Unit 4 · B2 Upper-Intermediate',
+    level: 'B2',
+    title: 'Imperfect Subjunctive (-ra / -se) & Hypothetical Si Clauses',
+    subtitle: 'Dreaming, advising, and expressing "if I had..., I would..."',
+    durationMin: 10,
+    concepts: [
+      {
+        heading: 'Built Directly from the 3rd-Person Plural Preterite',
+        body: 'Take the ellos preterite (hablaron, tuvieron, fueron, dijeron), drop -ron, and add -ra, -ras, -ra, -ramos, -rais, -ran (or -se in formal/literary prose). Zero extra irregulars to memorize!',
+        tip: 'Hypothetical present/future si-clauses NEVER take conditional after "si": always Si + Imperfect Subjunctive → Conditional ("Si tuviera tiempo, viajaría").',
+        examples: [
+          { target: 'Si tuviera una semana libre, recorrería el sur de Chile.', english: 'If I had a free week, I would tour southern Chile.' },
+          { target: 'Me pidió que le enviara el informe antes del viernes.', english: 'She asked me to send her the report before Friday.', note: 'Past trigger (pidió) pulls the subordinate verb into imperfect subjunctive.' },
+          { target: 'Quisiera reservar una mesa para cuatro, por favor.', english: 'I would like to reserve a table for four, please.', note: 'Quisiera / pudiera / debiera soften requests elegantly.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'cloze',
+        sentence: 'Si yo ___ más cerca del mar, nadaría cada mañana. (vivir)',
+        translation: 'If I lived closer to the sea, I would swim every morning.',
+        answer: 'viviera',
+        accepted: ['viviese'],
+        explanation: 'Ellos preterite (vivieron) → drop -ron → viviera (or viviese).'
+      },
+      {
+        type: 'choice',
+        prompt: 'Which sentence is grammatically sound in standard Spanish?',
+        options: [
+          'Si tendría dinero, compraría esa casa.',
+          'Si tuviera dinero, compraría esa casa.',
+          'Si tengo dinero, compraría esa casa.',
+          'Si tuve dinero, compraría esa casa.'
+        ],
+        correctIndex: 1,
+        explanation: 'Never put conditional after "si"; pair imperfect subjunctive (tuviera) with conditional (compraría).'
+      }
+    ]
+  },
+  {
+    id: 'es-l16',
+    unit: 'Unit 4 · B2 Upper-Intermediate',
+    level: 'B2',
+    title: 'Passive Se, Impersonal Se & Accidental Se',
+    subtitle: 'How Spanish avoids stiff passives and softens mishaps',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Three Idiomatic Superpowers of "Se"',
+        body: '1) Passive se (pasiva refleja): verb agrees with the thing ("Se vende casa" / "Se venden casas"). 2) Impersonal se: singular verb for general "one/people" ("Aquí se come muy bien"). 3) Accidental se: se + indirect pronoun + verb agreeing with the object ("Se me cayeron las llaves" = I accidentally dropped my keys).',
+        tip: 'Notice how accidental se shifts blame onto the event itself—it sounds far more natural than "Rompí el vaso" for an honest accident!',
+        examples: [
+          { target: 'Se me olvidaron las gafas en la consulta.', english: 'I accidentally forgot my glasses at the clinic.', note: 'Las gafas (plural) → olvidaron.' },
+          { target: 'En este laboratorio se analizan miles de muestras.', english: 'Thousands of samples are analyzed in this lab.' },
+          { target: 'Se nos acabó el café esta mañana.', english: 'We ran out of coffee this morning.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'cloze',
+        sentence: '¡Qué pena! Se me ___ el teléfono al suelo. (caer)',
+        translation: 'What a shame! I accidentally dropped my phone on the floor.',
+        answer: 'cayó',
+        explanation: 'El teléfono is singular, so accidental se takes 3rd-person singular preterite: se me cayó.'
+      },
+      {
+        type: 'choice',
+        prompt: 'Choose the right agreement: "Se me ___ los documentos importantes."',
+        options: ['perdió', 'perdieron', 'perdí', 'pierde'],
+        correctIndex: 1,
+        explanation: 'The subject is plural (los documentos), so the verb must be plural: se me perdieron.'
+      }
+    ]
+  },
+  {
+    id: 'es-l17',
+    unit: 'Unit 4 · B2 Upper-Intermediate',
+    level: 'B2',
+    title: 'Relative Pronouns & Nuanced Connectors',
+    subtitle: 'Building fluid multi-clause sentences with cuyo, lo que & el cual',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Beyond Plain "Que"',
+        body: 'Use "lo que" for abstract ideas ("what / that which"), "el/la/los/las que" or "el cual" after prepositions ("la razón por la cual"), and "cuyo/a/os/as" for "whose" (agreeing with the thing possessed, not the owner!).',
+        examples: [
+          { target: 'Lo que más me impresionó fue la claridad del equipo.', english: 'What impressed me most was the team’s clarity.' },
+          { target: 'Es un hospital cuya reputación es impecable.', english: 'It is a hospital whose reputation is impeccable.', note: 'Cuya agrees with reputación (fem. sg.).' },
+          { target: 'Aceptaremos el plan siempre y cuando respete el presupuesto.', english: 'We will accept the plan provided that it respects the budget.', note: 'Siempre y cuando ALWAYS triggers subjunctive.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'cloze',
+        sentence: 'Conocí a una autora ___ libros han ganado varios premios. (whose)',
+        translation: 'I met an author whose books have won several awards.',
+        answer: 'cuyos',
+        explanation: 'Cuyo agrees in gender and number with the noun that follows (libros → cuyos).'
+      },
+      {
+        type: 'choice',
+        prompt: 'Complete: "Aprobaron el proyecto siempre y cuando ___ transparente."',
+        options: ['es', 'sea', 'será', 'fue'],
+        correctIndex: 1,
+        explanation: '"Siempre y cuando" (provided that) always triggers the subjunctive (sea).'
+      }
+    ]
+  },
+  {
+    id: 'es-l18',
+    unit: 'Unit 4 · B2 Upper-Intermediate',
+    level: 'B2',
+    title: 'Reported Speech (Estilo Indirecto)',
+    subtitle: 'Shifting tenses, pronouns, and commands accurately',
+    durationMin: 8,
+    concepts: [
+      {
+        heading: 'Backshifting When Reporting Past Speech',
+        body: 'When the reporting verb is in the past (dijo que, me comentó que), tenses step one notch back: present → imperfect, preterite/present perfect → pluperfect, future → conditional, and commands → imperfect subjunctive.',
+        examples: [
+          { target: 'Direct: "Llegaré mañana." → Dijo que llegaría al día siguiente.', english: 'She said she would arrive the next day.' },
+          { target: 'Direct: "Descansa." → El médico le dijo que descansara.', english: 'The doctor told him to rest.', note: 'Reported commands always use imperfect subjunctive!' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'Report: Ana said "Tengo prisa." → Ana dijo que ___ prisa.',
+        options: ['tiene', 'tenía', 'tendrá', 'tenga'],
+        correctIndex: 1,
+        explanation: 'Present tense (tengo) backshifts to imperfect (tenía) after a past reporting verb.'
+      },
+      {
+        type: 'cloze',
+        sentence: 'Me dijeron que ___ temprano al aeropuerto. (llegar, nosotros)',
+        translation: 'They told me we should arrive early at the airport.',
+        answer: 'llegáramos',
+        accepted: ['llegásemos'],
+        explanation: 'Reported commands/advice after a past verb take the imperfect subjunctive.'
+      }
+    ]
+  },
+
+  // ==================== UNIT 5 · C1 ADVANCED ====================
+  {
+    id: 'es-l19',
+    unit: 'Unit 5 · C1 Advanced',
+    level: 'C1',
+    title: 'Pluperfect Subjunctive & Mixed Conditionals',
+    subtitle: 'Reflecting on alternate pasts and present consequences',
+    durationMin: 10,
+    concepts: [
+      {
+        heading: 'Had I Known..., I Would Have...',
+        body: 'Combine hubiera/hubieses + past participle in the si-clause with conditional perfect (habría + participle) for pure past counterfactuals—or plain conditional when a past decision affects the PRESENT.',
+        examples: [
+          { target: 'Si hubiéramos salido diez minutos antes, no habríamos perdido el vuelo.', english: 'If we had left ten minutes earlier, we would not have missed the flight.' },
+          { target: 'Si hubiera estudiado arquitectura, hoy viviría en Barcelona.', english: 'If I had studied architecture, today I would live in Barcelona.', note: 'Mixed conditional: past condition → present result.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'cloze',
+        sentence: 'Si me lo ___ avisado antes, habría cambiado el horario. (haber, tú)',
+        translation: 'If you had let me know earlier, I would have changed the schedule.',
+        answer: 'hubieras',
+        accepted: ['hubieses'],
+        explanation: 'Past counterfactual si-clause requires pluperfect subjunctive: hubieras avisado.'
+      },
+      {
+        type: 'choice',
+        prompt: 'Which sentence is a mixed conditional (past cause → present result)?',
+        options: [
+          'Si hubiera ahorrado más, ahora tendría menos preocupaciones.',
+          'Si ahorro más, tendré menos preocupaciones.',
+          'Si ahorrara más, tendría menos preocupaciones.',
+          'Si ahorré más, tuve menos preocupaciones.'
+        ],
+        correctIndex: 0,
+        explanation: 'Pluperfect subjunctive (hubiera ahorrado) + present conditional (tendría) links a past action to a present state.'
+      }
+    ]
+  },
+  {
+    id: 'es-l20',
+    unit: 'Unit 5 · C1 Advanced',
+    level: 'C1',
+    title: 'Verbal Periphrases & Subtle Aspect',
+    subtitle: 'Expressing progression, sudden starts, and outcomes like a native',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Precision Through Auxiliary + Verb Pairs',
+        body: 'Native C1 speakers rarely rely on plain adverbs when a verbal periphrasis captures the exact trajectory: llevar + gerundio (have been doing for X time), ir + gerundio (gradually doing), ponerse a (burst into / start), dejar de (stop/quit), volver a (do again), llegar a (manage to / end up reaching), quedar en (agree to).',
+        examples: [
+          { target: 'Poco a poco fuimos entendiendo la complejidad del caso.', english: 'Little by little we gradually came to understand the complexity of the case.' },
+          { target: 'Quedamos en revisar las cifras el lunes por la mañana.', english: 'We agreed to review the figures Monday morning.' },
+          { target: 'Acabó por admitir que el primer diagnóstico era acertado.', english: 'He ended up admitting that the first diagnosis was spot-on.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'Which phrase means "We agreed to meet at eight"?',
+        options: ['Quedamos en vernos a las ocho.', 'Nos pusimos a vernos a las ocho.', 'Dejamos de vernos a las ocho.', 'Volvimos a vernos a las ocho.'],
+        correctIndex: 0,
+        explanation: '"Quedar en + infinitive" means to agree on a plan.'
+      },
+      {
+        type: 'cloze',
+        sentence: 'Tras varios intentos, ___ a dominar el ritmo natural del idioma. (llegar, él)',
+        translation: 'After several attempts, he managed to master the natural rhythm of the language.',
+        answer: 'llegó',
+        explanation: '"Llegar a + infinitive" expresses reaching a milestone or culminating result.'
+      }
+    ]
+  },
+  {
+    id: 'es-l21',
+    unit: 'Unit 5 · C1 Advanced',
+    level: 'C1',
+    title: 'Discourse Markers, Hedging & Persuasion',
+    subtitle: 'Structuring sophisticated arguments with ahora bien, no obstante & es más',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Signposts of Educated Spanish',
+        body: 'Elevate essays, debates, and presentations with crisp connectors: ahora bien (now then / that said), no obstante (nevertheless), dado que (given that), en todo caso (in any event), es más (what is more), por lo demás (for the rest / otherwise), and si bien es cierto que (while it is true that).',
+        examples: [
+          { target: 'La propuesta resulta atractiva; ahora bien, exige una inversión considerable.', english: 'The proposal is appealing; that said, it requires a sizable investment.' },
+          { target: 'Dado que los resultados son concluyentes, podemos avanzar a la fase siguiente.', english: 'Given that the results are conclusive, we can move to the next phase.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'Which connector introduces an even stronger supporting point ("what is more")?',
+        options: ['No obstante', 'Es más', 'Por lo demás', 'En todo caso'],
+        correctIndex: 1,
+        explanation: '"Es más" adds an even stronger argument in the same direction.'
+      },
+      {
+        type: 'cloze',
+        sentence: '___ que el plazo es breve, conviene priorizar lo esencial. (Given that)',
+        translation: 'Given that the deadline is short, it is wise to prioritize what is essential.',
+        answer: 'Dado',
+        explanation: '"Dado que" (given that) is a crisp, formal causal connector.'
+      }
+    ]
+  },
+  {
+    id: 'es-l22',
+    unit: 'Unit 5 · C1 Advanced',
+    level: 'C1',
+    title: 'Register Shifting, Regional Nuance & Voseo',
+    subtitle: 'Navigating formal vs. colloquial LatAm, Spain, and Río de la Plata',
+    durationMin: 8,
+    concepts: [
+      {
+        heading: 'Same Meaning, Different Social Wavelength',
+        body: {
+          'es-419': 'At C1 you adapt effortlessly to context: formal ("le agradecería que..."), everyday LatAm ("¿me echas la mano?", "qué padre / qué chévere"), and recognizing Río de la Plata voseo ("vos tenés", "vos sabés", "vení") used across Argentina and Uruguay.',
+          'es-ES': 'At C1 you shift smoothly between formal register ("le agradecería que..."), colloquial Spain ("qué guay", "me da igual", "quedar con amigos"), and recognizing Latin American idioms and Argentine voseo ("vos tenés", "vení").'
+        },
+        examples: [
+          { target: { 'es-419': 'Colloquial: ¡Qué chévere! / Formal: Resulta sumamente acertado.', 'es-ES': 'Colloquial: ¡Qué guay! / Formal: Resulta sumamente acertado.' }, english: 'How cool! / That is remarkably well-judged.' },
+          { target: 'Voseo (Argentina): ¿Vos sabés a qué hora empieza? Vení tranquilo.', english: 'Do you know what time it starts? Come on over calmly.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'In Argentine/Uruguayan voseo, what is the informal command "Come!" (tú: ven)?',
+        options: ['Vení', 'Venga', 'Vienes', 'Venís'],
+        correctIndex: 0,
+        explanation: 'Voseo affirmative commands drop the -r of the infinitive and stress the final vowel: venir → vení, hablar → hablá, comer → comé.'
+      }
+    ]
+  },
+
+  // ==================== UNIT 6 · C2 MASTERY ====================
+  {
+    id: 'es-l23',
+    unit: 'Unit 6 · C2 Mastery',
+    level: 'C2',
+    title: 'Subtle & Literary Subjunctive',
+    subtitle: 'Concessive aunque, como si, quienquiera que & reduplicative subjunctive',
+    durationMin: 10,
+    concepts: [
+      {
+        heading: 'Mood as Pure Nuance',
+        body: 'At C2, the subjunctive stops being a rule list and becomes a precision instrument: "como si" ALWAYS takes imperfect/pluperfect subjunctive; "aunque" shifts from fact (indicative) to dismissive concession (subjunctive); and reduplicative frames ("diga lo que diga", "cueste lo que cueste", "vaya adonde vaya") express sweeping universality.',
+        examples: [
+          { target: 'Me miró como si no me hubiera visto en diez años.', english: 'He looked at me as if he had not seen me in ten years.' },
+          { target: 'Cueste lo que cueste, mantendremos intacto el estándar de calidad.', english: 'Whatever it may cost, we will keep the quality standard intact.' },
+          { target: 'Quienquiera que haya redactado este dictamen domina la materia.', english: 'Whoever drafted this report has mastered the subject.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'cloze',
+        sentence: 'Habla del proyecto como si él mismo lo ___ diseñado. (haber)',
+        translation: 'He talks about the project as if he himself had designed it.',
+        answer: 'hubiera',
+        accepted: ['hubiese'],
+        explanation: '"Como si" is ALWAYS followed by imperfect or pluperfect subjunctive (hubiera/hubiese).'
+      },
+      {
+        type: 'choice',
+        prompt: 'What nuance does subjunctive add in "Aunque llueva (vs. llueve), saldremos"?',
+        options: [
+          'It states that it is already raining right now.',
+          'It treats the rain as hypothetical or irrelevant to the decision.',
+          'It refers only to the past.',
+          'It is merely more polite.'
+        ],
+        correctIndex: 1,
+        explanation: 'Subjunctive after aunque frames the obstacle as hypothetical ("even if") or dismissively irrelevant ("even though it may").'
+      }
+    ]
+  },
+  {
+    id: 'es-l24',
+    unit: 'Unit 6 · C2 Mastery',
+    level: 'C2',
+    title: 'Idiomatic Precision, Figurative Language & Proverbs',
+    subtitle: 'High-value expressions that make your Spanish unmistakably natural',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Idioms Native Speakers Actually Use',
+        body: 'Skip dusty textbook clichés and master crisp, living idioms: dar en el clavo (hit the nail on the head), no tener pelos en la lengua (speak bluntly), tomar el pelo (pull someone’s leg), meter la pata (put one’s foot in it), quedarse en blanco (draw a blank), and estar al tanto (be up to speed).',
+        examples: [
+          { target: 'Con esa observación diste justo en el clavo.', english: 'With that observation you hit the nail right on the head.' },
+          { target: 'Prefiero mantenerme al tanto de los últimos avances.', english: 'I prefer to stay up to speed on the latest developments.' },
+          { target: 'En medio de la entrevista me quedé completamente en blanco.', english: 'In the middle of the interview I went completely blank.' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'What does "dar en el clavo" mean?',
+        options: ['To make a mistake', 'To hit the nail on the head', 'To give up early', 'To tease someone'],
+        correctIndex: 1,
+        explanation: '"Dar en el clavo" means to nail the exact point or solution.'
+      },
+      {
+        type: 'cloze',
+        sentence: 'Perdón, creo que metí la ___ al mencionar la sorpresa.',
+        translation: 'Sorry, I think I put my foot in my mouth by mentioning the surprise.',
+        answer: 'pata',
+        explanation: '"Meter la pata" is the universal idiom across LatAm and Spain for making an awkward blunder.'
+      }
+    ]
+  },
+  {
+    id: 'es-l25',
+    unit: 'Unit 6 · C2 Mastery',
+    level: 'C2',
+    title: 'Academic, Executive & Clinical Precision',
+    subtitle: 'Nominalization, concise argumentation, and zero English calques',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Crisp Formal Writing & Clinical Clarity',
+        body: 'High-register Spanish favors clean nominalizations ("la puesta en marcha", "el hallazgo incidental", "la toma de decisiones") and precision verbs (plantear, abordar, descartar, matizar, subyacer) over clunky English calques like "hacer sentido" (use "tener sentido"), "aplicar a un trabajo" (use "postularse / solicitar"), or "soportar una teoría" (use "respaldar").',
+        examples: [
+          { target: 'Los hallazgos permiten descartar una patología aguda.', english: 'The findings allow us to rule out an acute pathology.' },
+          { target: 'Los datos respaldan con solidez la hipótesis inicial.', english: 'The data robustly support the initial hypothesis.', note: 'Respaldar (support) — never "soportar" (which means to tolerate/endure!).' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'Which verb translates "to support an argument/hypothesis" without a false-friend calque?',
+        options: ['soportar', 'respaldar', 'asistir', 'realizar'],
+        correctIndex: 1,
+        explanation: 'Respaldar / sustentar = to support; soportar = to endure/put up with.'
+      },
+      {
+        type: 'cloze',
+        sentence: 'Esa explicación tiene mucho ___ a la luz de las pruebas.',
+        translation: 'That explanation makes a lot of sense in light of the evidence.',
+        answer: 'sentido',
+        explanation: 'Always "tener sentido" (never "hacer sentido").'
+      }
+    ]
+  },
+  {
+    id: 'es-l26',
+    unit: 'Unit 6 · C2 Mastery',
+    level: 'C2',
+    title: 'Stylistic Word Order, Emphasis & Cleft Sentences',
+    subtitle: 'Shaping rhythm, contrast, and information flow like a native writer',
+    durationMin: 9,
+    concepts: [
+      {
+        heading: 'Information Structure in Spanish',
+        body: 'Spanish word order is far more flexible than English: placing new or emphatic information at the end of a clause gives it natural spotlight ("Llamó tu hermano" = it was your brother who called). Cleft frames ("Lo que pasa es que...", "Fue Marta quien...") sharpen contrast with effortless elegance.',
+        examples: [
+          { target: 'Fue precisamente la constancia lo que marcó la diferencia.', english: 'It was precisely consistency that made the difference.' },
+          { target: 'El informe, ya lo revisé ayer por la tarde.', english: 'As for the report, I already reviewed it yesterday afternoon.', note: 'Left-dislocated topic requires a resumptive pronoun ("lo")!' }
+        ]
+      }
+    ],
+    exercises: [
+      {
+        type: 'choice',
+        prompt: 'Why is "lo" required in "Ese libro, ya lo leí"?',
+        options: [
+          'It is optional emphasis.',
+          'When a direct object moves before the verb as topic, Spanish requires a matching object pronoun.',
+          'It makes the sentence passive.',
+          'It is only used in Spain.'
+        ],
+        correctIndex: 1,
+        explanation: 'Fronted direct objects MUST be echoed by a clitic pronoun (lo/la/los/las): "Ese libro, ya lo leí."'
+      }
+    ]
   }
 ];

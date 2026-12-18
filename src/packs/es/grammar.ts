@@ -278,15 +278,52 @@ const VERBS: VerbEntry[] = [
   }
 ];
 
+
+const PARTICIPLES: Record<string, string> = {
+  ser: 'sido', estar: 'estado', tener: 'tenido', hacer: 'hecho', ir: 'ido',
+  poder: 'podido', querer: 'querido', decir: 'dicho', venir: 'venido', saber: 'sabido',
+  conocer: 'conocido', dar: 'dado', ver: 'visto', hablar: 'hablado', comer: 'comido',
+  vivir: 'vivido', poner: 'puesto', salir: 'salido', traer: 'traído', dormir: 'dormido',
+  pedir: 'pedido', sentir: 'sentido', empezar: 'empezado', volver: 'vuelto', llegar: 'llegado'
+};
+
+function addNosotrosAccent(stem: string): string {
+  // Replace final vowel of imperfect subjunctive stem (a/e) with accented á/é for nosotros (-ramos)
+  if (stem.endsWith('a')) return stem.slice(0, -1) + 'á';
+  if (stem.endsWith('e')) return stem.slice(0, -1) + 'é';
+  return stem;
+}
+
+const VERBS_EXPANDED: VerbEntry[] = VERBS.map((v) => {
+  const part = PARTICIPLES[v.id] || v.infinitive.replace(/ar$/, 'ado').replace(/(er|ir)$/, 'ido');
+  const ellosPret = v.tenses.preterite?.forms[5] || '';
+  const impStem = ellosPret.replace(/ron$/, '');
+  const nosStem = addNosotrosAccent(impStem);
+  return {
+    ...v,
+    tenses: {
+      ...v.tenses,
+      presentPerfect: { forms: [`he ${part}`, `has ${part}`, `ha ${part}`, `hemos ${part}`, `habéis ${part}`, `han ${part}`] },
+      pluperfect: { forms: [`había ${part}`, `habías ${part}`, `había ${part}`, `habíamos ${part}`, `habíais ${part}`, `habían ${part}`] },
+      imperfectSubjunctive: { forms: [`${impStem}ra`, `${impStem}ras`, `${impStem}ra`, `${nosStem}ramos`, `${impStem}rais`, `${impStem}ran`] },
+      pluperfectSubjunctive: { forms: [`hubiera ${part}`, `hubieras ${part}`, `hubiera ${part}`, `hubiéramos ${part}`, `hubierais ${part}`, `hubieran ${part}`] }
+    }
+  };
+});
+
 export const spanishConjugation: ConjugationConfig = {
   supported: true,
   tenseLabels: {
     present: 'Present',
     preterite: 'Preterite',
     imperfect: 'Imperfect',
+    presentPerfect: 'Present Perfect',
+    pluperfect: 'Pluperfect',
     future: 'Future',
     conditional: 'Conditional',
-    subjunctive: 'Present Subjunctive'
+    subjunctive: 'Pres. Subjunctive',
+    imperfectSubjunctive: 'Imp. Subjunctive',
+    pluperfectSubjunctive: 'Plup. Subjunctive'
   },
   pronounsByDialect: {
     'es-419': ['yo', 'tú', 'él / ella / usted', 'nosotros', 'vosotros (Spain)', 'ellos / ustedes'],
@@ -296,7 +333,7 @@ export const spanishConjugation: ConjugationConfig = {
     'es-419': [4],
     'es-ES': []
   },
-  verbs: VERBS
+  verbs: VERBS_EXPANDED
 };
 
 export const spanishGrammarDrills: GrammarDrillModule[] = [
@@ -436,6 +473,117 @@ export const spanishGrammarDrills: GrammarDrillModule[] = [
       { id: 'sj10', prompt: 'Choose the right mood:', sentence: 'Te recomiendo que ___ (ir) al museo temprano.', options: ['vas', 'vayas'], correctIndex: 1, explanation: 'Recommendations (recomendar que) trigger the subjunctive (vayas).' },
       { id: 'sj11', prompt: 'Choose the right form:', sentence: 'Quiero ___ (aprender) portugués el año que viene.', options: ['aprender', 'aprenda'], correctIndex: 0, explanation: 'Same subject ("I want to learn") → use the infinitive (aprender), no "que".' },
       { id: 'sj12', prompt: 'Choose the right mood:', sentence: 'Buscamos un apartamento que ___ (tener) mucha luz natural.', options: ['tiene', 'tenga'], correctIndex: 1, explanation: 'Searching for an indefinite/hypothetical thing takes the subjunctive (tenga).' }
+    ]
+  },
+  {
+    id: 'es-gd-si-clauses',
+    title: 'Hypothetical Si Clauses & Conditionals',
+    subtitle: 'Present/future hypotheticals, past counterfactuals & mixed conditionals',
+    level: 'B2',
+    cheatSheet: {
+      title: 'The Three Si-Clause Frames',
+      points: [
+        'Likely/Real: Si + Present → Present / Future / Command ("Si llueve, llevo paraguas").',
+        'Hypothetical Now/Future: Si + Imperfect Subjunctive → Conditional ("Si tuviera tiempo, iría"). NEVER put conditional after "si"!',
+        'Past Counterfactual: Si + Pluperfect Subjunctive → Conditional Perfect ("Si hubiera sabido, habría ido") — or plain Conditional for a present result.'
+      ]
+    },
+    questions: [
+      { id: 'si1', prompt: 'Hypothetical present:', sentence: 'Si ___ (tener, yo) más tiempo, aprendería japonés.', options: ['tengo', 'tuviera', 'tendría', 'tuve'], correctIndex: 1, explanation: 'Hypothetical si-clause always takes imperfect subjunctive (tuviera).' },
+      { id: 'si2', prompt: 'Past counterfactual:', sentence: 'Si me lo ___ (decir, tú) ayer, habría venido contigo.', options: ['dijiste', 'hubieras dicho', 'habrías dicho', 'digas'], correctIndex: 1, explanation: 'Past contrary-to-fact si-clause requires pluperfect subjunctive (hubieras dicho).' },
+      { id: 'si3', prompt: 'Mixed conditional (past → present):', sentence: 'Si hubiéramos salido a tiempo, ahora ya ___ (estar) en casa.', options: ['estaríamos', 'estuvimos', 'estemos', 'estábamos'], correctIndex: 0, explanation: 'Present result of a past counterfactual uses plain conditional (estaríamos).' },
+      { id: 'si4', prompt: 'Real/likely condition:', sentence: 'Si ___ (terminar, tú) temprano hoy, avísame.', options: ['termines', 'terminas', 'terminaras', 'terminarías'], correctIndex: 1, explanation: 'Never use present subjunctive after "si": real future conditions use present indicative (terminas).' },
+      { id: 'si5', prompt: 'Hypothetical:', sentence: '¿Qué ___ (hacer, tú) si ganaras una beca en Madrid?', options: ['harías', 'hicieras', 'haces', 'hagas'], correctIndex: 0, explanation: 'Result clause of a hypothetical pairs with conditional (harías).' },
+      { id: 'si6', prompt: 'Past counterfactual:', sentence: 'No ___ (perder, nosotros) el tren si hubiéramos pedido un taxi.', options: ['perdimos', 'habríamos perdido', 'perdiéramos', 'perdamos'], correctIndex: 1, explanation: 'Result clause of a past counterfactual uses conditional perfect (habríamos perdido).' },
+      { id: 'si7', prompt: 'Sleek "De + infinitive" conditional:', sentence: 'De ___ (saber) que venías, habría preparado cena.', options: ['saber', 'haber sabido', 'sabía', 'supiera'], correctIndex: 1, explanation: '"De + haber + participle" concisely replaces "Si hubiera sabido".' },
+      { id: 'si8', prompt: 'Choose the only grammatical option:', sentence: 'If I were you, I would accept:', options: ['Si sería tú, aceptaría.', 'Si fuera tú, aceptaría.', 'Si soy tú, aceptaría.', 'Si sea tú, aceptaría.'], correctIndex: 1, explanation: '"Si fuera tú" / "Yo en tu lugar" — never conditional after si.' },
+      { id: 'si9', prompt: 'Past counterfactual:', sentence: 'Si ella hubiera revisado los datos, se ___ (dar) cuenta del error.', options: ['dio', 'habría dado', 'diera', 'dará'], correctIndex: 1, explanation: 'Conditional perfect: se habría dado cuenta.' },
+      { id: 'si10', prompt: 'Hypothetical:', sentence: 'Si ___ (poder, nosotros) elegir cualquier destino, iríamos a Lisboa.', options: ['podemos', 'pudiéramos', 'podríamos', 'podamos'], correctIndex: 1, explanation: 'Imperfect subjunctive of poder: pudiéramos.' },
+      { id: 'si11', prompt: '"Como si" clause:', sentence: 'Me habló como si no me ___ (conocer).', options: ['conoce', 'conociera', 'conozca', 'conocerá'], correctIndex: 1, explanation: '"Como si" ALWAYS takes imperfect or pluperfect subjunctive (conociera).' },
+      { id: 'si12', prompt: 'Real condition:', sentence: 'Si hace sol mañana, ___ (ir, nosotros) a caminar por la sierra.', options: ['iremos', 'iríamos', 'fuéramos', 'vayamos'], correctIndex: 0, explanation: 'Likely condition (si + present) pairs naturally with future (iremos) or present.' }
+    ]
+  },
+  {
+    id: 'es-gd-se',
+    title: 'Accidental Se & Passive Se',
+    subtitle: 'Natural agreement with passive se, impersonal se & unintentional mishaps',
+    level: 'B2',
+    cheatSheet: {
+      title: 'Mastering "Se" Constructions',
+      points: [
+        'Passive se: verb agrees in number with the noun ("Se alquila piso" vs. "Se alquilan pisos").',
+        'Impersonal se: always 3rd-person singular for general "one/people" ("Aquí se trabaja bien").',
+        'Accidental se: se + indirect object (me/te/le/nos/os/les) + verb agreeing with the thing ("Se me cayeron las llaves").'
+      ]
+    },
+    questions: [
+      { id: 'as1', prompt: 'Accidental se (plural object):', sentence: '¡Ups! Se me ___ (caer) los anteojos.', options: ['cayó', 'cayeron', 'caí', 'caen'], correctIndex: 1, explanation: 'Los anteojos (plural) is the subject → se me cayeron.' },
+      { id: 'as2', prompt: 'Accidental se (singular object):', sentence: 'Se nos ___ (acabar) el café esta mañana.', options: ['acabó', 'acabaron', 'acabamos', 'acabe'], correctIndex: 0, explanation: 'El café (singular) → se nos acabó.' },
+      { id: 'as3', prompt: 'Passive se agreement:', sentence: 'En este museo se ___ (exponer) obras del siglo XVII.', options: ['expone', 'exponen', 'exponemos', 'exponiendo'], correctIndex: 1, explanation: 'Plural subject (obras) requires plural verb: se exponen.' },
+      { id: 'as4', prompt: 'Impersonal se:', sentence: 'En Oaxaca se ___ (comer) extraordinariamente bien.', options: ['come', 'comen', 'comemos', 'comieron'], correctIndex: 0, explanation: 'Impersonal se (no direct noun subject) is ALWAYS singular: se come.' },
+      { id: 'as5', prompt: 'Accidental se:', sentence: 'Perdón, se me ___ (olvidar) llamarte ayer.', options: ['olvidó', 'olvidaron', 'olvidé', 'olvida'], correctIndex: 0, explanation: 'An infinitive subject ("llamarte") always takes singular: se me olvidó.' },
+      { id: 'as6', prompt: 'Accidental se:', sentence: 'A Laura se le ___ (romper) dos copas al lavar.', options: ['rompió', 'rompieron', 'rompiste', 'rompe'], correctIndex: 1, explanation: 'Dos copas (plural) → se le rompieron.' },
+      { id: 'as7', prompt: 'Clinical passive se:', sentence: 'No se ___ (observar) alteraciones en el parénquima pulmonar.', options: ['observa', 'observan', 'observó', 'observamos'], correctIndex: 1, explanation: 'Alteraciones (plural) → no se observan.' },
+      { id: 'as8', prompt: 'Impersonal se with people (a):', sentence: 'Se ___ (buscar) a dos especialistas con experiencia.', options: ['busca', 'buscan', 'buscamos', 'buscaron'], correctIndex: 0, explanation: 'With personal "a" before people, Spanish uses singular impersonal se: se busca a dos especialistas.' },
+      { id: 'as9', prompt: 'Accidental se:', sentence: '¿Se te ___ (quedar) las llaves dentro del coche?', options: ['quedó', 'quedaron', 'quedaste', 'quede'], correctIndex: 1, explanation: 'Las llaves (plural) → se te quedaron.' },
+      { id: 'as10', prompt: 'Accidental se:', sentence: 'A ellos se les ___ (perder) el pasaporte en el aeropuerto.', options: ['perdió', 'perdieron', 'perdieron a', 'pierde'], correctIndex: 0, explanation: 'El pasaporte (singular) → se les perdió.' },
+      { id: 'as11', prompt: 'Passive se:', sentence: 'Se ___ (necesitar) más tiempo para confirmar el resultado.', options: ['necesita', 'necesitan', 'necesitamos', 'necesite'], correctIndex: 0, explanation: 'Tiempo (singular) → se necesita.' },
+      { id: 'as12', prompt: 'Accidental se:', sentence: 'Se me ___ (quemar) las tostadas por mirar el teléfono.', options: ['quemó', 'quemaron', 'quemé', 'quema'], correctIndex: 1, explanation: 'Las tostadas (plural) → se me quemaron.' }
+    ]
+  },
+  {
+    id: 'es-gd-periphrases',
+    title: 'Verbal Periphrases & Subtle Aspect',
+    subtitle: 'Gradual change, sudden onset, repetition & outcomes at C1',
+    level: 'C1',
+    cheatSheet: {
+      title: 'High-Impact Verbal Periphrases',
+      points: [
+        'llevar + gerundio (duration up to now) · ir + gerundio (gradual progression) · seguir + gerundio (still doing).',
+        'ponerse a (sudden start) · dejar de (stop/quit) · volver a (do again) · quedar en (agree to) · llegar a / acabar por (culminate in).'
+      ]
+    },
+    questions: [
+      { id: 'vp1', prompt: 'Gradual progression:', sentence: 'Poco a poco ___ entendiendo el verdadero alcance del proyecto.', options: ['fuimos', 'pusimos', 'dejamos', 'volvimos'], correctIndex: 0, explanation: 'Ir + gerundio (fuimos entendiendo) conveys gradual, step-by-step progress.' },
+      { id: 'vp2', prompt: 'Agree on a plan:', sentence: '___ en revisar el borrador antes del lunes.', options: ['Quedamos', 'Pusimos', 'Llevamos', 'Dejamos'], correctIndex: 0, explanation: 'Quedar en + infinitive = to agree to do something.' },
+      { id: 'vp3', prompt: 'Do again naturally:', sentence: 'No ___ a cometer el mismo error.', options: ['volvió', 'dejó', 'llevó', 'quedó'], correctIndex: 0, explanation: 'Volver a + infinitive = to do again.' },
+      { id: 'vp4', prompt: 'Stop / quit a habit:', sentence: 'Hace tres años ___ de tomar refrescos.', options: ['dejó', 'llegó', 'quedó', 'siguió'], correctIndex: 0, explanation: 'Dejar de + infinitive = to stop/quit.' },
+      { id: 'vp5', prompt: 'Sudden onset:', sentence: 'Al escuchar la canción, se ___ a llorar de alegría.', options: ['puso', 'quedó', 'llevó', 'acabó'], correctIndex: 0, explanation: 'Ponerse a + infinitive = to burst into / start doing suddenly.' },
+      { id: 'vp6', prompt: 'Culminating outcome:', sentence: 'Tras una larga negociación, ___ por aceptar nuestras condiciones.', options: ['acabaron', 'dejaron', 'volvieron', 'llevaron'], correctIndex: 0, explanation: 'Acabar por + infinitive = to wind up / end up doing.' },
+      { id: 'vp7', prompt: 'Ongoing duration:', sentence: '___ seis meses preparándome para el examen DELE C1.', options: ['Llevo', 'Quedo', 'Vuelvo', 'Pongo'], correctIndex: 0, explanation: 'Llevar + time + gerund = have been doing for [time].' },
+      { id: 'vp8', prompt: 'Reach a milestone:', sentence: 'Con disciplina, ___ a publicar en las mejores revistas.', options: ['llegó', 'dejó', 'quedó', 'puso'], correctIndex: 0, explanation: 'Llegar a + infinitive = to manage to / eventually reach.' },
+      { id: 'vp9', prompt: 'Still ongoing:', sentence: 'Aunque cambió de ciudad, ___ colaborando con el mismo hospital.', options: ['sigue', 'deja', 'vuelve', 'queda'], correctIndex: 0, explanation: 'Seguir + gerundio = to keep on / still be doing.' },
+      { id: 'vp10', prompt: 'Accumulated result:', sentence: 'Ya ___ leídos cuatro capítulos esta semana.', options: ['llevo', 'voy', 'pongo', 'quedo'], correctIndex: 0, explanation: 'Llevar + past participle (agreeing with noun: leídos) tracks progress done so far!' },
+      { id: 'vp11', prompt: 'Probability / approximation:', sentence: '___ de ser las once cuando aterrizó el avión.', options: ['Debían', 'Quedaban', 'Dejaban', 'Volvían'], correctIndex: 0, explanation: 'Deber de + infinitive expresses supposition/probability ("must have been").' },
+      { id: 'vp12', prompt: 'About to happen:', sentence: 'Estábamos ___ salir cuando empezó el aguacero.', options: ['a punto de', 'a raíz de', 'en vías de', 'al tanto de'], correctIndex: 0, explanation: 'Estar a punto de + infinitive = to be just about to.' }
+    ]
+  },
+  {
+    id: 'es-gd-c2',
+    title: 'C2 Subjunctive, Discourse & Calque Avoidance',
+    subtitle: 'Reduplicative subjunctive, formal markers & eliminating English calques',
+    level: 'C2',
+    cheatSheet: {
+      title: 'C2 Precision Checklist',
+      points: [
+        'Reduplicative subjunctive: diga lo que diga, cueste lo que cueste, vaya adonde vaya, por muy difícil que sea.',
+        'Discourse markers: ahora bien (that said), no obstante (nevertheless), es más (what is more), dado que (given that), si bien es cierto que (while true).',
+        'Kill English calques: tener sentido (NOT hacer sentido), respaldar (NOT soportar), darse cuenta (NOT realizar), postularse (NOT aplicar).'
+      ]
+    },
+    questions: [
+      { id: 'c2q1', prompt: 'Reduplicative subjunctive:', sentence: '___ lo que ___, mantendremos la calma.', options: ['Pasa / pasa', 'Pase / pase', 'Pasará / pasará', 'Pasó / pasó'], correctIndex: 1, explanation: '"Pase lo que pase" (come what may) uses identical subjunctive verbs.' },
+      { id: 'c2q2', prompt: 'Avoid the English calque:', sentence: 'Tu explicación ___ mucho sentido.', options: ['hace', 'tiene', 'da', 'pone'], correctIndex: 1, explanation: 'Always "tener sentido" — never "hacer sentido".' },
+      { id: 'c2q3', prompt: 'Avoid the false friend:', sentence: 'Los datos ___ firmemente nuestra conclusión.', options: ['soportan', 'respaldan', 'asisten', 'realizan'], correctIndex: 1, explanation: 'Respaldar = support; soportar = endure/tolerate.' },
+      { id: 'c2q4', prompt: 'Pick the escalating discourse marker ("what is more"):', sentence: 'El informe es claro; ___, propone soluciones inmediatas.', options: ['es más', 'por lo demás', 'a decir verdad', 'no obstante'], correctIndex: 0, explanation: '"Es más" amplifies the previous statement.' },
+      { id: 'c2q5', prompt: 'Pick the balanced caveat ("that said"):', sentence: 'La idea promete; ___, requerirá más pruebas.', options: ['ahora bien', 'es más', 'dado que', 'por añadidura'], correctIndex: 0, explanation: '"Ahora bien" introduces a poised, analytical caveat.' },
+      { id: 'c2q6', prompt: 'Indefinite relative + subjunctive:', sentence: 'Quienquiera que ___ escrito esto conoce bien el tema.', options: ['ha', 'haya', 'había', 'habrá'], correctIndex: 1, explanation: 'Quienquiera que triggers the subjunctive (haya escrito).' },
+      { id: 'c2q7', prompt: 'Concessive degree:', sentence: 'Por muy sencillo que ___ el procedimiento, exige concentración.', options: ['es', 'parezca', 'parece', 'será'], correctIndex: 1, explanation: '"Por (muy) + adjective + que" triggers subjunctive (parezca).' },
+      { id: 'c2q8', prompt: 'Topicalized direct object:', sentence: 'Esas radiografías, ya ___ revisó el jefe de servicio.', options: ['las', 'les', 'los', 'se'], correctIndex: 0, explanation: 'A fronted direct object requires a matching resumptive pronoun (las).' },
+      { id: 'c2q9', prompt: 'Avoid the English calque for "apply for a position":', sentence: 'Decidió ___ a la plaza de radiólogo titular.', options: ['aplicar', 'postularse', 'realizarse', 'soportarse'], correctIndex: 1, explanation: 'Use postularse / presentar su candidatura / solicitar.' },
+      { id: 'c2q10', prompt: 'Meaning of the idiom "no tener pelos en la lengua":', sentence: 'Mi colega no tiene pelos en la lengua.', options: ['Speaks bluntly without mincing words', 'Is shy in public', 'Forgets names easily', 'Exaggerates stories'], correctIndex: 0, explanation: 'Means to speak candidly and directly.' },
+      { id: 'c2q11', prompt: 'Literary negation ("none whatsoever"):', sentence: 'No mostró duda ___ ante la junta médica.', options: ['alguna', 'ninguna', 'alguno', 'cualquier'], correctIndex: 0, explanation: 'Post-posed "alguno/alguna" after a noun in a negative sentence means "none whatsoever".' },
+      { id: 'c2q12', prompt: 'Precision verb ("to underlie"):', sentence: '___ a este debate una cuestión ética profunda.', options: ['Subyace', 'Suscita', 'Matiza', 'Descarta'], correctIndex: 0, explanation: 'Subyacer a = to underlie.' }
     ]
   }
 ];

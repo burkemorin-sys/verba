@@ -146,18 +146,55 @@ export const spanishPlacement: PlacementQuestion[] = [
   },
   {
     id: 'es-pl-7',
-    level: 'B1',
-    prompt: 'Choose the best fit: "Si tuviera más vacaciones, ___ a Patagonia."',
-    options: ['voy', 'iré', 'iría', 'fui'],
+    level: 'B2',
+    prompt: 'Complete the hypothetical si-clause: "Si ___ más vacaciones, viajaría a la Patagonia."',
+    options: ['tengo', 'tendré', 'tuviera', 'había tenido'],
     correctIndex: 2,
-    explanation: 'Hypothetical "si + imperfect subjunctive" pairs with the conditional (iría — would go).'
+    explanation: 'Contrary-to-fact present/future si-clauses pair imperfect subjunctive (tuviera) with conditional (viajaría).'
   },
   {
     id: 'es-pl-8',
-    level: 'B1',
-    prompt: 'Which sentence expresses "I just arrived" idiomatically?',
-    options: ['Acabo de llegar.', 'Termino llegar.', 'Justo llegué ahora.', 'Estoy acabado llegar.'],
-    correctIndex: 0,
-    explanation: '"Acabar de + infinitive" is the everyday idiom for "to have just done something."'
+    level: 'B2',
+    prompt: 'Pick the natural accidental-se phrasing for "I accidentally dropped my keys":',
+    options: ['Caí mis llaves.', 'Se me cayeron las llaves.', 'Me caí las llaves.', 'Se cayeron a mí las llaves.'],
+    correctIndex: 1,
+    explanation: 'Accidental se + indirect pronoun + verb agreeing with the object (las llaves → cayeron): "Se me cayeron las llaves."'
+  },
+  {
+    id: 'es-pl-9',
+    level: 'C1',
+    prompt: 'Complete the past counterfactual: "Si me lo ___ dicho ayer, no habría tomado esa decisión."',
+    options: ['habías', 'hubieras', 'has', 'tendrías'],
+    correctIndex: 1,
+    explanation: 'Past counterfactuals pair si + pluperfect subjunctive (hubieras dicho) with conditional perfect (habría tomado).'
+  },
+  {
+    id: 'es-pl-10',
+    level: 'C1',
+    prompt: 'Which verbal periphrasis means "He ended up accepting the proposal after hours of debate"?',
+    options: ['Se puso a aceptar la propuesta.', 'Volvió a aceptar la propuesta.', 'Acabó por aceptar la propuesta.', 'Dejó de aceptar la propuesta.'],
+    correctIndex: 2,
+    explanation: '"Acabar por + infinitive" (or "acabar + gerundio") expresses culminating in an outcome after a process.'
+  },
+  {
+    id: 'es-pl-11',
+    level: 'C2',
+    prompt: 'Choose the literary/idiomatic concessive phrasing: "___ lo que ___, no cambiaré de postura."',
+    options: ['Dice / dice', 'Diga / diga', 'Dirá / dirá', 'Dijo / dijo'],
+    correctIndex: 1,
+    explanation: 'Reduplicative subjunctive ("diga lo que diga" = no matter what he/she says) is a hallmark of idiomatic C2 Spanish.'
+  },
+  {
+    id: 'es-pl-12',
+    level: 'C2',
+    prompt: 'Which sentence avoids an English calque and sounds genuinely idiomatic in formal Spanish?',
+    options: [
+      'El estudio hace sentido bajo esta perspectiva.',
+      'Conviene matizar esa conclusión a la luz de los hallazgos recientes.',
+      'Asistimos al paciente a realizar que la prueba era negativa.',
+      'Estoy excitado por aplicar a esta posición.'
+    ],
+    correctIndex: 1,
+    explanation: '"Conviene matizar... a la luz de los hallazgos" is crisp C2 Spanish; "hacer sentido", "realizar" (for realize), and "aplicar" (for apply) are English calques.'
   }
 ];

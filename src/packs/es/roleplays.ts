@@ -99,6 +99,99 @@ export const spanishShadowing: ShadowingItem[] = [
     text: 'Al final decidimos quedarnos dos noches más porque la ciudad nos encantó.',
     english: 'In the end we decided to stay two more nights because we loved the city.',
     focus: 'Preterite final-syllable stress (encantó)'
+  },
+  {
+    id: 'es-sh-13',
+    level: 'B2',
+    text: 'Se me olvidó por completo confirmar la cita, así que llamé a primera hora.',
+    english: 'I completely forgot to confirm the appointment, so I called first thing in the morning.',
+    focus: 'Accidental se cadence & linking "así que"'
+  },
+  {
+    id: 'es-sh-14',
+    level: 'B2',
+    text: 'A pesar de que el proyecto era complejo, el equipo cumplió el plazo sin contratiempos.',
+    english: 'Even though the project was complex, the team met the deadline without setbacks.',
+    focus: 'Concessive clause pacing & clear trilled r (contratiempos)'
+  },
+  {
+    id: 'es-sh-15',
+    level: 'B2',
+    text: 'Me dijo que vendría en cuanto terminara de revisar los informes.',
+    english: 'She told me she would come as soon as she finished reviewing the reports.',
+    focus: 'Reported speech tense harmony (dijo → vendría → terminara)'
+  },
+  {
+    id: 'es-sh-16',
+    level: 'B2',
+    text: {
+      'es-419': 'Siempre y cuando revisemos las cláusulas del contrato, estoy dispuesto a firmar hoy.',
+      'es-ES': 'Siempre y cuando revisemos las cláusulas del contrato, estoy dispuesto a firmar hoy.'
+    },
+    english: 'Provided that we review the contract clauses, I am willing to sign today.',
+    focus: 'Conditional connector "siempre y cuando" + subjunctive'
+  },
+  {
+    id: 'es-sh-17',
+    level: 'C1',
+    text: 'Si hubiéramos previsto aquel retraso, habríamos reorganizado toda la agenda.',
+    english: 'If we had foreseen that delay, we would have reorganized the entire schedule.',
+    focus: 'Pluperfect subjunctive + conditional perfect smoothness'
+  },
+  {
+    id: 'es-sh-18',
+    level: 'C1',
+    text: 'Llevo meses dándole vueltas al asunto y, ahora bien, creo que conviene dar el paso.',
+    english: 'I have spent months mulling the matter over and, that said, I think it is wise to take the leap.',
+    focus: 'Verbal periphrasis "llevar + gerundio" & discourse marker "ahora bien"'
+  },
+  {
+    id: 'es-sh-19',
+    level: 'C1',
+    text: 'En la tomografía no se observan lesiones agudas; no obstante, conviene repetir el control en seis meses.',
+    english: 'On the CT scan no acute lesions are seen; nevertheless, it is advisable to repeat the follow-up in six months.',
+    focus: 'Clinical precision & formal transition "no obstante"'
+  },
+  {
+    id: 'es-sh-20',
+    level: 'C1',
+    text: {
+      'es-419': 'Al principio no le llamó la atención, pero poco a poco se fue entusiasmando con la idea.',
+      'es-ES': 'Al principio no le llamó la atención, pero poco a poco se fue entusiasmando con la idea.'
+    },
+    english: 'At first it did not catch her eye, but little by little she grew enthusiastic about the idea.',
+    focus: 'Gradual aspect "ir + gerundio" (se fue entusiasmando)'
+  },
+  {
+    id: 'es-sh-21',
+    level: 'C2',
+    text: 'Hablaba con tanta soltura como si hubiera vivido toda la vida en Buenos Aires.',
+    english: 'He spoke with such ease as if he had lived his whole life in Buenos Aires.',
+    focus: '"Como si" + pluperfect subjunctive & natural phrasing'
+  },
+  {
+    id: 'es-sh-22',
+    level: 'C2',
+    text: 'Diga lo que diga la crítica, aquella novela sigue conservando una vigencia asombrosa.',
+    english: 'Say what the critics may, that novel still retains an astonishing relevance.',
+    focus: 'Reduplicative subjunctive & elevated prose rhythm'
+  },
+  {
+    id: 'es-sh-23',
+    level: 'C2',
+    text: 'Lo que sí conviene subrayar es que los datos, lejos de zanjar el debate, abren nuevas preguntas.',
+    english: 'What is worth emphasizing is that the data, far from settling the debate, open new questions.',
+    focus: 'Cleft emphasis ("Lo que sí...") & parenthetical cadence'
+  },
+  {
+    id: 'es-sh-24',
+    level: 'C2',
+    text: {
+      'es-419': 'Por más vueltas que le demos, no hay mal que por bien no venga.',
+      'es-ES': 'Por más vueltas que le demos, no hay mal que por bien no venga.'
+    },
+    english: 'No matter how much we overthink it, every cloud has a silver lining.',
+    focus: 'Idiomatic concession & classic proverb prosody'
   }
 ];
 
@@ -302,6 +395,115 @@ export const spanishRoleplays: RoleplayScenario[] = [
         ],
         modelAnswer: 'Espero que haga buen tiempo, pero si llueve podemos cambiar de plan e ir a una exposición o a una cafetería tranquila.',
         modelEnglish: 'I hope the weather is nice, but if it rains we can change plans and go to an exhibition or a quiet café.'
+      }
+    ]
+  },
+  {
+    id: 'es-rp-lease',
+    level: 'B2',
+    title: 'Negotiating a Lease & Deposit Dispute',
+    setting: 'Your landlord wants to deduct a repair fee from your security deposit when moving out. Negotiate firmly and politely.',
+    partnerRole: 'Landlord (Sr. Morales)',
+    turns: [
+      {
+        id: 't1',
+        partnerLine: {
+          'es-419': 'Buenas tardes. Revisé el apartamento y creo que tendré que descontar trescientos dólares del depósito por la pintura de la sala.',
+          'es-ES': 'Buenas tardes. He revisado el piso y creo que tendré que descontar trescientos euros de la fianza por la pintura del salón.'
+        },
+        partnerEnglish: 'Good afternoon. I inspected the apartment and think I will have to deduct 300 from the deposit for repainting the living room.',
+        userPrompt: 'Push back politely: point out that normal wear and tear is covered by the contract, and mention you have move-in photos.',
+        hints: ['Con todo respeto, según el contrato...', 'El desgaste normal por el uso no corresponde al inquilino.'],
+        quickReplies: [
+          {
+            'es-419': 'Entiendo su punto, pero según el contrato el desgaste normal no se descuenta del depósito. Además, tengo fotos de cuando entré.',
+            'es-ES': 'Entiendo su postura, pero según el contrato el desgaste normal no se descuenta de la fianza. Además, conservo fotos del día que entré.'
+          }
+        ],
+        modelAnswer: {
+          'es-419': 'Con todo respeto, señor Morales, el contrato establece claramente que el desgaste habitual no corre por cuenta del inquilino. Si le parece, revisemos juntos las fotos de entrega.',
+          'es-ES': 'Con todo respeto, señor Morales, el contrato estipula claramente que el desgaste habitual no corre a cargo del inquilino. Si le parece, revisemos juntos las fotos de entrega.'
+        },
+        modelEnglish: 'With all due respect, Mr. Morales, the contract clearly states that normal wear and tear is not the tenant’s responsibility. If you agree, let us review the move-in photos together.',
+        dialectNote: 'LatAm: depósito / apartamento · Spain: fianza / piso.'
+      },
+      {
+        id: 't2',
+        partnerLine: 'Está bien, reconozco que la pared ya tenía algunas marcas. ¿Qué le parece si solo descontamos cien por la limpieza profunda?',
+        partnerEnglish: 'All right, I admit the wall already had a few marks. How about we only deduct 100 for deep cleaning?',
+        userPrompt: 'Use a conditional or "siempre y cuando": agree only if the remaining deposit is returned in writing this week.',
+        hints: ['Podría aceptar siempre y cuando...', 'me devuelva el resto esta semana y quede por escrito.'],
+        quickReplies: [
+          'Acepto esa propuesta siempre y cuando recibamos el resto del depósito esta misma semana y lo dejemos por escrito.'
+        ],
+        modelAnswer: 'Me parece un acuerdo razonable, siempre y cuando me transfiera el resto antes del viernes y firmemos el acta de devolución hoy.',
+        modelEnglish: 'That seems a reasonable agreement, provided that you transfer the remainder before Friday and we sign the return receipt today.'
+      }
+    ]
+  },
+  {
+    id: 'es-rp-clinical-c1',
+    level: 'C1',
+    title: 'Explaining Complex Imaging Results to a Family',
+    setting: 'A family member asks about an incidental lung nodule seen on a CT scan. Communicate clearly, calmly, and accurately without causing unnecessary alarm.',
+    partnerRole: 'Patient’s Daughter (Lucía)',
+    turns: [
+      {
+        id: 't1',
+        partnerLine: 'Doctor, leí en el informe que apareció un nódulo pulmonar de cinco milímetros. Estoy muy asustada; ¿significa que es cáncer?',
+        partnerEnglish: 'Doctor, I read in the report that a 5mm lung nodule showed up. I am very scared; does it mean it is cancer?',
+        userPrompt: 'Reassure her with precision: explain that tiny nodules are very common, usually benign, and that guidelines simply recommend a routine follow-up scan.',
+        hints: ['Comprendo perfectamente su preocupación...', 'En la inmensa mayoría de los casos, estos hallazgos incidentales son benignos.'],
+        quickReplies: [
+          'Comprendo perfectamente que esa palabra asuste. En realidad, un nódulo tan pequeño es un hallazgo muy frecuente y en la gran mayoría de los casos es benigno.'
+        ],
+        modelAnswer: 'Comprendo perfectamente su inquietud al leer ese término. Sin embargo, los nódulos de cinco milímetros son hallazgos incidentales sumamente frecuentes y, en la inmensa mayoría de los casos, resultan completamente benignos.',
+        modelEnglish: 'I completely understand your concern upon reading that term. However, 5mm nodules are extremely common incidental findings and, in the vast majority of cases, turn out to be completely benign.'
+      },
+      {
+        id: 't2',
+        partnerLine: 'Qué alivio escuchar eso. Entonces, ¿qué tendríamos que hacer ahora para quedarnos tranquilos?',
+        partnerEnglish: 'What a relief to hear that. So what should we do now to have peace of mind?',
+        userPrompt: 'Recommend a follow-up CT scan in 6 to 12 months to verify stability, and invite any further questions.',
+        hints: ['Lo más prudente es repetir la tomografía...', 'para comprobar que permanece estable sin cambios.'],
+        quickReplies: [
+          'Lo más recomendable es hacer una tomografía de control en unos meses para confirmar que permanece estable. Si tuviera cualquier otra duda, dígame con confianza.'
+        ],
+        modelAnswer: 'Siguiendo las guías clínicas, lo más prudente es repetir una tomografía de control en seis a doce meses simplemente para confirmar que permanece estable. Si surgiera cualquier síntoma o pregunta antes, no duden en consultarnos.',
+        modelEnglish: 'Following clinical guidelines, the most prudent step is to repeat a follow-up CT in six to twelve months simply to confirm it remains stable. Should any symptom or question arise beforehand, please do not hesitate to reach out.'
+      }
+    ]
+  },
+  {
+    id: 'es-rp-debate-c2',
+    level: 'C2',
+    title: 'Editorial Roundtable: AI, Craft & Human Judgment',
+    setting: 'You are on a Spanish-language panel discussing whether automation erodes or elevates professional expertise.',
+    partnerRole: 'Moderator (Elena)',
+    turns: [
+      {
+        id: 't1',
+        partnerLine: 'Algunos sostienen que, cuanto más deleguemos el análisis técnico en algoritmos, más rápido perderemos el criterio clínico y humano. ¿Comparte usted esa inquietud?',
+        partnerEnglish: 'Some argue that the more we delegate technical analysis to algorithms, the faster we will lose clinical and human judgment. Do you share that concern?',
+        userPrompt: 'Give a nuanced C2 response: concede the risk ("Ahora bien / Si bien es cierto que..."), then pivot to how automation frees experts for deeper judgment when supervised properly.',
+        hints: ['Si bien es cierto que existe ese riesgo...', 'Ahora bien, lejos de sustituir el criterio, bien empleada la herramienta...'],
+        quickReplies: [
+          'Si bien es cierto que la dependencia acrítica entraña riesgos, lejos de reemplazar el criterio humano, una herramienta bien integrada permite dedicar más tiempo a los casos complejos.'
+        ],
+        modelAnswer: 'Si bien es cierto que delegar sin supervisión entraña un riesgo real de atrofia, ahora bien, lejos de desplazar el criterio profesional, la automatización bien diseñada nos libera de tareas repetitivas para afinar el juicio donde realmente importa.',
+        modelEnglish: 'While it is true that unsupervised delegation carries a real risk of atrophy, that said, far from displacing professional judgment, well-designed automation frees us from repetitive tasks so we can sharpen our judgment where it truly matters.'
+      },
+      {
+        id: 't2',
+        partnerLine: 'Interesante matiz. Y, diga lo que diga el sector tecnológico, ¿qué salvaguarda considera usted irrenunciable?',
+        partnerEnglish: 'Interesting nuance. And say what the tech sector may, what safeguard do you consider non-negotiable?',
+        userPrompt: 'Use cleft emphasis ("Lo que resulta imprescindible es...") to state that human accountability and transparent verification must remain non-negotiable.',
+        hints: ['Lo que resulta imprescindible es que...', 'la responsabilidad última recaiga siempre en un profesional.'],
+        quickReplies: [
+          'Lo que resulta imprescindible es que la transparencia y la responsabilidad última recaigan siempre en el profesional, por muy preciso que sea el sistema.'
+        ],
+        modelAnswer: 'Lo que resulta irrenunciable es que la transparencia del método y la responsabilidad última recaigan siempre en un ser humano, por muy sofisticado que llegue a ser el modelo.',
+        modelEnglish: 'What is non-negotiable is that transparency of method and ultimate accountability always rest with a human being, no matter how sophisticated the model may become.'
       }
     ]
   }

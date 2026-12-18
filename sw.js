@@ -1,5 +1,5 @@
 /* Verba offline-first service worker. Cache key updates automatically on every build. */
-const CACHE = 'verba-56dbb42e5d';
+const CACHE = 'verba-9cd3056bb5';
 const ASSETS = [
   './',
   'index.html',
