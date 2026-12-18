@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { DialectOption, LanguagePack, LanguageProgress, Lesson } from '../types';
 import { computeStreak, todayItemCount } from '../engine/storage';
 import { IconCheck, IconChevronRight, IconPlay } from './Icons';
+import { IconCompass } from './StudyFlow';
 
 interface Props {
   pack: LanguagePack;
@@ -14,6 +15,7 @@ interface Props {
   onOpenStory: (storyId: string) => void;
   onOpenLab: (subtab?: 'conjugation' | 'grammar' | 'shadowing' | 'roleplay') => void;
   onOpenPlacement: () => void;
+  onOpenStudyFlow: () => void;
 }
 
 export const TodayView: React.FC<Props> = ({
@@ -26,7 +28,8 @@ export const TodayView: React.FC<Props> = ({
   onOpenLesson,
   onOpenStory,
   onOpenLab,
-  onOpenPlacement
+  onOpenPlacement,
+  onOpenStudyFlow
 }) => {
   const doneToday = todayItemCount(progress);
   const pct = Math.min(100, Math.round((doneToday / Math.max(1, dailyGoal)) * 100));
@@ -116,7 +119,9 @@ export const TodayView: React.FC<Props> = ({
       {/* 4-Step Daily Guided Flow */}
       <div className="section-heading">
         <span>Guided Flow</span>
-        <span style={{ fontSize: 12, fontWeight: 500, textTransform: 'none' }}>Recommended order</span>
+        <button type="button" className="sf-pill" onClick={onOpenStudyFlow} data-testid="study-flow-btn" aria-haspopup="dialog">
+          <IconCompass size={15} /> Study Flow
+        </button>
       </div>
 
       <div className="stack" style={{ gap: 8 }}>

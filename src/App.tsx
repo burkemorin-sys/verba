@@ -23,6 +23,7 @@ import { ReaderView } from './components/ReaderView';
 import { LabSubTab, LabView } from './components/LabView';
 import { StatsView } from './components/StatsView';
 import { LanguageModal, PlacementModal, SettingsModal } from './components/Modals';
+import { StudyFlowModal, StudyFlowTarget } from './components/StudyFlow';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<PersistedState>(() => loadState());
@@ -33,6 +34,7 @@ export const App: React.FC = () => {
   const [showLangModal, setShowLangModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPlacement, setShowPlacement] = useState(false);
+  const [showStudyFlow, setShowStudyFlow] = useState(false);
 
   const pack = LANGUAGE_PACKS[state.activeLanguage] || LANGUAGE_PACKS.es;
   const progress = useMemo(() => getLangProgress(state, pack), [state, pack]);
@@ -195,6 +197,7 @@ export const App: React.FC = () => {
                     setTab('lab');
                   }}
                   onOpenPlacement={() => setShowPlacement(true)}
+                  onOpenStudyFlow={() => setShowStudyFlow(true)}
                 />
                 </>
               )}
@@ -298,7 +301,35 @@ export const App: React.FC = () => {
           onChangeStudentGender={(g) => setState((prev) => ({ ...prev, studentGender: g }))}
           onChangeVoice={(uri) => setVoiceForDialect(dialect.id, uri)}
           onOpenPlacement={() => setShowPlacement(true)}
+          onOpenStudyFlow={() => {
+            setShowSettings(false);
+            setShowStudyFlow(true);
+          }}
           onClose={() => setShowSettings(false)}
+        />
+      )}
+
+      {showStudyFlow && (
+        <StudyFlowModal
+          languageName={pack.meta.name}
+          onClose={() => setShowStudyFlow(false)}
+          onGo={(target: StudyFlowTarget) => {
+            setShowStudyFlow(false);
+            setActiveLesson(null);
+            if (target === 'settings') setShowSettings(true);
+            else if (target === 'placement') setShowPlacement(true);
+            else if (target === 'lesson') {
+              setTab('today');
+              const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+              const placedIdx = progress.placedLevel ? order.indexOf(progress.placedLevel) : 0;
+              const next =
+                pack.curriculum.find((l) => order.indexOf(l.level) >= placedIdx && !progress.completedLessons.includes(l.id)) ||
+                pack.curriculum.find((l) => !progress.completedLessons.includes(l.id));
+              if (next) setActiveLesson(next);
+            } else {
+              setTab(target);
+            }
+          }}
         />
       )}
 

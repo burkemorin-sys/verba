@@ -1,3 +1,4 @@
+import { IconCompass } from './StudyFlow';
 import { COLOR_THEMES, DIALECT_THEME } from '../engine/themes';
 import React, { useEffect, useState } from 'react';
 import { DialectOption } from '../types';
@@ -100,8 +101,9 @@ export const SettingsModal: React.FC<{
   studentGender: StudentGender;
   onChangeStudentGender: (gender: StudentGender) => void;
   onOpenPlacement: () => void;
+  onOpenStudyFlow: () => void;
   onClose: () => void;
-}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, studentGender, onChangeStudentGender, onOpenPlacement, onClose }) => {
+}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, studentGender, onChangeStudentGender, onOpenPlacement, onOpenStudyFlow, onClose }) => {
   const [voices, setVoices] = useState<RankedVoice[]>(() => {
     speech.refreshVoices();
     return speech.getVoicesForDialect(dialect);
@@ -348,6 +350,14 @@ export const SettingsModal: React.FC<{
         )}
 
         <div className="divider" style={{ margin: '4px 0' }} />
+
+        <button
+          className="btn btn-secondary btn-full sf-settings-row"
+          onClick={onOpenStudyFlow}
+          data-testid="settings-study-flow-btn"
+        >
+          <IconCompass size={16} /> Recommended Study Flow
+        </button>
 
         <button
           className="btn btn-secondary btn-full"

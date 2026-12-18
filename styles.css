@@ -1020,3 +1020,144 @@ body,
 @media (min-width: 900px) {
   .voice-notice { max-width: 780px; margin-left: auto; margin-right: auto; width: calc(100% - 32px); }
 }
+
+
+/* Study Flow guide */
+.sf-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sf-pill:active { transform: scale(0.98); }
+.sf-settings-row { gap: 8px; min-height: 46px; }
+
+.sf-sheet { padding: 18px 18px 20px; outline: none; overscroll-behavior: contain; }
+.sf-header {
+  position: sticky;
+  top: -18px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -18px -18px 10px;
+  padding: 14px 12px 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.sf-title { margin: 2px 0 0; font-family: var(--font-serif); font-size: 24px; line-height: 1.15; color: var(--text); }
+.sf-intro { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+
+.sf-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.sf-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sf-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+.sf-card-title { margin: 2px 0 6px; font-size: 16.5px; font-weight: 700; color: var(--text); }
+.sf-text { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text); }
+.sf-text strong { font-weight: 700; }
+.sf-time {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.sf-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sf-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sf-jump:active { transform: scale(0.98); }
+
+.sf-section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 4px 2px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sf-section-label span:last-child { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.sf-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sf-step {
+  display: flex;
+  gap: 12px;
+  padding: 13px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.sf-num {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+.sf-body { flex: 1; min-width: 0; }
+.sf-step-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.sf-step-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.sf-step .sf-time { background: var(--surface-2); }
+.sf-step .sf-jump { margin-top: 10px; background: var(--surface-2); }
+
+.sf-golden {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+}
+.sf-golden-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+  background: var(--surface);
+}
