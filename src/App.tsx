@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppSettings, CEFRLevel, DeckCard, FSRSCardRecord, LanguageId, Lesson, PersistedState } from './types';
 import { LANGUAGE_PACKS } from './packs';
 import {
@@ -13,10 +13,14 @@ import {
   upsertFsrsRecord
 } from './engine/storage';
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
+import { playFanfare, setSfxEnabled } from './engine/sfx';
+import { todayKey } from './engine/text';
+import { DailyCelebration } from './components/DailyCelebration';
 import { speech } from './engine/speech';
 import {
   addExtraReview,
   ensureDailyPlan,
+  getTodayPlan,
   markPlanStep,
   recordLabProgress,
   recordReviewInPlan,
@@ -44,6 +48,7 @@ export const App: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [showPlacement, setShowPlacement] = useState(false);
   const [showStudyFlow, setShowStudyFlow] = useState(false);
+  const [celebration, setCelebration] = useState<LanguageId | null>(null);
 
   const pack = LANGUAGE_PACKS[state.activeLanguage] || LANGUAGE_PACKS.es;
   const progress = useMemo(() => getLangProgress(state, pack), [state, pack]);
@@ -51,6 +56,32 @@ export const App: React.FC = () => {
     () => pack.meta.dialects.find((d) => d.id === progress.dialect) || pack.meta.dialects[0],
     [pack, progress.dialect]
   );
+
+  // Sound effects setting (default ON)
+  useEffect(() => {
+    setSfxEnabled(state.settings.soundEffects !== false);
+  }, [state.settings.soundEffects]);
+
+  // Language-themed celebration, once per day per language, when Today's Plan reaches 4 of 4.
+  const planNow = getTodayPlan(progress);
+  const reviewNow = reviewStatus(progress);
+  const allDoneToday = reviewNow.complete && planNow.lessonDone && planNow.readDone && planNow.labDone;
+  const prevDoneRef = useRef<{ lang: string; done: boolean } | null>(null);
+  useEffect(() => {
+    const lang = pack.meta.id;
+    const prev = prevDoneRef.current;
+    prevDoneRef.current = { lang, done: allDoneToday };
+    if (!allDoneToday) return;
+    const key = 'verba_celebrated_' + lang + '_' + todayKey();
+    let already = false;
+    try { already = localStorage.getItem(key) === '1'; } catch {}
+    const justCompleted = prev !== null && prev.lang === lang && !prev.done;
+    if (justCompleted || !already) {
+      try { localStorage.setItem(key, '1'); } catch {}
+      setCelebration(lang);
+      playFanfare();
+    }
+  }, [allDoneToday, pack.meta.id]);
 
   // Persist state on change
   useEffect(() => {
@@ -211,6 +242,10 @@ export const App: React.FC = () => {
                   }}
                   onOpenPlacement={() => setShowPlacement(true)}
                   onOpenStudyFlow={() => setShowStudyFlow(true)}
+                  onReplayCelebration={() => {
+                    setCelebration(pack.meta.id);
+                    playFanfare();
+                  }}
                 />
                 </>
               )}
@@ -356,6 +391,8 @@ export const App: React.FC = () => {
           }}
         />
       )}
+
+      {celebration && <DailyCelebration language={celebration} onClose={() => setCelebration(null)} />}
 
       {showPlacement && (
         <PlacementModal

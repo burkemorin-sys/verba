@@ -303,6 +303,8 @@ export interface AppSettings {
   showPinyin: boolean;
   toneColors: boolean;
   audioSpeed: 0.75 | 1.0 | 1.2;
+  /** UI sound effects (chimes, fanfares). Default ON; independent of spoken audio. */
+  soundEffects?: boolean;
 }
 
 export interface PersistedState {

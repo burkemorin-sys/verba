@@ -13,6 +13,9 @@ import {
 } from '../engine/dailyPlan';
 import { IconCheck, IconChevronRight, IconPlay } from './Icons';
 import { IconCompass } from './StudyFlow';
+import { CourseProgressBar } from './CourseProgressBar';
+import { LanguageMascot } from './LanguageMascot';
+import { todayKey } from '../engine/text';
 
 interface Props {
   pack: LanguagePack;
@@ -26,6 +29,7 @@ interface Props {
   onOpenLab: (subtab?: 'conjugation' | 'grammar' | 'shadowing' | 'roleplay') => void;
   onOpenPlacement: () => void;
   onOpenStudyFlow: () => void;
+  onReplayCelebration?: () => void;
 }
 
 export const TodayView: React.FC<Props> = ({
@@ -37,7 +41,8 @@ export const TodayView: React.FC<Props> = ({
   onOpenStory,
   onOpenLab,
   onOpenPlacement,
-  onOpenStudyFlow
+  onOpenStudyFlow,
+  onReplayCelebration
 }) => {
   const streak = computeStreak(progress);
   const plan = getTodayPlan(progress);
@@ -108,6 +113,14 @@ export const TodayView: React.FC<Props> = ({
 
   return (
     <div className="stack">
+      <CourseProgressBar pack={pack} progress={progress} />
+      <LanguageMascot
+        pack={pack}
+        studiedToday={(progress.dailyLog.find((d) => d.date === todayKey())?.items ?? 0) > 0 || doneCount > 0}
+        allDoneToday={doneCount === 4}
+        streak={streak}
+      />
+
       <section className="hero-card stack dp-card" aria-labelledby="daily-plan-title" data-testid="daily-plan">
         <div className="row-between" style={{ alignItems: 'flex-start', gap: 10 }}>
           <div style={{ minWidth: 0 }}>
@@ -138,6 +151,11 @@ export const TodayView: React.FC<Props> = ({
             <div>
               <div style={{ fontWeight: 700, fontSize: 16 }}>All Done for Today!</div>
               <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>All 4 steps complete. Enjoy the rest of your day, or keep exploring below.</div>
+              {onReplayCelebration && (
+                <button type="button" className="btn btn-secondary btn-sm dp-replay" onClick={onReplayCelebration} data-testid="replay-celebration">
+                  🎉 Replay celebration
+                </button>
+              )}
             </div>
           </div>
         )}

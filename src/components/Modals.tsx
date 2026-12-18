@@ -371,6 +371,22 @@ export const SettingsModal: React.FC<{
           </div>
         )}
 
+        <div className="stack" style={{ gap: 6 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Sound</span>
+          <div className="row-between" style={{ gap: 10 }}>
+            <span style={{ fontSize: 13.5 }}>Sound Effects <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>· chimes, combos &amp; celebrations</span></span>
+            <button
+              type="button"
+              className={'btn btn-sm ' + (settings.soundEffects !== false ? 'btn-primary' : 'btn-secondary')}
+              onClick={() => onUpdateSettings({ soundEffects: settings.soundEffects === false })}
+              aria-pressed={settings.soundEffects !== false}
+              data-testid="settings-sfx-toggle"
+            >
+              {settings.soundEffects !== false ? 'On' : 'Off'}
+            </button>
+          </div>
+        </div>
+
         <div className="divider" style={{ margin: '4px 0' }} />
 
         <button

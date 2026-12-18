@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { LanguagePack, LanguageProgress, PersistedState } from '../types';
 import { isMastered } from '../engine/fsrs';
+import { countMasteredWords } from './CourseProgressBar';
+import { TravelPassport } from './TravelPassport';
 import { computeStreak, exportStateJson, parseImportedState } from '../engine/storage';
 
 interface Props {
@@ -25,11 +27,14 @@ export const StatsView: React.FC<Props> = ({
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const allCards = [...progress.customCards, ...pack.deck];
-  const mastered = allCards.filter((c) => isMastered(progress.fsrs[c.id])).length;
+  const mastered = countMasteredWords(pack, progress);
   const learning = allCards.filter((c) => progress.fsrs[c.id] && !isMastered(progress.fsrs[c.id])).length;
   const retention = progress.totalReviews > 0
     ? Math.round((progress.totalCorrectReviews / progress.totalReviews) * 100)
     : 100;
+  const newCards = Math.max(0, allCards.length - mastered - learning);
+  const masteredPct = allCards.length > 0 ? (mastered / allCards.length) * 100 : 0;
+  const learningPct = allCards.length > 0 ? (learning / allCards.length) * 100 : 0;
   const streak = computeStreak(progress);
   const totalMins = Math.round(progress.dailyLog.reduce((a, d) => a + d.minutes, 0));
 
@@ -91,10 +96,31 @@ export const StatsView: React.FC<Props> = ({
         </p>
       </div>
 
+      <section className="card words-mastered-card" data-testid="stats-words-mastered" aria-labelledby="words-mastered-title">
+        <div className="row-between" style={{ alignItems: 'flex-end' }}>
+          <div>
+            <div className="stat-lbl" id="words-mastered-title">Words Mastered</div>
+            <div className="words-mastered-big" data-testid="stats-words-mastered-count">{mastered}</div>
+          </div>
+          <span className="pill pill-accent">{allCards.length > 0 ? Math.round(masteredPct) : 0}% of deck</span>
+        </div>
+        <div className="wm-track" role="img" aria-label={mastered + ' mastered, ' + learning + ' learning, ' + newCards + ' not started, of ' + allCards.length + ' total'}>
+          <div className="wm-seg wm-mastered" style={{ width: masteredPct + '%' }} />
+          <div className="wm-seg wm-learning" style={{ width: learningPct + '%' }} />
+        </div>
+        <div className="wm-legend">
+          <span><i className="wm-dot wm-mastered" />Mastered <strong>{mastered}</strong></span>
+          <span><i className="wm-dot wm-learning" />Learning <strong>{learning}</strong></span>
+          <span><i className="wm-dot wm-new" />Not started <strong>{newCards}</strong></span>
+          <span className="wm-total">Total <strong>{allCards.length}</strong></span>
+        </div>
+        <p className="wm-note">Mastered = review cards remembered with 10+ days of FSRS stability across 2+ reviews.</p>
+      </section>
+
       <div className="stat-grid">
         <div className="stat-tile">
           <div className="stat-num">{mastered}</div>
-          <div className="stat-lbl">Cards Mastered</div>
+          <div className="stat-lbl">Words Mastered</div>
         </div>
         <div className="stat-tile">
           <div className="stat-num">{learning}</div>
@@ -109,6 +135,8 @@ export const StatsView: React.FC<Props> = ({
           <div className="stat-lbl">Streak · {totalMins}m</div>
         </div>
       </div>
+
+      <TravelPassport pack={pack} progress={progress} />
 
       {/* 7-Day Activity */}
       <div className="card stack">

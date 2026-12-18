@@ -18,7 +18,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyGoal: 15,
   showPinyin: true,
   toneColors: true,
-  audioSpeed: 1.0
+  audioSpeed: 1.0,
+  soundEffects: true
 };
 
 export function createEmptyLanguageProgress(pack: LanguagePack): LanguageProgress {

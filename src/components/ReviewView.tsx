@@ -1,11 +1,13 @@
 import { applyStudentGender } from '../engine/gender';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DeckCard, DialectOption, FSRSCardRecord, LanguagePack, LanguageProgress, Rating } from '../types';
 import { createNewRecord, formatInterval, isMastered, nextIntervalMs } from '../engine/fsrs';
 import { resolveDialect } from '../engine/text';
 import { speech } from '../engine/speech';
 import { IconCheck, IconPlus, IconVolume } from './Icons';
 import { ReviewStatus, getTodayPlan } from '../engine/dailyPlan';
+import { playCorrect, playFanfare, playNeutral, playWrong } from '../engine/sfx';
+import { ComboPill } from './ComboPill';
 
 interface Props {
   pack: LanguagePack;
@@ -68,9 +70,19 @@ export const ReviewView: React.FC<Props> = ({
     if (!current || !currentRec) return;
     const { next } = nextIntervalMs(currentRec, rating, Date.now());
     onRateCard(next, rating >= 3);
+    if (rating >= 3) playCorrect();
+    else if (rating === 1) playWrong();
+    else playNeutral();
     setRevealed(false);
     setSessionCount((n) => n + 1);
   };
+
+  // Fanfare once when today's finite review session is finished.
+  const wasReviewComplete = useRef(review.complete);
+  useEffect(() => {
+    if (review.complete && !wasReviewComplete.current) playFanfare();
+    wasReviewComplete.current = review.complete;
+  }, [review.complete]);
 
   const handleCreateCard = (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,6 +138,8 @@ export const ReviewView: React.FC<Props> = ({
           <p className="eyebrow">FSRS Spaced Repetition</p>
           <h1 className="page-title" style={{ marginBottom: 0 }}>Sentence Review</h1>
         </div>
+        <div className="row" style={{ gap: 8 }}>
+          <ComboPill />
         <div className="seg-control">
           <button className={`seg-btn ${mode === 'queue' ? 'active' : ''}`} onClick={() => setMode('queue')}>
             {inExtra ? 'Extra' : 'Today'} ({dueQueue.length})
@@ -133,6 +147,7 @@ export const ReviewView: React.FC<Props> = ({
           <button className={`seg-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>
             Deck ({allCards.length})
           </button>
+          </div>
         </div>
       </div>
 

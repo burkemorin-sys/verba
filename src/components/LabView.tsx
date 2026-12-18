@@ -15,6 +15,8 @@ import { IconCheck, IconChevronLeft, IconMic, IconPlay, IconPlus, IconStop, Icon
 import { LabDrillId, LanguageProgress } from '../types';
 import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
 import { DrillCompleteCard, RoundCounter } from './DrillComplete';
+import { playCorrect, playFanfare, playWrong } from '../engine/sfx';
+import { ComboPill } from './ComboPill';
 
 export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay';
 
@@ -204,6 +206,7 @@ const ConjugationPanel: React.FC<{
     const ok = status !== 'wrong';
     setResult({ status, answer: expected });
     setStreak((s) => (ok ? s + 1 : 0));
+    if (ok) playCorrect(); else playWrong();
     setRoundDone((n) => n + 1);
     if (ok) setRoundCorrect((n) => n + 1);
     onLabProgress('conjugation');
@@ -291,7 +294,10 @@ const ConjugationPanel: React.FC<{
         <div className="card stack" data-testid="conjugation-drill">
           <div className="row-between">
             <span className="pill pill-accent">{cfg.tenseLabels[selectedTense]} · {dialect.shortLabel}</span>
-            <span className="pill">Streak: {streak}</span>
+            <span className="row" style={{ gap: 6 }}>
+              <ComboPill />
+              <span className="pill">Streak: {streak}</span>
+            </span>
           </div>
           <RoundCounter label="This round" done={roundDone} total={ROUND} testId="conj-round" />
 
@@ -447,6 +453,7 @@ const GrammarDrillsPanel: React.FC<{
         <button className="btn btn-ghost btn-sm" onClick={() => setActiveMod(null)}>
           <IconChevronLeft size={16} /> All Drills
         </button>
+        <ComboPill />
         <button className="btn btn-secondary btn-sm" onClick={() => setShowSheet((v) => !v)}>
           {showSheet ? 'Hide Cheat Sheet' : 'Cheat Sheet'}
         </button>
@@ -529,6 +536,7 @@ const GrammarDrillsPanel: React.FC<{
                     setPicked(idx);
                     const ok = idx === q.correctIndex;
                     if (ok) setScore((s) => s + 1);
+                    if (ok) playCorrect(); else playWrong();
                     onRecordTopic(activeMod.title, ok);
                     setRoundAnswered((n) => n + 1);
                     if (ok) setRoundCorrect((n) => n + 1);

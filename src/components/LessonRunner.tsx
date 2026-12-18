@@ -4,6 +4,8 @@ import { DialectOption, LanguagePack, Lesson } from '../types';
 import { checkTypedAnswer, resolveDialect } from '../engine/text';
 import { speech } from '../engine/speech';
 import { IconCheck, IconChevronLeft, IconVolume } from './Icons';
+import { playCorrect, playFanfare, playWrong } from '../engine/sfx';
+import { ComboPill } from './ComboPill';
 
 interface Props {
   pack: LanguagePack;
@@ -37,7 +39,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
     if (checked || ex.type !== 'choice') return;
     setSelectedOpt(i);
     const ok = i === ex.correctIndex;
-    if (ok) setScore((s) => s + 1);
+    if (ok) { setScore((s) => s + 1); playCorrect(); } else playWrong();
     setChecked({
       status: ok ? 'exact' : 'wrong',
       explanation: resolveDialect(ex.explanation, dialect.id)
@@ -48,7 +50,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
     if (checked || ex.type !== 'cloze') return;
     const expected = applyStudentGender(resolveDialect(ex.answer, dialect.id), speech.getStudentGender(), pack.meta.id);
     const res = checkTypedAnswer(typed, expected, ex.accepted || []);
-    if (res !== 'wrong') setScore((s) => s + 1);
+    if (res !== 'wrong') { setScore((s) => s + 1); playCorrect(); } else playWrong();
     setChecked({
       status: res,
       answer: expected,
@@ -59,7 +61,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
   const handleCheckBuild = () => {
     if (checked || ex.type !== 'build') return;
     const res = checkTypedAnswer(built.join(' '), typeof ex.answer === 'string' ? applyStudentGender(ex.answer, speech.getStudentGender(), pack.meta.id) : ex.answer);
-    if (res !== 'wrong') setScore((s) => s + 1);
+    if (res !== 'wrong') { setScore((s) => s + 1); playCorrect(); } else playWrong();
     setChecked({
       status: res,
       answer: typeof ex.answer === 'string' ? applyStudentGender(ex.answer, speech.getStudentGender(), pack.meta.id) : ex.answer,
@@ -73,6 +75,7 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
       resetExercise();
     } else {
       setPhase('done');
+      playFanfare();
       onComplete(lesson.id, score, lesson.exercises.length);
     }
   };
@@ -83,7 +86,10 @@ export const LessonRunner: React.FC<Props> = ({ pack, dialect, lesson, audioSpee
         <button className="btn btn-ghost btn-sm" onClick={onBack}>
           <IconChevronLeft size={16} /> Back
         </button>
-        <span className="pill pill-accent">{lesson.level} · {lesson.durationMin} min</span>
+        <span className="row" style={{ gap: 8 }}>
+          <ComboPill />
+          <span className="pill pill-accent">{lesson.level} · {lesson.durationMin} min</span>
+        </span>
       </div>
 
       <div className="prog-track">
