@@ -1,6 +1,7 @@
 import { Lesson } from '../../types';
 import { spanishA1ExtraLessons, spanishA2ExtraLessons } from './curriculumA1A2Extra';
 import { spanishB1ExtraLessons, spanishB2ExtraLessons } from './curriculumB1B2Extra';
+import { spanishC1ExtraLessons, spanishC2ExtraLessons } from './curriculumC1C2Extra';
 
 export const spanishCurriculum: Lesson[] = [
   {
@@ -887,6 +888,7 @@ export const spanishCurriculum: Lesson[] = [
   },
 
   // ==================== UNIT 6 · C2 MASTERY ====================
+  ...spanishC1ExtraLessons,
   {
     id: 'es-l23',
     unit: 'Unit 6 · C2 Mastery',
@@ -1029,4 +1031,6 @@ export const spanishCurriculum: Lesson[] = [
       }
     ]
   }
+,
+  ...spanishC2ExtraLessons
 ];
