@@ -1,0 +1,827 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AppSettings,
+  DeckCard,
+  DialectOption,
+  GrammarDrillModule,
+  LanguagePack,
+  RoleplayScenario,
+  TenseId
+} from '../types';
+import { checkTypedAnswer, resolveDialect } from '../engine/text';
+import { hasSpeechRecognition, speech, startRecognition } from '../engine/speech';
+import { IconCheck, IconChevronLeft, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
+
+export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay';
+
+interface Props {
+  pack: LanguagePack;
+  dialect: DialectOption;
+  settings: AppSettings;
+  initialSubTab?: LabSubTab;
+  onRecordTopic: (topic: string, correct: boolean) => void;
+  onAddCustomCard: (card: DeckCard) => void;
+  onCompleteRoleplay: (id: string) => void;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+}
+
+export const LabView: React.FC<Props> = ({
+  pack,
+  dialect,
+  settings,
+  initialSubTab,
+  onRecordTopic,
+  onAddCustomCard,
+  onCompleteRoleplay,
+  onUpdateSettings
+}) => {
+  const defaultTab: LabSubTab = initialSubTab
+    ? initialSubTab === 'conjugation' && !pack.conjugation.supported
+      ? 'grammar'
+      : initialSubTab
+    : pack.conjugation.supported
+    ? 'conjugation'
+    : 'grammar';
+
+  const [subTab, setSubTab] = useState<LabSubTab>(defaultTab);
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setSubTab(initialSubTab === 'conjugation' && !pack.conjugation.supported ? 'grammar' : initialSubTab);
+    } else if (!pack.conjugation.supported && subTab === 'conjugation') {
+      setSubTab('grammar');
+    }
+  }, [pack.meta.id, initialSubTab]);
+
+  return (
+    <div className="stack">
+      <div>
+        <p className="eyebrow">Practice Studio</p>
+        <h1 className="page-title" style={{ marginBottom: 10 }}>Grammar, Sound & Speech Lab</h1>
+        <div className="seg-control" style={{ width: '100%' }}>
+          {pack.conjugation.supported && (
+            <button
+              className={`seg-btn ${subTab === 'conjugation' ? 'active' : ''}`}
+              style={{ flex: 1 }}
+              onClick={() => setSubTab('conjugation')}
+              data-testid="lab-conjugation"
+            >
+              Conjugation
+            </button>
+          )}
+          <button
+            className={`seg-btn ${subTab === 'grammar' ? 'active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={() => setSubTab('grammar')}
+            data-testid="lab-grammar"
+          >
+            Grammar
+          </button>
+          <button
+            className={`seg-btn ${subTab === 'shadowing' ? 'active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={() => setSubTab('shadowing')}
+            data-testid="lab-shadowing"
+          >
+            Shadowing
+          </button>
+          <button
+            className={`seg-btn ${subTab === 'roleplay' ? 'active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={() => setSubTab('roleplay')}
+            data-testid="lab-roleplay"
+          >
+            Roleplay
+          </button>
+        </div>
+      </div>
+
+      {subTab === 'conjugation' && pack.conjugation.supported && (
+        <ConjugationPanel pack={pack} dialect={dialect} audioSpeed={settings.audioSpeed} onRecordTopic={onRecordTopic} />
+      )}
+      {subTab === 'grammar' && (
+        <GrammarDrillsPanel pack={pack} dialect={dialect} onRecordTopic={onRecordTopic} />
+      )}
+      {subTab === 'shadowing' && (
+        <ShadowingPanel pack={pack} dialect={dialect} settings={settings} onUpdateSettings={onUpdateSettings} />
+      )}
+      {subTab === 'roleplay' && (
+        <RoleplayPanel
+          pack={pack}
+          dialect={dialect}
+          audioSpeed={settings.audioSpeed}
+          onAddCustomCard={onAddCustomCard}
+          onCompleteRoleplay={onCompleteRoleplay}
+        />
+      )}
+    </div>
+  );
+};
+
+/* ---------- 1. Conjugation Trainer ---------- */
+const ConjugationPanel: React.FC<{
+  pack: LanguagePack;
+  dialect: DialectOption;
+  audioSpeed: 0.75 | 1.0 | 1.2;
+  onRecordTopic: (topic: string, correct: boolean) => void;
+}> = ({ pack, dialect, audioSpeed, onRecordTopic }) => {
+  const cfg = pack.conjugation;
+  const tenses = Object.keys(cfg.tenseLabels) as TenseId[];
+  const [selectedTense, setSelectedTense] = useState<TenseId>(tenses[0] || 'present');
+  const [inputMode, setInputMode] = useState<'type' | 'choice' | 'table'>('type');
+  const [selectedVerbIdx, setSelectedVerbIdx] = useState(0);
+  const [personIdx, setPersonIdx] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [result, setResult] = useState<null | { status: 'exact' | 'accent-close' | 'wrong'; answer: string }>(null);
+  const [streak, setStreak] = useState(0);
+
+  const pronouns = cfg.pronounsByDialect[dialect.id] || Object.values(cfg.pronounsByDialect)[0];
+  const skipSet = new Set(cfg.skipPersonIndicesByDialect?.[dialect.id] || []);
+  const validPersons = [0, 1, 2, 3, 4, 5].filter((i) => !skipSet.has(i));
+
+  const verb = cfg.verbs[selectedVerbIdx % cfg.verbs.length];
+  const forms = verb?.tenses[selectedTense]?.forms || verb?.tenses[tenses[0]]?.forms;
+  const activePerson = validPersons.includes(personIdx) ? personIdx : validPersons[0];
+  const expected = forms ? forms[activePerson] : '';
+
+  const choices = useMemo(() => {
+    if (!forms) return [];
+    const set = new Set<string>([expected]);
+    const pool = forms.filter((f) => f !== expected);
+    for (const f of pool) {
+      if (set.size < 4) set.add(f);
+    }
+    return Array.from(set).sort();
+  }, [verb?.id, selectedTense, activePerson]);
+
+  const nextPrompt = () => {
+    const nextV = Math.floor(Math.random() * cfg.verbs.length);
+    const nextP = validPersons[Math.floor(Math.random() * validPersons.length)];
+    setSelectedVerbIdx(nextV);
+    setPersonIdx(nextP);
+    setTyped('');
+    setResult(null);
+  };
+
+  const evaluate = (val: string) => {
+    if (result) return;
+    const status = checkTypedAnswer(val, expected);
+    const ok = status !== 'wrong';
+    setResult({ status, answer: expected });
+    setStreak((s) => (ok ? s + 1 : 0));
+    onRecordTopic(`Conjugation: ${cfg.tenseLabels[selectedTense] || selectedTense}`, ok);
+  };
+
+  return (
+    <div className="stack">
+      <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
+        <div className="seg-control">
+          {tenses.map((t) => (
+            <button
+              key={t}
+              className={`seg-btn ${selectedTense === t ? 'active' : ''}`}
+              onClick={() => {
+                setSelectedTense(t);
+                setResult(null);
+                setTyped('');
+              }}
+            >
+              {cfg.tenseLabels[t]}
+            </button>
+          ))}
+        </div>
+        <div className="seg-control">
+          <button className={`seg-btn ${inputMode === 'type' ? 'active' : ''}`} onClick={() => setInputMode('type')}>Type</button>
+          <button className={`seg-btn ${inputMode === 'choice' ? 'active' : ''}`} onClick={() => setInputMode('choice')}>Choices</button>
+          <button className={`seg-btn ${inputMode === 'table' ? 'active' : ''}`} onClick={() => setInputMode('table')}>Table</button>
+        </div>
+      </div>
+
+      {inputMode === 'table' ? (
+        <div className="card stack">
+          <div className="row-between">
+            <select
+              className="text-input"
+              style={{ width: 'auto', minHeight: 40, padding: '6px 12px' }}
+              value={selectedVerbIdx}
+              onChange={(e) => setSelectedVerbIdx(Number(e.target.value))}
+            >
+              {cfg.verbs.map((v, i) => (
+                <option key={v.id} value={i}>
+                  {v.infinitive} — {v.english}
+                </option>
+              ))}
+            </select>
+            <span className="pill pill-accent">{dialect.shortLabel}</span>
+          </div>
+          {forms && (
+            <table className="conj-table">
+              <tbody>
+                {validPersons.map((idx) => (
+                  <tr key={idx}>
+                    <td>{pronouns[idx]}</td>
+                    <td>
+                      <div className="row-between">
+                        <span>{forms[idx]}</span>
+                        <button
+                          className="icon-btn"
+                          style={{ width: 32, height: 32 }}
+                          onClick={() => speech.speak(`${pronouns[idx].split('/')[0].trim()} ${forms[idx]}`, dialect, audioSpeed)}
+                          aria-label="Pronounce form"
+                        >
+                          <IconVolume size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      ) : (
+        <div className="card stack" data-testid="conjugation-drill">
+          <div className="row-between">
+            <span className="pill pill-accent">{cfg.tenseLabels[selectedTense]} · {dialect.shortLabel}</span>
+            <span className="pill">Streak: {streak}</span>
+          </div>
+
+          <div style={{ padding: '10px 0 4px' }}>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Conjugate ({verb.english})</div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 28, fontWeight: 700, marginTop: 2 }}>
+              {verb.infinitive}
+            </div>
+            <div style={{ fontSize: 17, color: 'var(--accent)', fontWeight: 600, marginTop: 4 }}>
+              {pronouns[activePerson]} → ___
+            </div>
+          </div>
+
+          {inputMode === 'type' ? (
+            <>
+              <input
+                className="text-input"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (!result ? evaluate(typed) : nextPrompt())}
+                placeholder="Type conjugated form..."
+                disabled={!!result}
+                autoCapitalize="none"
+                autoComplete="off"
+                data-testid="conj-input"
+              />
+              {!result && pack.meta.specialChars.length > 0 && (
+                <div className="char-bar">
+                  {pack.meta.specialChars.map((ch) => (
+                    <button key={ch} type="button" className="char-key" onClick={() => setTyped((v) => v + ch)}>
+                      {ch}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!result && (
+                <button className="btn btn-primary" onClick={() => evaluate(typed)} disabled={!typed.trim()} data-testid="conj-check">
+                  Check
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="opt-list">
+              {choices.map((ch) => {
+                const cls = result
+                  ? ch === expected
+                    ? 'opt-btn correct'
+                    : 'opt-btn'
+                  : 'opt-btn';
+                return (
+                  <button key={ch} className={cls} onClick={() => evaluate(ch)}>
+                    {ch}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {result && (
+            <>
+              <div className={`feedback-box ${result.status === 'exact' ? 'ok' : result.status === 'accent-close' ? 'warn' : 'err'}`}>
+                <strong>
+                  {result.status === 'exact'
+                    ? 'Exact!'
+                    : result.status === 'accent-close'
+                    ? `Watch the accent: ${result.answer}`
+                    : `Correct form: ${result.answer}`}
+                </strong>
+              </div>
+              <div className="row">
+                <button
+                  className="btn btn-secondary"
+                  onClick={() => speech.speak(result.answer, dialect, audioSpeed)}
+                >
+                  <IconVolume size={16} /> Listen
+                </button>
+                <button className="btn btn-primary" style={{ flex: 1 }} onClick={nextPrompt}>
+                  Next Verb
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ---------- 2. Tricky Grammar Drills ---------- */
+const GrammarDrillsPanel: React.FC<{
+  pack: LanguagePack;
+  dialect: DialectOption;
+  onRecordTopic: (topic: string, correct: boolean) => void;
+}> = ({ pack, dialect, onRecordTopic }) => {
+  const [activeMod, setActiveMod] = useState<GrammarDrillModule | null>(null);
+  const [qIdx, setQIdx] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [showSheet, setShowSheet] = useState(true);
+
+  if (!activeMod) {
+    return (
+      <div className="stack">
+        {pack.grammarDrills.map((mod) => (
+          <button
+            key={mod.id}
+            className="card-flat row-between"
+            style={{ textAlign: 'left', width: '100%' }}
+            onClick={() => {
+              setActiveMod(mod);
+              setQIdx(0);
+              setPicked(null);
+              setScore(0);
+            }}
+            data-testid={`drill-${mod.id}`}
+          >
+            <div>
+              <div className="row" style={{ gap: 6, marginBottom: 4 }}>
+                <span className="pill pill-accent">{mod.level}</span>
+                <span className="pill">{mod.questions.length} drills</span>
+              </div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700 }}>{mod.title}</div>
+              <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{mod.subtitle}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  const finished = qIdx >= activeMod.questions.length;
+  const q = activeMod.questions[qIdx];
+
+  return (
+    <div className="stack">
+      <div className="row-between">
+        <button className="btn btn-ghost btn-sm" onClick={() => setActiveMod(null)}>
+          <IconChevronLeft size={16} /> All Drills
+        </button>
+        <button className="btn btn-secondary btn-sm" onClick={() => setShowSheet((v) => !v)}>
+          {showSheet ? 'Hide Cheat Sheet' : 'Cheat Sheet'}
+        </button>
+      </div>
+
+      {showSheet && (
+        <div className="card-flat stack" style={{ gap: 6 }}>
+          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--accent)' }}>{activeMod.cheatSheet.title}</div>
+          {activeMod.cheatSheet.points.map((pt, i) => (
+            <div key={i} style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>• {pt}</div>
+          ))}
+        </div>
+      )}
+
+      {finished ? (
+        <div className="card stack" style={{ textAlign: 'center', padding: 26 }}>
+          <h2 className="page-title" style={{ margin: 0 }}>Drill Complete</h2>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
+            Score: <strong>{score} / {activeMod.questions.length}</strong> ({Math.round((score / activeMod.questions.length) * 100)}%)
+          </p>
+          <div className="row" style={{ justifyContent: 'center' }}>
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setQIdx(0);
+                setPicked(null);
+                setScore(0);
+              }}
+            >
+              Practice Again
+            </button>
+            <button className="btn btn-secondary" onClick={() => setActiveMod(null)}>All Modules</button>
+          </div>
+        </div>
+      ) : (
+        <div className="card stack">
+          <div className="row-between">
+            <span className="eyebrow" style={{ margin: 0 }}>
+              {activeMod.title} · {qIdx + 1}/{activeMod.questions.length}
+            </span>
+            <span className="pill">Score: {score}</span>
+          </div>
+          <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{resolveDialect(q.prompt, dialect.id)}</div>
+          {q.sentence && (
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: 21, fontWeight: 600 }}>
+              {resolveDialect(q.sentence, dialect.id)}
+            </div>
+          )}
+          <div className="opt-list">
+            {q.options.map((opt, idx) => {
+              const cls = picked !== null
+                ? idx === q.correctIndex
+                  ? 'opt-btn correct'
+                  : idx === picked
+                  ? 'opt-btn wrong'
+                  : 'opt-btn'
+                : 'opt-btn';
+              return (
+                <button
+                  key={idx}
+                  className={cls}
+                  onClick={() => {
+                    if (picked !== null) return;
+                    setPicked(idx);
+                    const ok = idx === q.correctIndex;
+                    if (ok) setScore((s) => s + 1);
+                    onRecordTopic(activeMod.title, ok);
+                  }}
+                >
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+          {picked !== null && (
+            <>
+              <div className={`feedback-box ${picked === q.correctIndex ? 'ok' : 'err'}`}>
+                <strong>{picked === q.correctIndex ? 'Correct! ' : 'Not quite. '}</strong>
+                {resolveDialect(q.explanation, dialect.id)}
+              </div>
+              <button
+                className="btn btn-primary btn-full"
+                onClick={() => {
+                  setQIdx((i) => i + 1);
+                  setPicked(null);
+                }}
+              >
+                {qIdx + 1 < activeMod.questions.length ? 'Next Question' : 'See Results'}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ---------- 3. Listening & Shadowing Studio ---------- */
+const ShadowingPanel: React.FC<{
+  pack: LanguagePack;
+  dialect: DialectOption;
+  settings: AppSettings;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+}> = ({ pack, dialect, settings, onUpdateSettings }) => {
+  const [idx, setIdx] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [transcript, setTranscript] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const stopRecogRef = useRef<(() => void) | null>(null);
+
+  const item = pack.shadowing[idx % pack.shadowing.length];
+  const text = item ? resolveDialect(item.text, dialect.id) : '';
+
+  const startRec = async () => {
+    setNotice(null);
+    setTranscript(null);
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setNotice('Microphone recording is not available in this browser context.');
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      chunksRef.current = [];
+      mr.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+      mr.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        setAudioUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      mr.start();
+      recorderRef.current = mr;
+      setRecording(true);
+
+      if (hasSpeechRecognition()) {
+        stopRecogRef.current = startRecognition(
+          dialect.bcp47,
+          (t) => setTranscript(t),
+          () => {}
+        );
+      }
+    } catch {
+      setNotice('Microphone permission was denied or no microphone was detected.');
+    }
+  };
+
+  const stopRec = () => {
+    recorderRef.current?.stop();
+    stopRecogRef.current?.();
+    setRecording(false);
+  };
+
+  return (
+    <div className="stack">
+      {item && (
+        <div className="card stack">
+          <div className="row-between">
+            <span className="pill pill-accent">{item.level} · {idx + 1}/{pack.shadowing.length}</span>
+            <div className="seg-control">
+              {([0.75, 1.0, 1.2] as const).map((spd) => (
+                <button
+                  key={spd}
+                  className={`seg-btn ${settings.audioSpeed === spd ? 'active' : ''}`}
+                  style={{ minHeight: 30, padding: '4px 9px', fontSize: 12 }}
+                  onClick={() => onUpdateSettings({ audioSpeed: spd })}
+                >
+                  {spd}x
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
+            {text}
+          </div>
+          {item.pinyin && <div style={{ color: 'var(--accent)', fontSize: 14, fontWeight: 600 }}>{item.pinyin}</div>}
+          <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>{item.english}</div>
+          <div className="notice-bar">
+            <strong style={{ color: 'var(--text)' }}>Focus: </strong>{item.focus}
+          </div>
+
+          <div className="row-wrap">
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                const res = speech.speak(text, dialect, settings.audioSpeed);
+                if (res.notice) setNotice(res.notice);
+              }}
+            >
+              <IconVolume size={17} /> Listen Native
+            </button>
+            {!recording ? (
+              <button className="btn btn-secondary" onClick={startRec}>
+                <IconMic size={17} /> Record & Compare
+              </button>
+            ) : (
+              <button className="btn btn-secondary" style={{ borderColor: 'var(--err)', color: 'var(--err)' }} onClick={stopRec}>
+                <IconStop size={16} /> Stop Recording
+              </button>
+            )}
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                setIdx((i) => (i + 1) % pack.shadowing.length);
+                setAudioUrl(null);
+                setTranscript(null);
+              }}
+            >
+              Next Sentence →
+            </button>
+          </div>
+
+          {audioUrl && (
+            <div className="stack" style={{ gap: 6 }}>
+              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Your recording — compare rhythm & vowels:</div>
+              <audio controls src={audioUrl} style={{ width: '100%' }} />
+            </div>
+          )}
+
+          {transcript && (
+            <div className="feedback-box ok">
+              <strong>Heard: </strong>{transcript}
+            </div>
+          )}
+
+          {notice && <div className="notice-bar">{notice}</div>}
+        </div>
+      )}
+
+      {/* Phonetics Guide */}
+      <div className="section-heading">
+        <span>{pack.meta.name} Phonetics Guide</span>
+      </div>
+      {pack.meta.phonetics.map((ph, i) => (
+        <div key={i} className="card-flat stack" style={{ gap: 8 }}>
+          <div className="row-between">
+            <strong style={{ fontSize: 15 }}>{ph.name}</strong>
+            <span className="pill pill-accent">{ph.symbol}</span>
+          </div>
+          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-muted)' }}>{ph.guide}</p>
+          <div className="row-wrap">
+            {ph.examples.map((ex, j) => (
+              <button
+                key={j}
+                className="pill"
+                onClick={() => speech.speak(ex.word.split('/')[0].trim(), dialect, settings.audioSpeed)}
+              >
+                <IconVolume size={12} /> <strong>{ex.word}</strong> {ex.pinyin ? `(${ex.pinyin})` : ''} · {ex.meaning}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/* ---------- 4. Multi-Turn Roleplay ---------- */
+const RoleplayPanel: React.FC<{
+  pack: LanguagePack;
+  dialect: DialectOption;
+  audioSpeed: 0.75 | 1.0 | 1.2;
+  onAddCustomCard: (card: DeckCard) => void;
+  onCompleteRoleplay: (id: string) => void;
+}> = ({ pack, dialect, audioSpeed, onAddCustomCard, onCompleteRoleplay }) => {
+  const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
+  const [turnIdx, setTurnIdx] = useState(0);
+  const [draft, setDraft] = useState('');
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [savedModel, setSavedModel] = useState(false);
+
+  if (!scenario) {
+    return (
+      <div className="stack">
+        {pack.roleplays.map((rp) => (
+          <button
+            key={rp.id}
+            className="card-flat row-between"
+            style={{ textAlign: 'left', width: '100%' }}
+            onClick={() => {
+              setScenario(rp);
+              setTurnIdx(0);
+              setDraft('');
+              setSubmitted(null);
+              setSavedModel(false);
+            }}
+            data-testid={`roleplay-${rp.id}`}
+          >
+            <div>
+              <div className="row" style={{ gap: 6, marginBottom: 4 }}>
+                <span className="pill pill-accent">{rp.level}</span>
+                <span className="pill">{rp.turns.length} turns · {rp.partnerRole}</span>
+              </div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700 }}>{rp.title}</div>
+              <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{rp.setting}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  const turn = scenario.turns[turnIdx];
+  const partnerText = turn ? resolveDialect(turn.partnerLine, dialect.id) : '';
+  const modelText = turn ? resolveDialect(turn.modelAnswer, dialect.id) : '';
+
+  return (
+    <div className="stack">
+      <div className="row-between">
+        <button className="btn btn-ghost btn-sm" onClick={() => setScenario(null)}>
+          <IconChevronLeft size={16} /> Scenarios
+        </button>
+        <span className="pill pill-accent">Turn {Math.min(turnIdx + 1, scenario.turns.length)} / {scenario.turns.length}</span>
+      </div>
+
+      {!turn ? (
+        <div className="card stack" style={{ textAlign: 'center', padding: 26 }}>
+          <h2 className="page-title" style={{ margin: 0 }}>Scenario Complete</h2>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
+            Great conversation practice in <strong>{scenario.title}</strong>!
+          </p>
+          <button className="btn btn-primary" onClick={() => setScenario(null)}>Back to Scenarios</button>
+        </div>
+      ) : (
+        <div className="card stack">
+          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{scenario.setting}</div>
+
+          {/* Partner line */}
+          <div className="rp-bubble rp-partner stack" style={{ gap: 4 }}>
+            <div className="row-between">
+              <span className="speaker-tag" style={{ margin: 0 }}>{scenario.partnerRole}</span>
+              <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => speech.speak(partnerText, dialect, audioSpeed)}>
+                <IconVolume size={14} />
+              </button>
+            </div>
+            <div style={{ fontSize: 16.5, fontWeight: 600 }}>{partnerText}</div>
+            {turn.partnerPinyin && <div style={{ fontSize: 13, color: 'var(--accent)' }}>{turn.partnerPinyin}</div>}
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{turn.partnerEnglish}</div>
+          </div>
+
+          {/* User prompt */}
+          <div className="notice-bar">
+            <strong style={{ color: 'var(--text)' }}>Your turn: </strong>{turn.userPrompt}
+          </div>
+
+          {!submitted ? (
+            <>
+              <textarea
+                className="text-input"
+                rows={2}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder={`Write your reply in ${pack.meta.name}...`}
+              />
+              {pack.meta.specialChars.length > 0 && (
+                <div className="char-bar">
+                  {pack.meta.specialChars.slice(0, 10).map((ch) => (
+                    <button key={ch} type="button" className="char-key" onClick={() => setDraft((v) => v + ch)}>
+                      {ch}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="row-wrap">
+                {turn.quickReplies.map((qr, i) => {
+                  const t = resolveDialect(qr, dialect.id);
+                  return (
+                    <button key={i} className="btn btn-secondary btn-sm" onClick={() => setDraft(t)}>
+                      Quick assist: {t.slice(0, 36)}…
+                    </button>
+                  );
+                })}
+              </div>
+              <button className="btn btn-primary" disabled={!draft.trim()} onClick={() => setSubmitted(draft.trim())}>
+                Send Reply
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="rp-bubble rp-user">
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent)' }}>You</div>
+                <div style={{ fontSize: 15.5, fontWeight: 500 }}>{submitted}</div>
+              </div>
+
+              <div className="feedback-box ok stack" style={{ gap: 6 }}>
+                <div className="row-between">
+                  <strong>Natural Model Reply ({dialect.shortLabel})</strong>
+                  <button className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => speech.speak(modelText, dialect, audioSpeed)}>
+                    <IconVolume size={14} />
+                  </button>
+                </div>
+                <div style={{ fontSize: 16, fontWeight: 600 }}>{modelText}</div>
+                {turn.modelPinyin && <div style={{ fontSize: 13, color: 'var(--accent)' }}>{turn.modelPinyin}</div>}
+                <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{turn.modelEnglish}</div>
+                {turn.dialectNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Note: {turn.dialectNote}</div>}
+                <button
+                  className="btn btn-secondary btn-sm"
+                  style={{ alignSelf: 'flex-start', marginTop: 4 }}
+                  onClick={() => {
+                    onAddCustomCard({
+                      id: `rp-${scenario.id}-${turn.id}`,
+                      level: scenario.level,
+                      freqBand: 'top-1500',
+                      sentence: turn.modelAnswer,
+                      clozeTarget: modelText.split(' ').slice(0, 2).join(' '),
+                      translation: turn.modelEnglish,
+                      grammarTag: 'Roleplay',
+                      pinyin: turn.modelPinyin,
+                      custom: true
+                    });
+                    setSavedModel(true);
+                  }}
+                >
+                  {savedModel ? <><IconCheck size={14} /> Saved to Review</> : <><IconPlus size={14} /> Add Phrase to Review</>}
+                </button>
+              </div>
+
+              <button
+                className="btn btn-primary btn-full"
+                onClick={() => {
+                  if (turnIdx + 1 >= scenario.turns.length) {
+                    onCompleteRoleplay(scenario.id);
+                  }
+                  setTurnIdx((i) => i + 1);
+                  setDraft('');
+                  setSubmitted(null);
+                  setSavedModel(false);
+                }}
+              >
+                {turnIdx + 1 < scenario.turns.length ? 'Next Turn' : 'Finish Scenario'}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,197 @@
+import React, { useRef, useState } from 'react';
+import { LanguagePack, LanguageProgress, PersistedState } from '../types';
+import { isMastered } from '../engine/fsrs';
+import { computeStreak, exportStateJson, parseImportedState } from '../engine/storage';
+
+interface Props {
+  state: PersistedState;
+  pack: LanguagePack;
+  progress: LanguageProgress;
+  onImportState: (next: PersistedState) => void;
+  onResetLanguage: () => void;
+  onLaunchGrammar: () => void;
+}
+
+export const StatsView: React.FC<Props> = ({
+  state,
+  pack,
+  progress,
+  onImportState,
+  onResetLanguage,
+  onLaunchGrammar
+}) => {
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const allCards = [...progress.customCards, ...pack.deck];
+  const mastered = allCards.filter((c) => isMastered(progress.fsrs[c.id])).length;
+  const learning = allCards.filter((c) => progress.fsrs[c.id] && !isMastered(progress.fsrs[c.id])).length;
+  const retention = progress.totalReviews > 0
+    ? Math.round((progress.totalCorrectReviews / progress.totalReviews) * 100)
+    : 100;
+  const streak = computeStreak(progress);
+  const totalMins = Math.round(progress.dailyLog.reduce((a, d) => a + d.minutes, 0));
+
+  // Last 7 days bar chart
+  const last7 = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const key = `${y}-${m}-${day}`;
+    const entry = progress.dailyLog.find((x) => x.date === key);
+    return {
+      label: d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2),
+      items: entry?.items ?? 0
+    };
+  });
+  const maxItems = Math.max(5, ...last7.map((d) => d.items));
+
+  const topicEntries = Object.entries(progress.topicStats)
+    .map(([topic, s]) => ({ topic, correct: s.correct, total: s.total, pct: Math.round((s.correct / Math.max(1, s.total)) * 100) }))
+    .sort((a, b) => a.pct - b.pct);
+
+  const handleExport = () => {
+    const blob = new Blob([exportStateJson(state)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `verba-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusMsg('Backup JSON downloaded.');
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseImportedState(String(reader.result || ''));
+      if (parsed) {
+        onImportState(parsed);
+        setStatusMsg('Backup imported successfully.');
+      } else {
+        setStatusMsg('Invalid backup file format.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="stack">
+      <div>
+        <p className="eyebrow">Mastery Dashboard · {pack.meta.name}</p>
+        <h1 className="page-title" style={{ marginBottom: 4 }}>Progress & Stats</h1>
+        <p className="page-subtitle" style={{ marginBottom: 0 }}>
+          {progress.placedLevel ? `Current level: ${progress.placedLevel} · ` : ''}
+          {progress.completedLessons.length}/{pack.curriculum.length} lessons · {progress.readStories.length}/{pack.stories.length} stories read
+        </p>
+      </div>
+
+      <div className="stat-grid">
+        <div className="stat-tile">
+          <div className="stat-num">{mastered}</div>
+          <div className="stat-lbl">Cards Mastered</div>
+        </div>
+        <div className="stat-tile">
+          <div className="stat-num">{learning}</div>
+          <div className="stat-lbl">In Learning</div>
+        </div>
+        <div className="stat-tile">
+          <div className="stat-num">{retention}%</div>
+          <div className="stat-lbl">FSRS Retention</div>
+        </div>
+        <div className="stat-tile">
+          <div className="stat-num">{streak}d</div>
+          <div className="stat-lbl">Streak · {totalMins}m</div>
+        </div>
+      </div>
+
+      {/* 7-Day Activity */}
+      <div className="card stack">
+        <div className="row-between">
+          <strong style={{ fontSize: 15 }}>Last 7 Days</strong>
+          <span className="pill">{progress.totalReviews} total reviews</span>
+        </div>
+        <div className="bar-chart">
+          {last7.map((d, i) => (
+            <div className="bar-col" key={i}>
+              <div
+                className="bar-fill"
+                style={{
+                  height: `${Math.max(6, Math.round((d.items / maxItems) * 84))}px`,
+                  opacity: d.items > 0 ? 1 : 0.22
+                }}
+                title={`${d.items} items`}
+              />
+              <span className="bar-day">{d.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Grammar Accuracy by Topic */}
+      <div className="card stack">
+        <div className="row-between">
+          <strong style={{ fontSize: 15 }}>Grammar & Conjugation Accuracy</strong>
+          <button className="btn btn-ghost btn-sm" onClick={onLaunchGrammar}>Practice Weak Spots</button>
+        </div>
+        {topicEntries.length === 0 ? (
+          <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>
+            Complete a few Conjugation or Grammar Lab drills to track accuracy by topic.
+          </div>
+        ) : (
+          <div className="stack" style={{ gap: 10 }}>
+            {topicEntries.map((t) => (
+              <div key={t.topic} className="stack" style={{ gap: 4 }}>
+                <div className="row-between" style={{ fontSize: 13.5 }}>
+                  <span>{t.topic}</span>
+                  <span style={{ color: 'var(--text-muted)' }}>
+                    {t.pct}% ({t.correct}/{t.total})
+                  </span>
+                </div>
+                <div className="prog-track">
+                  <div className="prog-fill" style={{ width: `${t.pct}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Backup & Reset */}
+      <div className="card-flat stack">
+        <strong style={{ fontSize: 15 }}>Backup & Data</strong>
+        <div className="row-wrap">
+          <button className="btn btn-secondary btn-sm" onClick={handleExport}>Export JSON Backup</button>
+          <button className="btn btn-secondary btn-sm" onClick={() => fileRef.current?.click()}>Import Backup</button>
+          <input ref={fileRef} type="file" accept="application/json" style={{ display: 'none' }} onChange={handleImportFile} />
+          {!confirmReset ? (
+            <button className="btn btn-ghost btn-sm" style={{ color: 'var(--err)' }} onClick={() => setConfirmReset(true)}>
+              Reset {pack.meta.name}
+            </button>
+          ) : (
+            <div className="row">
+              <button
+                className="btn btn-sm"
+                style={{ background: 'var(--err)', color: '#fff' }}
+                onClick={() => {
+                  onResetLanguage();
+                  setConfirmReset(false);
+                  setStatusMsg(`Reset ${pack.meta.name} progress.`);
+                }}
+              >
+                Confirm Reset
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setConfirmReset(false)}>Cancel</button>
+            </div>
+          )}
+        </div>
+        {statusMsg && <div className="notice-bar">{statusMsg}</div>}
+      </div>
+    </div>
+  );
+};
