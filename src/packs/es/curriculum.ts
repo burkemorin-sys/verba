@@ -1,5 +1,6 @@
 import { Lesson } from '../../types';
 import { spanishA1ExtraLessons, spanishA2ExtraLessons } from './curriculumA1A2Extra';
+import { spanishB1ExtraLessons, spanishB2ExtraLessons } from './curriculumB1B2Extra';
 
 export const spanishCurriculum: Lesson[] = [
   {
@@ -593,6 +594,7 @@ export const spanishCurriculum: Lesson[] = [
     ]
   },
   // ==================== UNIT 4 · B2 UPPER-INTERMEDIATE ====================
+  ...spanishB1ExtraLessons,
   {
     id: 'es-l15',
     unit: 'Unit 4 · B2 Upper-Intermediate',
@@ -743,6 +745,7 @@ export const spanishCurriculum: Lesson[] = [
   },
 
   // ==================== UNIT 5 · C1 ADVANCED ====================
+  ...spanishB2ExtraLessons,
   {
     id: 'es-l19',
     unit: 'Unit 5 · C1 Advanced',

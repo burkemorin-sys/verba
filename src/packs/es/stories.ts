@@ -1,6 +1,7 @@
 import { Story, StorySentence, StoryToken } from '../../types';
 import { spanishAdvancedStories } from './storiesAdvanced';
 import { spanishA1ExtraStories, spanishA2ExtraStories } from './storiesFoundations';
+import { spanishB1ExtraStories, spanishB2ExtraStories } from './storiesIntermediate';
 
 interface LexEntry {
   lemma: string;
@@ -646,5 +647,9 @@ export const spanishStories: Story[] = [
   ...spanishA1ExtraStories,
   ...baseStories.filter((st) => st.level === 'A2'),
   ...spanishA2ExtraStories,
-  ...baseStories.filter((st) => st.level !== 'A1' && st.level !== 'A2')
+  ...baseStories.filter((st) => st.level === 'B1'),
+  ...spanishB1ExtraStories,
+  ...baseStories.filter((st) => st.level === 'B2'),
+  ...spanishB2ExtraStories,
+  ...baseStories.filter((st) => st.level === 'C1' || st.level === 'C2')
 ];
