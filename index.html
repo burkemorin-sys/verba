@@ -24,7 +24,20 @@
   <script>
     if ('serviceWorker' in navigator && !/[?&]nosw/.test(location.search) && location.protocol !== 'file:') {
       addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
+        var hadController = !!navigator.serviceWorker.controller;
+        var reloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          // A newer build replaced the previous service worker: reload once so the page uses it.
+          if (!hadController || reloaded) return;
+          reloaded = true;
+          location.reload();
+        });
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          reg.update().catch(function () {});
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') reg.update().catch(function () {});
+          });
+        }).catch(function () {});
       });
     }
   </script>
