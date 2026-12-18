@@ -1,4 +1,7 @@
 import { DialectOption } from '../types';
+import { AUDIO_MANIFEST } from './audioManifest';
+import { audioClipKey } from './sha256';
+import { applyStudentGender, langOf } from './gender';
 
 export type StudentGender = 'male' | 'female';
 
@@ -150,43 +153,31 @@ function cleanName(name: string): string {
 }
 
 
-export interface VoiceRecommendation {
-  dialectId: string;
-  gender: StudentGender;
-  /** Short reason, e.g. "No Male Enhanced or Premium voice found for Spanish (LatAm)". */
-  reason: string;
-  /** Recommended iOS voices to download, e.g. ["Juan", "Carlos"]. */
-  voices: string[];
-  dialectLabel: string;
+/** Names of the built-in studio neural voices (pre-generated MP3 clips) per dialect and student gender. */
+export const STUDIO_VOICES: Record<string, Record<StudentGender, { name: string; accent: string }>> = {
+  'es-419': { male: { name: 'Jorge', accent: 'Mexican Spanish' }, female: { name: 'Dalia', accent: 'Mexican Spanish' } },
+  'es-ES': { male: { name: '\u00c1lvaro', accent: 'Spain Spanish' }, female: { name: 'Elvira', accent: 'Spain Spanish' } },
+  'de-DE': { male: { name: 'Conrad', accent: 'German' }, female: { name: 'Katja', accent: 'German' } },
+  'pt-BR': { male: { name: 'Ant\u00f4nio', accent: 'Brazilian Portuguese' }, female: { name: 'Francisca', accent: 'Brazilian Portuguese' } },
+  'pt-PT': { male: { name: 'Duarte', accent: 'European Portuguese' }, female: { name: 'Raquel', accent: 'European Portuguese' } },
+  'fr-FR': { male: { name: 'Henri', accent: 'French (France)' }, female: { name: 'Denise', accent: 'French (France)' } },
+  'fr-CA': { male: { name: 'Antoine', accent: 'Qu\u00e9bec French' }, female: { name: 'Sylvie', accent: 'Qu\u00e9bec French' } },
+  'zh-CN': { male: { name: 'Yunxi', accent: 'Mandarin' }, female: { name: 'Xiaoxiao', accent: 'Mandarin' } }
+};
+
+/** e.g. "Jorge (Mexican Spanish \u00b7 Male)" */
+export function studioVoiceLabel(dialectId: string, gender: StudentGender): string {
+  const entry = STUDIO_VOICES[dialectId];
+  if (!entry) return '';
+  const v = entry[gender === 'female' ? 'female' : 'male'];
+  return v.name + ' (' + v.accent + ' \u00b7 ' + (gender === 'female' ? 'Female' : 'Male') + ')';
 }
-
-const RECOMMENDED_IOS_VOICES: Record<string, Record<StudentGender, string[]>> = {
-  'es-419': { male: ['Juan', 'Carlos'], female: ['Paulina', 'Isabela'] },
-  'es-ES': { male: ['Jorge'], female: ['Mónica', 'Marisol'] },
-  'de-DE': { male: ['Markus', 'Viktor'], female: ['Anna', 'Petra'] },
-  'pt-BR': { male: ['Felipe'], female: ['Luciana'] },
-  'pt-PT': { male: ['Joaquim'], female: ['Joana', 'Catarina'] },
-  'fr-FR': { male: ['Thomas', 'Nicolas'], female: ['Audrey', 'Amélie'] },
-  'fr-CA': { male: ['Nicolas'], female: ['Amélie', 'Chantal'] },
-  'zh-CN': { male: ['Li-Mu'], female: ['Tingting', 'Meijia'] }
-};
-
-const DIALECT_LABELS: Record<string, string> = {
-  'es-419': 'Spanish (LatAm)',
-  'es-ES': 'Spanish (Spain)',
-  'de-DE': 'German',
-  'pt-BR': 'Portuguese (Brazil)',
-  'pt-PT': 'Portuguese (Portugal)',
-  'fr-FR': 'French (France)',
-  'fr-CA': 'French (Québec)',
-  'zh-CN': 'Mandarin'
-};
-
-export const IPHONE_VOICE_PATH = 'iPhone Settings → Accessibility → Spoken Content → Voices';
 
 class SpeechManager {
   private voices: SpeechSynthesisVoice[] = [];
   private activeUtterance: SpeechSynthesisUtterance | null = null;
+  private activeAudio: HTMLAudioElement | null = null;
+  private playToken = 0;
   private voiceByDialect: Record<string, string> = {};
   private studentGender: StudentGender = 'male';
   private listeners = new Set<() => void>();
@@ -308,40 +299,6 @@ class SpeechManager {
   }
 
 
-  /**
-   * Suggests iOS Enhanced/Premium voices to download when the active dialect has no
-   * high-quality voice matching the student's gender. Returns null when no notice is needed.
-   */
-  getVoiceRecommendation(dialect: DialectOption, gender: StudentGender = this.studentGender): VoiceRecommendation | null {
-    if (!this.supported()) return null;
-    const voices = this.currentVoices();
-    if (!voices.length) return null; // voices not loaded yet (iOS loads them asynchronously)
-    const prefs = dialect.voicePrefs.map(norm);
-    const dialectVoices = this.getVoicesForDialect(dialect).filter(
-      (r) => !r.novelty && (prefs.includes(norm(r.voice.lang)) || norm(r.voice.lang) === norm(dialect.bcp47))
-    );
-    const matching = dialectVoices.filter((r) => r.gender === gender);
-    const highQuality = matching.some((r) => r.quality === 'premium' || r.quality === 'enhanced' || r.quality === 'natural');
-    if (highQuality) return null;
-
-    const g = gender === 'female' ? 'Female' : 'Male';
-    const label = DIALECT_LABELS[dialect.id] || dialect.label;
-    let reason: string;
-    if (matching.length === 0) {
-      reason = 'No ' + g + ' voice found for ' + label + '.';
-    } else {
-      reason = 'No ' + g + ' Enhanced or Premium voice found for ' + label + '.';
-    }
-    const rec = RECOMMENDED_IOS_VOICES[dialect.id];
-    return {
-      dialectId: dialect.id,
-      gender,
-      reason,
-      voices: rec ? rec[gender] : [],
-      dialectLabel: label
-    };
-  }
-
   /** Resolves the voice to use: saved choice if still installed, otherwise Auto. */
   resolveVoice(dialect: DialectOption, overrideURI?: string): { voice: SpeechSynthesisVoice | null; usedSaved: boolean } {
     const voices = this.currentVoices();
@@ -354,20 +311,103 @@ class SpeechManager {
     return { voice: auto ? auto.voice : null, usedSaved: false };
   }
 
+  private stopAudio() {
+    const a = this.activeAudio;
+    if (!a) return;
+    this.activeAudio = null;
+    a.onended = null;
+    a.onerror = null;
+    try { a.pause(); } catch {}
+    try {
+      a.removeAttribute('src');
+      a.load();
+    } catch {}
+  }
+
   stop() {
+    this.playToken++;
+    this.stopAudio();
     if (this.supported()) {
       window.speechSynthesis.cancel();
     }
     this.activeUtterance = null;
   }
 
+  /** True when the user explicitly chose a device voice for this dialect. */
+  private hasExplicitDeviceVoice(dialect: DialectOption, overrideURI?: string): boolean {
+    const wanted = overrideURI !== undefined ? overrideURI : this.getVoicePref(dialect.id);
+    if (!wanted || wanted === 'auto' || wanted === 'studio') return false;
+    return this.currentVoices().some((v) => v.voiceURI === wanted);
+  }
+
+  /** Manifest key of the studio clip for this text, or '' if none exists. */
+  studioClipKey(text: string, dialect: DialectOption): string {
+    const gender = this.studentGender;
+    const spoken = applyStudentGender(text, gender, langOf(dialect.bcp47 || dialect.id));
+    const key = audioClipKey(dialect.id, gender, spoken);
+    return AUDIO_MANIFEST.has(key) ? key : '';
+  }
+
+  private playStudio(key: string, text: string, dialect: DialectOption, rate: number, onEnd: (() => void) | undefined, token: number): boolean {
+    try {
+      const audio = new Audio('./audio/' + key + '.mp3');
+      audio.preload = 'auto';
+      const a = audio as HTMLAudioElement & { webkitPreservesPitch?: boolean; mozPreservesPitch?: boolean };
+      a.preservesPitch = true;
+      a.webkitPreservesPitch = true;
+      a.mozPreservesPitch = true;
+      audio.playbackRate = rate;
+      let finished = false;
+      const finish = (failed: boolean) => {
+        if (finished) return;
+        finished = true;
+        if (token !== this.playToken) return; // superseded by a newer speak/stop
+        if (this.activeAudio === audio) this.activeAudio = null;
+        if (failed && this.supported()) {
+          // Clip unavailable (e.g. offline and not cached yet): fall back to the device voice.
+          this.speakDevice(text, dialect, rate, onEnd);
+          return;
+        }
+        onEnd?.();
+      };
+      audio.onended = () => finish(false);
+      audio.onerror = () => finish(true);
+      this.activeAudio = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err: unknown) => {
+          // play() interrupted by a newer clip is not a failure.
+          const name = (err as { name?: string } | null)?.name;
+          if (name === 'AbortError') return;
+          finish(true);
+        });
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   speak(text: string, dialect: DialectOption, rate = 1.0, onEnd?: () => void, overrideURI?: string): SpeechResult {
+    this.stop();
+    const token = this.playToken;
+    // Default (Studio Neural) mode: play the built-in native neural MP3 when one exists for this text.
+    if (typeof Audio !== 'undefined' && !this.hasExplicitDeviceVoice(dialect, overrideURI)) {
+      const key = this.studioClipKey(text, dialect);
+      if (key && this.playStudio(key, text, dialect, rate, onEnd, token)) {
+        return { spoken: true };
+      }
+    }
+    return this.speakDevice(text, dialect, rate, onEnd, overrideURI);
+  }
+
+  private speakDevice(text: string, dialect: DialectOption, rate = 1.0, onEnd?: () => void, overrideURI?: string): SpeechResult {
     if (!this.supported()) {
       onEnd?.();
       return { spoken: false, notice: 'Speech synthesis is not available in this browser.' };
     }
-    this.stop();
-    const utt = new SpeechSynthesisUtterance(text);
+    const spokenText = applyStudentGender(text, this.studentGender, langOf(dialect.bcp47 || dialect.id));
+    const utt = new SpeechSynthesisUtterance(spokenText);
     const { voice } = this.resolveVoice(dialect, overrideURI);
     if (voice) {
       utt.voice = voice;
@@ -389,13 +429,14 @@ class SpeechManager {
       window.speechSynthesis.speak(utt);
       return {
         spoken: true,
-        notice: voice ? undefined : 'Using system fallback voice (' + dialect.bcp47 + '). Install native voices in device settings for best pronunciation.'
+        notice: voice ? undefined : 'Using your device\u2019s default voice (' + dialect.bcp47 + ').'
       };
     } catch {
       onEnd?.();
       return { spoken: false, notice: 'Audio playback unavailable on this device.' };
     }
   }
+
 }
 
 export const speech = new SpeechManager();

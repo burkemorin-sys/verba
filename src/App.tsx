@@ -14,7 +14,6 @@ import {
 } from './engine/storage';
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
 import { speech } from './engine/speech';
-import { VoiceNoticeBanner } from './components/VoiceNotice';
 import { Header } from './components/Header';
 import { TabBar, TabId } from './components/TabBar';
 import { TodayView } from './components/TodayView';
@@ -179,17 +178,6 @@ export const App: React.FC = () => {
             <>
               {tab === 'today' && (
                 <>
-                <VoiceNoticeBanner
-                  dialect={dialect}
-                  gender={studentGender}
-                  dismissed={state.dismissedVoiceNotices || []}
-                  onDismiss={(key) =>
-                    setState((prev) => ({
-                      ...prev,
-                      dismissedVoiceNotices: Array.from(new Set([...(prev.dismissedVoiceNotices || []), key]))
-                    }))
-                  }
-                />
                 <TodayView
                   pack={pack}
                   dialect={dialect}
@@ -248,17 +236,6 @@ export const App: React.FC = () => {
 
               {tab === 'lab' && (
                 <>
-                <VoiceNoticeBanner
-                  dialect={dialect}
-                  gender={studentGender}
-                  dismissed={state.dismissedVoiceNotices || []}
-                  onDismiss={(key) =>
-                    setState((prev) => ({
-                      ...prev,
-                      dismissedVoiceNotices: Array.from(new Set([...(prev.dismissedVoiceNotices || []), key]))
-                    }))
-                  }
-                />
                 <LabView
                   pack={pack}
                   dialect={dialect}

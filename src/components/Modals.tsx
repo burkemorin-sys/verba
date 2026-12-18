@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { DialectOption } from '../types';
 import { speech, RankedVoice, StudentGender } from '../engine/speech';
 import { applyStudentGender, langOf } from '../engine/gender';
-import { useVoiceRecommendation, VoiceRecommendationCard } from './VoiceNotice';
+import { studioVoiceLabel } from '../engine/speech';
 import { AppSettings, CEFRLevel, LanguageId, LanguagePack, LanguageProgress } from '../types';
 import { LANGUAGE_LIST } from '../packs';
 import { resolveDialect } from '../engine/text';
@@ -132,9 +132,7 @@ export const SettingsModal: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialect, studentGender]);
 
-  const voiceRec = useVoiceRecommendation(dialect, studentGender);
   const savedMissing = voiceURI !== 'auto' && !!voiceURI && !voices.some((v) => v.voice.voiceURI === voiceURI);
-  const autoVoice = voices.length ? voices[0] : null;
 
   const testVoice = () => {
     const res = speech.speak(applyStudentGender(voiceSample(dialect), studentGender, langOf(dialect.bcp47)), dialect, settings.audioSpeed, undefined, savedMissing ? 'auto' : voiceURI || 'auto');
@@ -251,7 +249,7 @@ export const SettingsModal: React.FC<{
             ))}
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
-            Auto picks the best voice matching the student, and first-person phrases like “encantado/a” agree with it.
+            The studio voice matches the student, and first-person phrases like “encantado/a” agree with it.
           </div>
         </div>
 
@@ -266,9 +264,8 @@ export const SettingsModal: React.FC<{
               onChange={(e) => { onChangeVoice(e.target.value); setVoiceNote(null); }}
               aria-label="Voice"
               data-testid="voice-select"
-              disabled={voices.length === 0}
             >
-              <option value="auto">Auto (Best Available)</option>
+              <option value="auto">Studio Neural (Built-in)</option>
               {voices.map((v) => (
                 <option key={v.voice.voiceURI} value={v.voice.voiceURI}>{v.label}</option>
               ))}
@@ -277,25 +274,19 @@ export const SettingsModal: React.FC<{
               Test voice
             </button>
           </div>
-          {(voiceURI === 'auto' || !voiceURI || savedMissing) && autoVoice && (
-            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }} data-testid="voice-auto-current">
-              Auto currently uses <strong style={{ color: 'var(--text)' }}>{autoVoice.label}</strong>
-            </div>
-          )}
-          {voices.length === 0 && (
-            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }} data-testid="voice-none-note">
-              No {pack.meta.name} voices were detected in this browser yet. Verba will use your device's default voice.
+          {(voiceURI === 'auto' || !voiceURI || voiceURI === 'studio' || savedMissing) && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }} data-testid="voice-studio-current">
+              Using built-in studio voice: <strong style={{ color: 'var(--text)' }}>{studioVoiceLabel(dialect.id, studentGender)}</strong>
             </div>
           )}
           {savedMissing && (
             <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              Your previously chosen voice isn't available right now, so Auto is being used.
+              Your previously chosen voice isn't available right now, so the built-in studio voice is being used.
             </div>
           )}
           {voiceNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{voiceNote}</div>}
-          {voiceRec && <VoiceRecommendationCard rec={voiceRec} />}
           <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
-            On iPhone: Settings → Accessibility → Spoken Content → Voices to download Enhanced/Premium voices, then reopen Verba.
+            Sentences and lessons play the built-in studio voice. Pick a device voice above only if you prefer it.
           </div>
         </div>
 
