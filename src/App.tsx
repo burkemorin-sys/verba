@@ -13,6 +13,7 @@ import {
   upsertFsrsRecord
 } from './engine/storage';
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
+import { speech } from './engine/speech';
 import { Header } from './components/Header';
 import { TabBar, TabId } from './components/TabBar';
 import { TodayView } from './components/TodayView';
@@ -64,6 +65,21 @@ export const App: React.FC = () => {
   useEffect(() => {
     applyColorTheme(colorTheme, resolvedTheme);
   }, [colorTheme, resolvedTheme]);
+
+  // Keep the speech engine in sync with the saved per-dialect voice choices
+  const voiceByDialect = state.voiceByDialect;
+  useEffect(() => {
+    speech.setVoicePrefs(voiceByDialect);
+  }, [voiceByDialect]);
+
+  const setVoiceForDialect = (dialectId: string, voiceURI: string) => {
+    setState((prev) => {
+      const next = { ...(prev.voiceByDialect || {}) };
+      if (!voiceURI || voiceURI === 'auto') delete next[dialectId];
+      else next[dialectId] = voiceURI;
+      return { ...prev, voiceByDialect: next };
+    });
+  };
 
   const updateLangProgress = (updater: (prev: ReturnType<typeof getLangProgress>) => ReturnType<typeof getLangProgress>) => {
     setState((prev) => {
@@ -265,6 +281,9 @@ export const App: React.FC = () => {
           settings={state.settings}
           onUpdateSettings={updateSettings}
           onChangeDialect={(dId) => updateLangProgress((cur) => ({ ...cur, dialect: dId }))}
+          dialect={dialect}
+          voiceURI={(state.voiceByDialect || {})[dialect.id] || 'auto'}
+          onChangeVoice={(uri) => setVoiceForDialect(dialect.id, uri)}
           onOpenPlacement={() => setShowPlacement(true)}
           onClose={() => setShowSettings(false)}
         />

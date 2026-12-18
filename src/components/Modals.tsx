@@ -1,5 +1,7 @@
 import { COLOR_THEMES, DIALECT_THEME } from '../engine/themes';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { DialectOption } from '../types';
+import { speech, RankedVoice } from '../engine/speech';
 import { AppSettings, CEFRLevel, LanguageId, LanguagePack, LanguageProgress } from '../types';
 import { LANGUAGE_LIST } from '../packs';
 import { resolveDialect } from '../engine/text';
@@ -90,9 +92,49 @@ export const SettingsModal: React.FC<{
   settings: AppSettings;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onChangeDialect: (dialectId: string) => void;
+  dialect: DialectOption;
+  voiceURI: string;
+  onChangeVoice: (voiceURI: string) => void;
   onOpenPlacement: () => void;
   onClose: () => void;
-}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, onOpenPlacement, onClose }) => {
+}> = ({ pack, progress, settings, onUpdateSettings, onChangeDialect, dialect, voiceURI, onChangeVoice, onOpenPlacement, onClose }) => {
+  const [voices, setVoices] = useState<RankedVoice[]>(() => {
+    speech.refreshVoices();
+    return speech.getVoicesForDialect(dialect);
+  });
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+
+  // iOS loads voices asynchronously and users may install new voices while the app is open.
+  useEffect(() => {
+    const update = () => setVoices(speech.getVoicesForDialect(dialect));
+    speech.refreshVoices();
+    update();
+    const unsub = speech.subscribe(update);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        speech.refreshVoices();
+        update();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    const t1 = window.setTimeout(() => { speech.refreshVoices(); update(); }, 400);
+    const t2 = window.setTimeout(() => { speech.refreshVoices(); update(); }, 1500);
+    return () => {
+      unsub();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [dialect]);
+
+  const savedMissing = voiceURI !== 'auto' && !!voiceURI && !voices.some((v) => v.voice.voiceURI === voiceURI);
+  const autoVoice = voices.length ? voices[0] : null;
+
+  const testVoice = () => {
+    const res = speech.speak(voiceSample(dialect), dialect, settings.audioSpeed, undefined, savedMissing ? 'auto' : voiceURI || 'auto');
+    setVoiceNote(res.notice || null);
+  };
+
   return (
     <div className="popover-backdrop" onClick={onClose} data-testid="settings-modal">
       <div className="popover-sheet stack" onClick={(e) => e.stopPropagation()}>
@@ -166,6 +208,66 @@ export const SettingsModal: React.FC<{
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        <div className="stack" style={{ gap: 6 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Audio Speed</span>
+          <div className="seg-control" style={{ width: '100%' }}>
+            {([0.75, 1.0, 1.2] as const).map((spd) => (
+              <button
+                key={spd}
+                className={'seg-btn ' + (settings.audioSpeed === spd ? 'active' : '')}
+                style={{ flex: 1 }}
+                onClick={() => onUpdateSettings({ audioSpeed: spd })}
+                data-testid={'audio-speed-' + spd}
+              >
+                {spd === 1.0 ? '1.0× Normal' : spd + '×'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="stack" style={{ gap: 6 }} data-testid="voice-section">
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>
+            Voice ({pack.meta.name} · {dialect.shortLabel})
+          </span>
+          <div className="voice-row">
+            <select
+              className="voice-select"
+              value={savedMissing ? 'auto' : voiceURI || 'auto'}
+              onChange={(e) => { onChangeVoice(e.target.value); setVoiceNote(null); }}
+              aria-label="Voice"
+              data-testid="voice-select"
+              disabled={voices.length === 0}
+            >
+              <option value="auto">Auto (Best Available)</option>
+              {voices.map((v) => (
+                <option key={v.voice.voiceURI} value={v.voice.voiceURI}>{v.label}</option>
+              ))}
+            </select>
+            <button className="btn btn-secondary voice-test-btn" onClick={testVoice} data-testid="voice-test-btn">
+              Test voice
+            </button>
+          </div>
+          {(voiceURI === 'auto' || !voiceURI || savedMissing) && autoVoice && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }} data-testid="voice-auto-current">
+              Auto currently uses <strong style={{ color: 'var(--text)' }}>{autoVoice.label}</strong>
+            </div>
+          )}
+          {voices.length === 0 && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }} data-testid="voice-none-note">
+              No {pack.meta.name} voices were detected in this browser yet. Verba will use your device's default voice.
+            </div>
+          )}
+          {savedMissing && (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Your previously chosen voice isn't available right now, so Auto is being used.
+            </div>
+          )}
+          {voiceNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{voiceNote}</div>}
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+            On iPhone: Settings → Accessibility → Spoken Content → Voices to download Enhanced/Premium voices, then reopen Verba.
           </div>
         </div>
 
@@ -359,3 +461,21 @@ export const PlacementModal: React.FC<{
     </div>
   );
 };
+
+function voiceSample(dialect: DialectOption): string {
+  const base = dialect.bcp47.split('-')[0].toLowerCase();
+  if (base === 'es') {
+    return dialect.id === 'es-ES'
+      ? 'Hola, esta es tu voz de práctica en Verba.'
+      : 'Hola, esta es tu voz de práctica en Verba.';
+  }
+  if (base === 'de') return 'Hallo, das ist deine Übungsstimme in Verba.';
+  if (base === 'pt') {
+    return dialect.id === 'pt-PT'
+      ? 'Olá, esta é a sua voz de prática no Verba.'
+      : 'Olá, esta é a sua voz de prática no Verba.';
+  }
+  if (base === 'fr') return 'Bonjour, voici votre voix d’entraînement dans Verba.';
+  if (base === 'zh') return '你好，这是你在 Verba 的练习语音。';
+  return 'Hello, this is your practice voice in Verba.';
+}

@@ -293,4 +293,6 @@ export interface PersistedState {
   activeLanguage: LanguageId;
   settings: AppSettings;
   languages: Partial<Record<LanguageId, LanguageProgress>>;
+  /** dialect id -> chosen voiceURI; missing, '' or 'auto' means Auto (Best Available) */
+  voiceByDialect?: Record<string, string>;
 }

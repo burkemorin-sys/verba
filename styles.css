@@ -941,3 +941,38 @@ body,
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Settings: Voice picker */
+.voice-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.voice-select {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 38px 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 550;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  text-overflow: ellipsis;
+  touch-action: manipulation;
+}
+.voice-select:focus { outline: none; border-color: var(--accent); }
+.voice-select:disabled { opacity: 0.6; }
+.voice-select option { background: var(--surface); color: var(--text); }
+.voice-test-btn {
+  flex-shrink: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  white-space: nowrap;
+}

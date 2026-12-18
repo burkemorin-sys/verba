@@ -36,6 +36,16 @@ export function createEmptyLanguageProgress(pack: LanguagePack): LanguageProgres
   };
 }
 
+export function sanitizeVoiceMap(raw: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (raw && typeof raw === 'object') {
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (typeof v === 'string') out[k] = v;
+    }
+  }
+  return out;
+}
+
 export function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -44,7 +54,8 @@ export function loadState(): PersistedState {
         version: 1,
         activeLanguage: 'es',
         settings: { ...DEFAULT_SETTINGS },
-        languages: {}
+        languages: {},
+        voiceByDialect: {}
       };
     }
     const parsed = JSON.parse(raw) as PersistedState;
@@ -52,14 +63,16 @@ export function loadState(): PersistedState {
       version: 1,
       activeLanguage: parsed.activeLanguage || 'es',
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-      languages: parsed.languages || {}
+      languages: parsed.languages || {},
+      voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect)
     };
   } catch {
     return {
       version: 1,
       activeLanguage: 'es',
       settings: { ...DEFAULT_SETTINGS },
-      languages: {}
+      languages: {},
+      voiceByDialect: {}
     };
   }
 }
@@ -172,7 +185,8 @@ export function parseImportedState(raw: string): PersistedState | null {
       version: 1,
       activeLanguage: parsed.activeLanguage || 'es',
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-      languages: parsed.languages
+      languages: parsed.languages,
+      voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect)
     };
   } catch {
     return null;
