@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showPinyin: true,
   toneColors: true,
   audioSpeed: 1.0,
+  reviewMode: 'flip',
   soundEffects: true
 };
 
@@ -47,6 +48,12 @@ export function sanitizeVoiceMap(raw: unknown): Record<string, string> {
   return out;
 }
 
+function normalizeSpeed(v: unknown): 0.75 | 1.0 | 1.25 {
+  if (v === 0.75) return 0.75;
+  if (v === 1.25 || v === 1.2) return 1.25;
+  return 1.0;
+}
+
 export function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -65,7 +72,7 @@ export function loadState(): PersistedState {
     return {
       version: 1,
       activeLanguage: parsed.activeLanguage || 'es',
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}), audioSpeed: normalizeSpeed(parsed.settings?.audioSpeed) },
       languages: parsed.languages || {},
       voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
       studentGender: parsed.studentGender === 'female' ? 'female' : 'male',
@@ -191,7 +198,7 @@ export function parseImportedState(raw: string): PersistedState | null {
     return {
       version: 1,
       activeLanguage: parsed.activeLanguage || 'es',
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}), audioSpeed: normalizeSpeed(parsed.settings?.audioSpeed) },
       languages: parsed.languages,
       voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
       studentGender: parsed.studentGender === 'female' ? 'female' : 'male',

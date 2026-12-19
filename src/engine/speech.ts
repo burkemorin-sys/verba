@@ -2,6 +2,7 @@ import { DialectOption } from '../types';
 import { AUDIO_MANIFEST } from './audioManifest';
 import { audioClipKey } from './sha256';
 import { applyStudentGender, langOf } from './gender';
+import { levenshtein, stripAccents } from './text';
 
 export type StudentGender = 'male' | 'female';
 
@@ -447,40 +448,200 @@ export function hasSpeechRecognition(): boolean {
   return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
 }
 
+export interface SpokenWordMatch {
+  word: string;
+  status: 'match' | 'near' | 'miss';
+}
+
+export interface SpokenScoreResult {
+  transcript: string;
+  expected: string;
+  score: number; // 0..100
+  words: SpokenWordMatch[];
+  passed: boolean;
+}
+
+function splitSpeechUnits(str: string): { display: string[]; folded: string[] } {
+  const cleaned = str.replace(/[¿¡?!.,;:"'()\[\]—–\-。，！？、]/g, ' ').trim();
+  if (!cleaned) return { display: [], folded: [] };
+  const hasCjk = /[\u4e00-\u9fff]/.test(cleaned);
+  if (hasCjk) {
+    const chars = cleaned.replace(/\s+/g, '').split('');
+    return { display: chars, folded: chars.map((c) => c.toLowerCase()) };
+  }
+  const display = cleaned.split(/\s+/).filter(Boolean);
+  const folded = display.map((w) => stripAccents(w));
+  return { display, folded };
+}
+
+function scoreSinglePhrase(transcript: string, expected: string): SpokenScoreResult {
+  const exp = splitSpeechUnits(expected);
+  const tr = splitSpeechUnits(transcript);
+  if (exp.display.length === 0) {
+    return { transcript, expected, score: 0, words: [], passed: false };
+  }
+
+  const used = new Set<number>();
+  const words: SpokenWordMatch[] = [];
+  let points = 0;
+
+  for (let i = 0; i < exp.display.length; i++) {
+    const ew = exp.folded[i];
+    // 1. Exact folded match
+    let matchedIdx = -1;
+    for (let j = 0; j < tr.folded.length; j++) {
+      if (!used.has(j) && tr.folded[j] === ew) {
+        matchedIdx = j;
+        break;
+      }
+    }
+    if (matchedIdx >= 0) {
+      used.add(matchedIdx);
+      words.push({ word: exp.display[i], status: 'match' });
+      points += 1;
+      continue;
+    }
+
+    // 2. Fuzzy near-match (Levenshtein <= 1 on words >= 4 chars, or <= 2 on words >= 8 chars)
+    const maxDist = ew.length >= 8 ? 2 : ew.length >= 4 ? 1 : 0;
+    let nearIdx = -1;
+    if (maxDist > 0) {
+      for (let j = 0; j < tr.folded.length; j++) {
+        if (!used.has(j) && levenshtein(tr.folded[j], ew) <= maxDist) {
+          nearIdx = j;
+          break;
+        }
+      }
+    }
+    if (nearIdx >= 0) {
+      used.add(nearIdx);
+      words.push({ word: exp.display[i], status: 'near' });
+      points += 0.7;
+    } else {
+      words.push({ word: exp.display[i], status: 'miss' });
+    }
+  }
+
+  const score = Math.round((points / exp.display.length) * 100);
+  return {
+    transcript,
+    expected,
+    score,
+    words,
+    passed: score >= 65
+  };
+}
+
+/**
+ * Scores a spoken transcript word-by-word against the expected phrase (and any accepted variants),
+ * returning the best match with per-word status ('match' | 'near' | 'miss') and 0..100 score.
+ */
+export function scoreSpokenPhrase(
+  transcript: string,
+  expected: string,
+  acceptedAnswers: string[] = []
+): SpokenScoreResult {
+  const candidates = [expected, ...acceptedAnswers].filter((c) => typeof c === 'string' && c.trim().length > 0);
+  if (!candidates.length) {
+    return { transcript, expected, score: 0, words: [], passed: false };
+  }
+  let best = scoreSinglePhrase(transcript, candidates[0]);
+  for (let i = 1; i < candidates.length; i++) {
+    const res = scoreSinglePhrase(transcript, candidates[i]);
+    if (res.score > best.score) best = res;
+  }
+  return best;
+}
+
+export interface RecognitionOptions {
+  onInterim?: (transcript: string) => void;
+  onEnd?: () => void;
+}
+
+function friendlySpeechError(code: string): string {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'Microphone access was blocked. Allow microphone permission in your browser settings to use voice practice.';
+    case 'no-speech':
+      return 'No speech was heard. Tap the mic and try speaking clearly.';
+    case 'audio-capture':
+      return 'No microphone was detected on this device.';
+    case 'network':
+      return 'Speech recognition needs a network connection in this browser.';
+    default:
+      return 'Speech recognition could not complete (' + code + '). You can try again or continue without voice.';
+  }
+}
+
 export function startRecognition(
   bcp47: string,
   onResult: (transcript: string) => void,
-  onError: (msg: string) => void
+  onError: (msg: string) => void,
+  options?: RecognitionOptions
 ): () => void {
   const w = window as unknown as Record<string, new () => {
     lang: string;
     interimResults: boolean;
     maxAlternatives: number;
-    onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+    continuous: boolean;
+    onresult: (e: {
+      results: {
+        length: number;
+        [i: number]: { isFinal?: boolean; [j: number]: { transcript: string } };
+      };
+    }) => void;
     onerror: (e: { error: string }) => void;
+    onend: () => void;
     start: () => void;
     stop: () => void;
   }>;
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
   if (!Ctor) {
-    onError('Speech recognition is not supported in this browser.');
+    onError('Speech recognition is not supported in this browser. Try Safari or Chrome on your phone, or continue with text.');
+    options?.onEnd?.();
     return () => {};
   }
   const rec = new Ctor();
   rec.lang = bcp47;
-  rec.interimResults = false;
+  rec.interimResults = Boolean(options?.onInterim);
   rec.maxAlternatives = 1;
+  rec.continuous = false;
+  let delivered = false;
+  let latestTranscript = '';
+
   rec.onresult = (e) => {
-    const t = e.results?.[0]?.[0]?.transcript ?? '';
-    onResult(t);
+    let combined = '';
+    let isFinal = false;
+    for (let i = 0; i < e.results.length; i++) {
+      const piece = e.results[i]?.[0]?.transcript ?? '';
+      combined += (combined ? ' ' : '') + piece;
+      if (e.results[i]?.isFinal) isFinal = true;
+    }
+    latestTranscript = combined.trim();
+    if (isFinal && latestTranscript) {
+      delivered = true;
+      onResult(latestTranscript);
+    } else if (options?.onInterim && latestTranscript) {
+      options.onInterim(latestTranscript);
+    }
   };
   rec.onerror = (e) => {
-    onError('Mic / recognition error: ' + e.error);
+    if (e.error === 'aborted') return;
+    onError(friendlySpeechError(e.error));
+  };
+  rec.onend = () => {
+    if (!delivered && latestTranscript) {
+      delivered = true;
+      onResult(latestTranscript);
+    }
+    options?.onEnd?.();
   };
   try {
     rec.start();
   } catch {
     onError('Could not start speech recognition.');
+    options?.onEnd?.();
   }
   return () => {
     try { rec.stop(); } catch {}

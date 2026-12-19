@@ -1,20 +1,25 @@
 import { applyStudentGender } from '../engine/gender';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { DeckCard, DialectOption, FSRSCardRecord, LanguagePack, LanguageProgress, Rating } from '../types';
+import { AudioSpeed, DeckCard, DialectOption, FSRSCardRecord, LanguagePack, LanguageProgress, Rating, WeakSpotSource } from '../types';
 import { createNewRecord, formatInterval, isMastered, nextIntervalMs } from '../engine/fsrs';
-import { resolveDialect } from '../engine/text';
+import { GradeResult, gradeTypedAnswer, resolveDialect, resolveDialectText } from '../engine/text';
 import { speech } from '../engine/speech';
 import { IconCheck, IconPlus, IconVolume } from './Icons';
 import { ReviewStatus, getTodayPlan } from '../engine/dailyPlan';
 import { playCorrect, playFanfare, playNeutral, playWrong } from '../engine/sfx';
 import { ComboPill } from './ComboPill';
+import { SpeedPill } from './SpeechControls';
 
 interface Props {
   pack: LanguagePack;
   dialect: DialectOption;
   progress: LanguageProgress;
-  audioSpeed: 0.75 | 1.0 | 1.2;
+  audioSpeed: AudioSpeed;
+  reviewMode: 'flip' | 'type';
   showPinyin: boolean;
+  onChangeAudioSpeed: (spd: AudioSpeed) => void;
+  onChangeReviewMode: (mode: 'flip' | 'type') => void;
+  onRecordWeakSpot?: (item: { target: string; english: string; source: WeakSpotSource }) => void;
   onRateCard: (rec: FSRSCardRecord, passed: boolean) => void;
   onAddCustomCard: (card: DeckCard) => void;
   review: ReviewStatus;
@@ -27,7 +32,11 @@ export const ReviewView: React.FC<Props> = ({
   dialect,
   progress,
   audioSpeed,
+  reviewMode,
   showPinyin,
+  onChangeAudioSpeed,
+  onChangeReviewMode,
+  onRecordWeakSpot,
   onRateCard,
   onAddCustomCard,
   review,
@@ -36,7 +45,9 @@ export const ReviewView: React.FC<Props> = ({
 }) => {
   const [mode, setMode] = useState<'queue' | 'browse'>('queue');
   const [revealed, setRevealed] = useState(false);
-  const [sessionCount, setSessionCount] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [typeGrade, setTypeGrade] = useState<GradeResult | null>(null);
+  const [, setSessionCount] = useState(0);
   const [filterLevel, setFilterLevel] = useState<string>('ALL');
   const [showAdd, setShowAdd] = useState(false);
   const [newSentence, setNewSentence] = useState('');
@@ -66,14 +77,50 @@ export const ReviewView: React.FC<Props> = ({
     }));
   }, [currentRec]);
 
+  const handleCheckTyped = () => {
+    if (!current || !typed.trim()) return;
+    const expectedCloze = applyStudentGender(
+      resolveDialectText(current.clozeTarget, dialect.id, current.dialectVariants, 'answer'),
+      speech.getStudentGender(),
+      pack.meta.id
+    );
+    const fullSentence = applyStudentGender(
+      resolveDialectText(current.sentence, dialect.id, current.dialectVariants, 'target'),
+      speech.getStudentGender(),
+      pack.meta.id
+    );
+    const grade = gradeTypedAnswer(typed, expectedCloze, [fullSentence]);
+    setTypeGrade(grade);
+    setRevealed(true);
+    speech.speak(fullSentence, dialect, audioSpeed);
+    if (grade.correct) {
+      playCorrect();
+    } else {
+      playWrong();
+      onRecordWeakSpot?.({ target: expectedCloze, english: current.translation, source: 'review' });
+    }
+  };
+
   const handleRate = (rating: Rating) => {
     if (!current || !currentRec) return;
     const { next } = nextIntervalMs(currentRec, rating, Date.now());
     onRateCard(next, rating >= 3);
-    if (rating >= 3) playCorrect();
-    else if (rating === 1) playWrong();
-    else playNeutral();
+    if (rating === 1) {
+      const target = applyStudentGender(
+        resolveDialectText(current.clozeTarget, dialect.id, current.dialectVariants, 'answer'),
+        speech.getStudentGender(),
+        pack.meta.id
+      );
+      onRecordWeakSpot?.({ target, english: current.translation, source: 'review' });
+      playWrong();
+    } else if (rating >= 3) {
+      playCorrect();
+    } else {
+      playNeutral();
+    }
     setRevealed(false);
+    setTyped('');
+    setTypeGrade(null);
     setSessionCount((n) => n + 1);
   };
 
@@ -130,30 +177,31 @@ export const ReviewView: React.FC<Props> = ({
   };
 
   const masteredCount = allCards.filter((c) => isMastered(progress.fsrs[c.id])).length;
+  const suggestedRating: Rating | null = typeGrade ? (typeGrade.correct ? 3 : 1) : null;
 
   return (
     <div className="stack">
-      <div className="row-between">
+      <div className="row-between" style={{ flexWrap: 'wrap', gap: 8 }}>
         <div>
           <p className="eyebrow">FSRS Spaced Repetition</p>
           <h1 className="page-title" style={{ marginBottom: 0 }}>Sentence Review</h1>
         </div>
         <div className="row" style={{ gap: 8 }}>
           <ComboPill />
-        <div className="seg-control">
-          <button className={`seg-btn ${mode === 'queue' ? 'active' : ''}`} onClick={() => setMode('queue')}>
-            {inExtra ? 'Extra' : 'Today'} ({dueQueue.length})
-          </button>
-          <button className={`seg-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>
-            Deck ({allCards.length})
-          </button>
+          <div className="seg-control">
+            <button className={`seg-btn ${mode === 'queue' ? 'active' : ''}`} onClick={() => setMode('queue')}>
+              {inExtra ? 'Extra' : 'Today'} ({dueQueue.length})
+            </button>
+            <button className={`seg-btn ${mode === 'browse' ? 'active' : ''}`} onClick={() => setMode('browse')}>
+              Deck ({allCards.length})
+            </button>
           </div>
         </div>
       </div>
 
       {mode === 'queue' && (
         <div className="card-flat rv-progress" data-testid="review-progress">
-          <div className="row-between" style={{ gap: 8 }}>
+          <div className="row-between" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className="rv-progress-title">{inExtra ? 'Extra Practice (optional)' : "Today's Review"}</span>
             <span className="rv-progress-count" data-testid="review-progress-count">
               {inExtra
@@ -164,86 +212,187 @@ export const ReviewView: React.FC<Props> = ({
           <div className="dp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={inExtra ? undefined : review.total} aria-valuenow={inExtra ? undefined : review.done} aria-label="Review progress">
             <div className="dp-bar-fill" style={{ width: (inExtra ? 0 : review.total ? (review.done / review.total) * 100 : 100) + '%' }} />
           </div>
+          <div className="row-between" style={{ marginTop: 8, gap: 8, flexWrap: 'wrap' }}>
+            <div className="seg-control" role="group" aria-label="Review study mode">
+              <button
+                type="button"
+                className={`seg-btn ${reviewMode === 'flip' ? 'active' : ''}`}
+                style={{ minHeight: 28, padding: '3px 10px', fontSize: 12 }}
+                onClick={() => onChangeReviewMode('flip')}
+                data-testid="review-mode-flip"
+              >
+                Flip
+              </button>
+              <button
+                type="button"
+                className={`seg-btn ${reviewMode === 'type' ? 'active' : ''}`}
+                style={{ minHeight: 28, padding: '3px 10px', fontSize: 12 }}
+                onClick={() => onChangeReviewMode('type')}
+                data-testid="review-mode-type"
+              >
+                Type it
+              </button>
+            </div>
+            <SpeedPill speed={audioSpeed} onChange={onChangeAudioSpeed} testIdPrefix="review-speed" />
+          </div>
         </div>
       )}
 
       {mode === 'queue' && (
         <>
-          {current && currentRec && previews ? (
-            <div className="card stack" style={{ padding: 22 }} data-testid="fsrs-card">
-              <div className="row-between">
-                <div className="row" style={{ gap: 6 }}>
-                  <span className="pill pill-accent">{current.level}</span>
-                  <span className="pill">{current.grammarTag}</span>
-                  {current.custom && <span className="pill pill-ok">Saved</span>}
+          {current && currentRec && previews ? (() => {
+            const fullSentence = applyStudentGender(
+              resolveDialectText(current.sentence, dialect.id, current.dialectVariants, 'target'),
+              speech.getStudentGender(),
+              pack.meta.id
+            );
+            const clozeText = applyStudentGender(
+              resolveDialectText(current.clozeTarget, dialect.id, current.dialectVariants, 'answer'),
+              speech.getStudentGender(),
+              pack.meta.id
+            );
+            return (
+              <div className="card stack" style={{ padding: 22 }} data-testid="fsrs-card">
+                <div className="row-between">
+                  <div className="row" style={{ gap: 6 }}>
+                    <span className="pill pill-accent">{current.level}</span>
+                    <span className="pill">{current.grammarTag}</span>
+                    {current.custom && <span className="pill pill-ok">Saved</span>}
+                  </div>
+                  <button
+                    className="icon-btn"
+                    onClick={() => speech.speak(fullSentence, dialect, audioSpeed)}
+                    aria-label="Play audio"
+                  >
+                    <IconVolume size={18} />
+                  </button>
                 </div>
-                <button
-                  className="icon-btn"
-                  onClick={() => speech.speak(applyStudentGender(resolveDialect(current.sentence, dialect.id), speech.getStudentGender(), pack.meta.id), dialect, audioSpeed)}
-                  aria-label="Play audio"
-                >
-                  <IconVolume size={18} />
-                </button>
-              </div>
 
-              <div
-                style={{
-                  fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)',
-                  fontSize: pack.meta.scriptType === 'hanzi' ? 25 : 23,
-                  lineHeight: 1.55,
-                  padding: '14px 0 6px'
-                }}
-              >
-                {renderClozeSentence(
-                  applyStudentGender(resolveDialect(current.sentence, dialect.id), speech.getStudentGender(), pack.meta.id),
-                  resolveDialect(current.clozeTarget, dialect.id),
-                  revealed
+                <div
+                  style={{
+                    fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)',
+                    fontSize: pack.meta.scriptType === 'hanzi' ? 25 : 23,
+                    lineHeight: 1.55,
+                    padding: '14px 0 6px'
+                  }}
+                >
+                  {renderClozeSentence(fullSentence, clozeText, revealed)}
+                </div>
+
+                {pack.meta.scriptType === 'hanzi' && showPinyin && current.pinyin && revealed && (
+                  <div style={{ fontSize: 15, color: 'var(--accent-text)', fontWeight: 600 }}>{current.pinyin}</div>
+                )}
+
+                <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>{current.translation}</div>
+
+                {!revealed ? (
+                  reviewMode === 'type' ? (
+                    <div className="stack" style={{ gap: 8, marginTop: 6 }} data-testid="review-type-box">
+                      <input
+                        className="text-input"
+                        value={typed}
+                        onChange={(e) => setTyped(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && typed.trim() && handleCheckTyped()}
+                        placeholder={`Type the missing ${pack.meta.name} word/phrase...`}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        data-testid="review-type-input"
+                      />
+                      {pack.meta.specialChars.length > 0 && (
+                        <div className="char-bar">
+                          {pack.meta.specialChars.map((ch) => (
+                            <button key={ch} type="button" className="char-key" onClick={() => setTyped((v) => v + ch)}>
+                              {ch}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <div className="row" style={{ gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          style={{ flex: 1 }}
+                          disabled={!typed.trim()}
+                          onClick={handleCheckTyped}
+                          data-testid="review-type-check"
+                        >
+                          Check Answer
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          onClick={() => {
+                            setRevealed(true);
+                            speech.speak(fullSentence, dialect, audioSpeed);
+                          }}
+                          data-testid="reveal-card-btn"
+                        >
+                          Reveal
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      className="btn btn-primary btn-full"
+                      style={{ marginTop: 10 }}
+                      onClick={() => {
+                        setRevealed(true);
+                        speech.speak(fullSentence, dialect, audioSpeed);
+                      }}
+                      data-testid="reveal-card-btn"
+                    >
+                      Reveal Answer & Listen
+                    </button>
+                  )
+                ) : (
+                  <>
+                    {typeGrade && (
+                      <div
+                        className={`feedback-box ${typeGrade.status === 'exact' ? 'ok' : typeGrade.correct ? 'warn' : 'err'}`}
+                        style={{ marginTop: 0 }}
+                        data-testid="review-type-feedback"
+                      >
+                        <strong>
+                          {typeGrade.status === 'exact'
+                            ? 'Spot on!'
+                            : typeGrade.feedback
+                            ? typeGrade.feedback
+                            : `Expected: ${typeGrade.expected}`}
+                        </strong>
+                        {!typeGrade.correct && (
+                          <div style={{ fontSize: 12.5, marginTop: 2, color: 'var(--text-muted)' }}>
+                            Added to your Weak Spots for targeted practice.
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {current.literalNote && (
+                      <div className="notice-bar">
+                        <strong style={{ color: 'var(--text)' }}>Note: </strong>
+                        {resolveDialectText(current.literalNote, dialect.id, current.dialectVariants, 'note')}
+                      </div>
+                    )}
+                    <div className="rating-grid">
+                      {previews.map((p) => {
+                        const isSuggested = suggestedRating === p.rating;
+                        return (
+                          <button
+                            key={p.rating}
+                            className={`rate-btn r${p.rating}${isSuggested ? ' suggested' : ''}`}
+                            onClick={() => handleRate(p.rating)}
+                            data-testid={`rate-${p.rating}`}
+                          >
+                            {p.label}
+                            <span>{isSuggested ? `${p.interval} · ★` : p.interval}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
-
-              {pack.meta.scriptType === 'hanzi' && showPinyin && current.pinyin && revealed && (
-                <div style={{ fontSize: 15, color: 'var(--accent-text)', fontWeight: 600 }}>{current.pinyin}</div>
-              )}
-
-              <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>{current.translation}</div>
-
-              {!revealed ? (
-                <button
-                  className="btn btn-primary btn-full"
-                  style={{ marginTop: 10 }}
-                  onClick={() => {
-                    setRevealed(true);
-                    speech.speak(applyStudentGender(resolveDialect(current.sentence, dialect.id), speech.getStudentGender(), pack.meta.id), dialect, audioSpeed);
-                  }}
-                  data-testid="reveal-card-btn"
-                >
-                  Reveal Answer & Listen
-                </button>
-              ) : (
-                <>
-                  {current.literalNote && (
-                    <div className="notice-bar">
-                      <strong style={{ color: 'var(--text)' }}>Note: </strong>
-                      {resolveDialect(current.literalNote, dialect.id)}
-                    </div>
-                  )}
-                  <div className="rating-grid">
-                    {previews.map((p) => (
-                      <button
-                        key={p.rating}
-                        className={`rate-btn r${p.rating}`}
-                        onClick={() => handleRate(p.rating)}
-                        data-testid={`rate-${p.rating}`}
-                      >
-                        {p.label}
-                        <span>{p.interval}</span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          ) : review.complete ? (
+            );
+          })() : review.complete ? (
             <div className="card stack rv-done" style={{ textAlign: 'center', padding: 28 }} data-testid="review-done">
               <div style={{ width: 56, height: 56, borderRadius: 16, background: 'var(--ok-soft)', color: 'var(--ok)', display: 'grid', placeItems: 'center', margin: '0 auto' }}>
                 <IconCheck size={28} />
@@ -289,7 +438,7 @@ export const ReviewView: React.FC<Props> = ({
 
           {showAdd && (
             <form className="card stack" onSubmit={handleCreateCard}>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>Add Custom Sentence Card</div>
+              <strong style={{ fontSize: 15 }}>Add Custom Sentence Card</strong>
               <input
                 className="text-input"
                 placeholder={`Sentence in ${pack.meta.name}...`}

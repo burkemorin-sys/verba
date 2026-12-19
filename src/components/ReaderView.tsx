@@ -336,14 +336,14 @@ export const ReaderView: React.FC<Props> = ({
               </button>
             )}
             <div className="seg-control">
-              {([0.75, 1.0, 1.2] as const).map((spd) => (
+              {([0.75, 1.0, 1.25] as const).map((spd) => (
                 <button
                   key={spd}
                   className={`seg-btn ${settings.audioSpeed === spd ? 'active' : ''}`}
                   style={{ minHeight: 30, padding: '4px 9px', fontSize: 12 }}
                   onClick={() => onUpdateSettings({ audioSpeed: spd })}
                 >
-                  {spd}x
+                  {spd === 1.0 ? '1×' : spd + '×'}
                 </button>
               ))}
             </div>

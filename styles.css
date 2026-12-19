@@ -2284,3 +2284,122 @@ body,
   top: auto;
   bottom: 44px;
 }
+
+
+/* ========== Wave 1 Pedagogy Upgrades ========== */
+.lab-subtabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+}
+.lab-subtabs::-webkit-scrollbar { display: none; }
+.lab-subtabs .seg-btn {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.speed-pill {
+  padding: 2px;
+  border-radius: 10px;
+}
+
+.listen-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.listen-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 26px;
+}
+.listen-wave span {
+  display: block;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.72;
+}
+.listen-wave span:nth-child(1) { height: 10px; }
+.listen-wave span:nth-child(2) { height: 18px; }
+.listen-wave span:nth-child(3) { height: 24px; }
+.listen-wave span:nth-child(4) { height: 14px; }
+.listen-wave span:nth-child(5) { height: 22px; }
+.listen-wave span:nth-child(6) { height: 16px; }
+.listen-wave span:nth-child(7) { height: 10px; }
+.listen-hidden-hint {
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.spoken-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.spoken-word {
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.spoken-word.match {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.spoken-word.near {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.spoken-word.miss {
+  background: var(--surface-2);
+  color: var(--text-faint);
+  text-decoration: underline dotted;
+}
+
+.rate-btn.suggested {
+  box-shadow: 0 0 0 2px var(--accent);
+  transform: translateY(-1px);
+}
+
+.checkpoint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.checkpoint-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s;
+}
+.checkpoint-tile:hover {
+  border-color: var(--accent);
+}
+.checkpoint-tile.passed {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+  background: color-mix(in srgb, var(--ok-soft) 35%, var(--bg-elev));
+}
+.checkpoint-lvl {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+}

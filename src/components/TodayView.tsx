@@ -17,6 +17,7 @@ import { IconCompass } from './StudyFlow';
 import { CourseProgressBar } from './CourseProgressBar';
 import { LanguageMascot } from './LanguageMascot';
 import { todayKey } from '../engine/text';
+import { getActiveWeakSpots } from '../engine/weakSpots';
 
 interface Props {
   pack: LanguagePack;
@@ -107,6 +108,7 @@ export const TodayView: React.FC<Props> = ({
   const [openUnits, setOpenUnits] = useState<Record<string, boolean>>({});
   const isOpen = (u: string) => (u in openUnits ? openUnits[u] : u === currentUnit);
 
+  const activeWeakSpots = getActiveWeakSpots(progress);
   const weakTopics = Object.entries(progress.topicStats)
     .filter(([, s]) => s.total >= 2)
     .map(([topic, s]) => ({ topic, acc: Math.round((s.correct / s.total) * 100), total: s.total }))
@@ -199,6 +201,28 @@ export const TodayView: React.FC<Props> = ({
           </div>
           <button className="btn btn-secondary btn-sm" onClick={onOpenPlacement} data-testid="placement-btn">
             Place Me
+          </button>
+        </div>
+      )}
+
+      {/* Closed-Loop Weak Spots Mini-Drill (surfaces when >= 3 active weak spots) */}
+      {activeWeakSpots.length >= 3 && (
+        <div className="card-flat row-between" style={{ gap: 10 }} data-testid="today-weak-spots-card">
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: 14.5 }}>
+              Weak Spots Ready ({activeWeakSpots.length})
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Target words you missed recently — nail each 2× to clear it.
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => onOpenLab('weakspots')}
+            data-testid="today-weak-spots-btn"
+          >
+            Drill Now
           </button>
         </div>
       )}

@@ -15,6 +15,7 @@ import {
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
 import { playFanfare, setSfxEnabled } from './engine/sfx';
 import { recordGameAnswer, updateGameScores } from './engine/vocabGames';
+import { recordWeakSpot, recordWeakSpotAttempt } from './engine/weakSpots';
 import { todayKey } from './engine/text';
 import { DailyCelebration } from './components/DailyCelebration';
 import { speech } from './engine/speech';
@@ -211,6 +212,8 @@ export const App: React.FC = () => {
               dialect={dialect}
               lesson={activeLesson}
               audioSpeed={state.settings.audioSpeed}
+              onChangeAudioSpeed={(audioSpeed) => updateSettings({ audioSpeed })}
+              onRecordWeakSpot={(item) => updateLangProgress((cur) => recordWeakSpot(cur, item))}
               onBack={() => setActiveLesson(null)}
               onComplete={(lessonId, correct, total) => {
                 updateLangProgress((cur) => {
@@ -257,7 +260,11 @@ export const App: React.FC = () => {
                   dialect={dialect}
                   progress={progress}
                   audioSpeed={state.settings.audioSpeed}
+                  reviewMode={state.settings.reviewMode || 'flip'}
                   showPinyin={state.settings.showPinyin}
+                  onChangeAudioSpeed={(audioSpeed) => updateSettings({ audioSpeed })}
+                  onChangeReviewMode={(reviewMode) => updateSettings({ reviewMode })}
+                  onRecordWeakSpot={(item) => updateLangProgress((cur) => recordWeakSpot(cur, item))}
                   review={reviewStatus(progress)}
                   onPracticeMore={() => updateLangProgress((cur) => addExtraReview(cur, pack, 10))}
                   onBackToPlan={() => setTab('today')}
@@ -321,15 +328,45 @@ export const App: React.FC = () => {
                     setState((prev) => {
                       const cur = getLangProgress(prev, pack);
                       const r = recordGameAnswer(cur, item, correct);
+                      const withWeak = correct
+                        ? r.next
+                        : recordWeakSpot(r.next, { target: item.target, english: item.english, source: 'game' });
                       result = { streak: r.streak, justMastered: r.justMastered };
                       return {
                         ...prev,
-                        languages: { ...prev.languages, [pack.meta.id]: r.next }
+                        languages: { ...prev.languages, [pack.meta.id]: withWeak }
                       };
                     });
                     // Compute immediate return value from current progress snapshot for instant UI feedback
                     const immediate = recordGameAnswer(progress, item, correct);
                     return { streak: immediate.streak, justMastered: immediate.justMastered };
+                  }}
+                  onAttemptWeakSpot={(key, correct) => {
+                    const immediate = recordWeakSpotAttempt(progress, key, correct);
+                    updateLangProgress((cur) => logDailyItems(recordWeakSpotAttempt(cur, key, correct).next, 1, 0.3));
+                    return { clearedNow: immediate.clearedNow, streak: immediate.streak };
+                  }}
+                  onSaveCheckpoint={(level, passed, scorePct, passedAt) => {
+                    updateLangProgress((cur) => {
+                      const prev = cur.cefrCheckpoints?.[level];
+                      const bestScore = Math.max(prev?.bestScore ?? 0, scorePct);
+                      const nextPassed = Boolean(prev?.passed || passed);
+                      return logDailyItems(
+                        {
+                          ...cur,
+                          cefrCheckpoints: {
+                            ...(cur.cefrCheckpoints || {}),
+                            [level]: {
+                              passed: nextPassed,
+                              bestScore,
+                              passedAt: prev?.passedAt || (passed ? passedAt : undefined)
+                            }
+                          }
+                        },
+                        5,
+                        4
+                      );
+                    });
                   }}
                   onUpdateGameScores={(patch) =>
                     updateLangProgress((cur) => updateGameScores(cur, patch))
@@ -350,6 +387,10 @@ export const App: React.FC = () => {
                   onResetLanguage={() => updateLangProgress(() => createEmptyLanguageProgress(pack))}
                   onLaunchGrammar={() => {
                     setLabSubTab('grammar');
+                    setTab('lab');
+                  }}
+                  onLaunchCheckpoints={() => {
+                    setLabSubTab('checkpoints');
                     setTab('lab');
                   }}
                 />

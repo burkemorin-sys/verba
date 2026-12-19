@@ -2,6 +2,8 @@ import { ColorThemeSetting } from './engine/themes';
 export type LanguageId = 'es' | 'de' | 'pt' | 'fr' | 'zh';
 export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type ScriptType = 'latin' | 'hanzi';
+export type AudioSpeed = 0.75 | 1.0 | 1.25;
+export type DialectCode = string;
 
 export interface DialectOption {
   id: string;
@@ -14,6 +16,16 @@ export interface DialectOption {
 
 /** A string that can either be uniform across dialects or vary by dialect id */
 export type DialectText = string | Record<string, string>;
+
+/** Optional structured per-dialect overrides (e.g. es-419 vs es-ES, pt-BR vs pt-PT) */
+export interface DialectVariant {
+  target?: string;
+  prompt?: string;
+  answer?: string;
+  note?: string;
+}
+
+export type DialectVariantMap = Partial<Record<DialectCode, DialectVariant>>;
 
 export interface PhoneticItem {
   symbol: string;
@@ -51,6 +63,7 @@ export interface LessonExample {
   pinyin?: string;
   english: string;
   note?: DialectText;
+  dialectVariants?: DialectVariantMap;
 }
 
 export interface LessonConcept {
@@ -68,6 +81,7 @@ export type LessonExercise =
       options: DialectText[];
       correctIndex: number;
       explanation: DialectText;
+      dialectVariants?: DialectVariantMap;
     }
   | {
       type: 'cloze';
@@ -75,15 +89,51 @@ export type LessonExercise =
       translation: string;
       answer: DialectText;
       accepted?: string[];
+      acceptedAnswers?: string[];
       hint?: string;
       explanation: DialectText;
+      dialectVariants?: DialectVariantMap;
     }
   | {
       type: 'build';
       english: string;
       tokens: string[];
       answer: string;
+      acceptedAnswers?: string[];
       explanation: DialectText;
+      dialectVariants?: DialectVariantMap;
+    }
+  | {
+      type: 'listen';
+      audioText: DialectText;
+      translation: string;
+      prompt?: DialectText;
+      options?: DialectText[];
+      correctIndex?: number;
+      answer?: DialectText;
+      acceptedAnswers?: string[];
+      explanation: DialectText;
+      dialectVariants?: DialectVariantMap;
+    }
+  | {
+      type: 'translate';
+      prompt?: DialectText;
+      english: string;
+      answer: DialectText;
+      acceptedAnswers?: string[];
+      hint?: string;
+      explanation: DialectText;
+      dialectVariants?: DialectVariantMap;
+    }
+  | {
+      type: 'speak';
+      prompt?: DialectText;
+      target: DialectText;
+      pinyin?: string;
+      english: string;
+      acceptedAnswers?: string[];
+      explanation: DialectText;
+      dialectVariants?: DialectVariantMap;
     };
 
 export interface Lesson {
@@ -109,6 +159,7 @@ export interface DeckCard {
   pinyin?: string;
   tones?: number[]; // for Mandarin
   custom?: boolean;
+  dialectVariants?: DialectVariantMap;
 }
 
 export interface StoryToken {
@@ -129,6 +180,7 @@ export interface StorySentence {
   english: string;
   tokens: StoryToken[];
   dialectNote?: string;
+  dialectVariants?: DialectVariantMap;
 }
 
 export interface Story {
@@ -183,6 +235,7 @@ export interface GrammarQuestion {
   options: string[];
   correctIndex: number;
   explanation: DialectText;
+  dialectVariants?: DialectVariantMap;
 }
 
 export interface GrammarDrillModule {
@@ -201,6 +254,7 @@ export interface ShadowingItem {
   pinyin?: string;
   english: string;
   focus: string;
+  dialectVariants?: DialectVariantMap;
 }
 
 export interface RoleplayTurn {
@@ -215,6 +269,7 @@ export interface RoleplayTurn {
   modelPinyin?: string;
   modelEnglish: string;
   dialectNote?: string;
+  dialectVariants?: DialectVariantMap;
 }
 
 export interface RoleplayScenario {
@@ -267,6 +322,24 @@ export interface DailyActivity {
 
 export type LabDrillId = 'shadowing' | 'conjugation' | 'grammar' | 'roleplay';
 
+export type WeakSpotSource = 'review' | 'lesson' | 'game';
+
+export interface WeakSpotRecord {
+  target: string;
+  english: string;
+  misses: number;
+  streak?: number;
+  lastMissed: string;
+  source: WeakSpotSource;
+  cleared?: boolean;
+}
+
+export interface CefrCheckpointRecord {
+  passed: boolean;
+  bestScore: number;
+  passedAt?: string;
+}
+
 /** Per-language record of today's 4-step Daily Plan (resets when 'date' changes). */
 export interface DailyPlanState {
   date: string;
@@ -300,6 +373,10 @@ export interface LanguageProgress {
   gameScores?: GameHighScores;
   /** Last Word Intercept level filter chosen for this language ('ALL' = All). */
   interceptLevel?: CEFRLevel | 'ALL';
+  /** Closed-loop weakness tracker: missed items from Review, Lessons, and Games. */
+  weakSpots?: Record<string, WeakSpotRecord>;
+  /** CEFR mastery checkpoint exam outcomes by level (A1..C2). */
+  cefrCheckpoints?: Partial<Record<CEFRLevel, CefrCheckpointRecord>>;
 }
 
 export interface GameVocabRecord {
@@ -319,7 +396,9 @@ export interface AppSettings {
   dailyGoal: number;
   showPinyin: boolean;
   toneColors: boolean;
-  audioSpeed: 0.75 | 1.0 | 1.2;
+  audioSpeed: AudioSpeed;
+  /** Review mode preference: Flip cards or Type-it active recall. */
+  reviewMode?: 'flip' | 'type';
   /** UI sound effects (chimes, fanfares). Default ON; independent of spoken audio. */
   soundEffects?: boolean;
 }

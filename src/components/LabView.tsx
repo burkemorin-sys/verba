@@ -1,6 +1,7 @@
 import { applyStudentGender } from '../engine/gender';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AudioSpeed,
   CEFRLevel,
   AppSettings,
   DeckCard,
@@ -10,8 +11,12 @@ import {
   RoleplayScenario,
   TenseId
 } from '../types';
-import { checkTypedAnswer, resolveDialect } from '../engine/text';
-import { hasSpeechRecognition, speech, startRecognition } from '../engine/speech';
+import { checkTypedAnswer, resolveDialect, resolveDialectText } from '../engine/text';
+import { hasSpeechRecognition, scoreSpokenPhrase, speech, SpokenScoreResult, startRecognition } from '../engine/speech';
+import { getActiveWeakSpots } from '../engine/weakSpots';
+import { SpeedPill, SpokenFeedback } from './SpeechControls';
+import { WeakSpotsDrill } from './WeakSpotsDrill';
+import { CefrCheckpointView } from './CefrCheckpointView';
 import { IconCheck, IconChevronLeft, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
 import { LabDrillId, LanguageProgress } from '../types';
 import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
@@ -22,7 +27,7 @@ import { GamesHub } from './GamesHub';
 import { GameHighScores } from '../types';
 import { VocabItem } from '../engine/vocabGames';
 
-export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay' | 'games';
+export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay' | 'weakspots' | 'checkpoints' | 'games';
 
 interface Props {
   pack: LanguagePack;
@@ -39,6 +44,8 @@ interface Props {
   onRecordGameAnswer: (item: VocabItem, correct: boolean) => { streak: number; justMastered: boolean };
   onUpdateGameScores: (patch: Partial<GameHighScores>) => void;
   onUpdateInterceptLevel?: (level: CEFRLevel | 'ALL') => void;
+  onAttemptWeakSpot: (key: string, correct: boolean) => { clearedNow: boolean; streak: number };
+  onSaveCheckpoint: (level: CEFRLevel, passed: boolean, scorePct: number, passedAt?: string) => void;
 }
 
 export const LabView: React.FC<Props> = ({
@@ -55,7 +62,9 @@ export const LabView: React.FC<Props> = ({
   onBackToPlan,
   onRecordGameAnswer,
   onUpdateGameScores,
-  onUpdateInterceptLevel
+  onUpdateInterceptLevel,
+  onAttemptWeakSpot,
+  onSaveCheckpoint
 }) => {
   const defaultTab: LabSubTab = initialSubTab
     ? initialSubTab === 'conjugation' && !pack.conjugation.supported
@@ -84,11 +93,10 @@ export const LabView: React.FC<Props> = ({
       <div>
         <p className="eyebrow">Practice Studio</p>
         <h1 className="page-title" style={{ marginBottom: 10 }}>Grammar, Sound & Speech Lab</h1>
-        <div className="seg-control" style={{ width: '100%' }}>
+        <div className="lab-subtabs" role="tablist" aria-label="Lab tools">
           {pack.conjugation.supported && (
             <button
               className={`seg-btn ${subTab === 'conjugation' ? 'active' : ''}`}
-              style={{ flex: 1 }}
               onClick={() => setSubTab('conjugation')}
               data-testid="lab-conjugation"
             >
@@ -97,7 +105,6 @@ export const LabView: React.FC<Props> = ({
           )}
           <button
             className={`seg-btn ${subTab === 'grammar' ? 'active' : ''}`}
-            style={{ flex: 1 }}
             onClick={() => setSubTab('grammar')}
             data-testid="lab-grammar"
           >
@@ -105,7 +112,6 @@ export const LabView: React.FC<Props> = ({
           </button>
           <button
             className={`seg-btn ${subTab === 'shadowing' ? 'active' : ''}`}
-            style={{ flex: 1 }}
             onClick={() => setSubTab('shadowing')}
             data-testid="lab-shadowing"
           >
@@ -113,22 +119,34 @@ export const LabView: React.FC<Props> = ({
           </button>
           <button
             className={`seg-btn ${subTab === 'roleplay' ? 'active' : ''}`}
-            style={{ flex: 1 }}
             onClick={() => setSubTab('roleplay')}
             data-testid="lab-roleplay"
           >
             Roleplay
           </button>
           <button
+            className={`seg-btn ${subTab === 'weakspots' ? 'active' : ''}`}
+            onClick={() => setSubTab('weakspots')}
+            data-testid="lab-weakspots"
+          >
+            Weak Spots{getActiveWeakSpots(progress).length > 0 ? ` (${getActiveWeakSpots(progress).length})` : ''}
+          </button>
+          <button
+            className={`seg-btn ${subTab === 'checkpoints' ? 'active' : ''}`}
+            onClick={() => setSubTab('checkpoints')}
+            data-testid="lab-checkpoints"
+          >
+            Checkpoints
+          </button>
+          <button
             className={`seg-btn ${subTab === 'games' ? 'active' : ''}`}
-            style={{ flex: 1 }}
             onClick={() => setSubTab('games')}
             data-testid="lab-games"
           >
             Games
           </button>
         </div>
-        {subTab !== 'games' && (
+        {subTab !== 'games' && subTab !== 'weakspots' && subTab !== 'checkpoints' && (
         <div className="lab-today-strip" data-testid="lab-today-strip">
           <span className="pill pill-today">Today's Pick</span>
           <span>{LAB_DRILL_LABEL[todayDrill]}</span>
@@ -172,12 +190,34 @@ export const LabView: React.FC<Props> = ({
           pack={pack}
           dialect={dialect}
           audioSpeed={settings.audioSpeed}
+          onChangeAudioSpeed={(spd) => onUpdateSettings({ audioSpeed: spd })}
           onAddCustomCard={onAddCustomCard}
           onCompleteRoleplay={onCompleteRoleplay}
           plan={plan}
           isToday={todayDrill === 'roleplay'}
           onLabProgress={onLabProgress}
           onBackToPlan={onBackToPlan}
+        />
+      )}
+      {subTab === 'weakspots' && (
+        <WeakSpotsDrill
+          pack={pack}
+          dialect={dialect}
+          progress={progress}
+          audioSpeed={settings.audioSpeed}
+          onChangeAudioSpeed={(spd) => onUpdateSettings({ audioSpeed: spd })}
+          onAttemptWeakSpot={onAttemptWeakSpot}
+          onBackToPlan={onBackToPlan}
+        />
+      )}
+      {subTab === 'checkpoints' && (
+        <CefrCheckpointView
+          pack={pack}
+          dialect={dialect}
+          progress={progress}
+          audioSpeed={settings.audioSpeed}
+          onChangeAudioSpeed={(spd) => onUpdateSettings({ audioSpeed: spd })}
+          onSaveCheckpoint={onSaveCheckpoint}
         />
       )}
     </div>
@@ -188,7 +228,7 @@ export const LabView: React.FC<Props> = ({
 const ConjugationPanel: React.FC<{
   pack: LanguagePack;
   dialect: DialectOption;
-  audioSpeed: 0.75 | 1.0 | 1.2;
+  audioSpeed: AudioSpeed;
   onRecordTopic: (topic: string, correct: boolean) => void;
   plan: ReturnType<typeof getTodayPlan>;
   isToday: boolean;
@@ -625,19 +665,63 @@ const ShadowingPanel: React.FC<{
   const [showComplete, setShowComplete] = useState(false);
   const [idx, setIdx] = useState(0);
   const [recording, setRecording] = useState(false);
+  const [listeningMic, setListeningMic] = useState(false);
+  const [interimText, setInterimText] = useState('');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [transcript, setTranscript] = useState<string | null>(null);
+  const [spokenResult, setSpokenResult] = useState<SpokenScoreResult | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const stopRecogRef = useRef<(() => void) | null>(null);
 
   const item = pack.shadowing[idx % pack.shadowing.length];
-  const text = item ? applyStudentGender(resolveDialect(item.text, dialect.id), speech.getStudentGender(), pack.meta.id) : '';
+  const text = item
+    ? applyStudentGender(resolveDialectText(item.text, dialect.id, item.dialectVariants, 'target'), speech.getStudentGender(), pack.meta.id)
+    : '';
+
+  useEffect(() => {
+    return () => {
+      stopRecogRef.current?.();
+    };
+  }, []);
+
+  const startSpeakScore = () => {
+    setNotice(null);
+    setInterimText('');
+    setSpokenResult(null);
+    if (!hasSpeechRecognition()) {
+      setNotice('Voice scoring uses browser Speech Recognition, which isn’t available in this browser. Use Record & Compare or open Verba in Safari/Chrome on mobile.');
+      return;
+    }
+    setListeningMic(true);
+    stopRecogRef.current = startRecognition(
+      dialect.bcp47,
+      (t) => {
+        setListeningMic(false);
+        setInterimText('');
+        const res = scoreSpokenPhrase(t, text);
+        setSpokenResult(res);
+        if (res.passed) playCorrect();
+      },
+      (msg) => {
+        setListeningMic(false);
+        setNotice(msg);
+      },
+      {
+        onInterim: (t) => setInterimText(t),
+        onEnd: () => setListeningMic(false)
+      }
+    );
+  };
+
+  const stopSpeakScore = () => {
+    stopRecogRef.current?.();
+    setListeningMic(false);
+  };
 
   const startRec = async () => {
     setNotice(null);
-    setTranscript(null);
+    setSpokenResult(null);
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
         setNotice('Microphone recording is not available in this browser context.');
@@ -661,7 +745,7 @@ const ShadowingPanel: React.FC<{
       if (hasSpeechRecognition()) {
         stopRecogRef.current = startRecognition(
           dialect.bcp47,
-          (t) => setTranscript(t),
+          (t) => setSpokenResult(scoreSpokenPhrase(t, text)),
           () => {}
         );
       }
@@ -692,18 +776,7 @@ const ShadowingPanel: React.FC<{
           <RoundCounter label="Shadowing round" done={shadowDone} total={3} testId="shadow-round" />
           <div className="row-between">
             <span className="pill pill-accent">{item.level} · {idx + 1}/{pack.shadowing.length}</span>
-            <div className="seg-control">
-              {([0.75, 1.0, 1.2] as const).map((spd) => (
-                <button
-                  key={spd}
-                  className={`seg-btn ${settings.audioSpeed === spd ? 'active' : ''}`}
-                  style={{ minHeight: 30, padding: '4px 9px', fontSize: 12 }}
-                  onClick={() => onUpdateSettings({ audioSpeed: spd })}
-                >
-                  {spd}x
-                </button>
-              ))}
-            </div>
+            <SpeedPill speed={settings.audioSpeed} onChange={(spd) => onUpdateSettings({ audioSpeed: spd })} testIdPrefix="shadow-speed" />
           </div>
 
           <div style={{ fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
@@ -725,9 +798,18 @@ const ShadowingPanel: React.FC<{
             >
               <IconVolume size={17} /> Listen Native
             </button>
+            {!listeningMic ? (
+              <button className="btn btn-secondary" onClick={startSpeakScore} data-testid="shadow-speak-btn">
+                <IconMic size={17} /> Speak & Score
+              </button>
+            ) : (
+              <button className="btn btn-secondary" style={{ borderColor: 'var(--err)', color: 'var(--err)' }} onClick={stopSpeakScore}>
+                <IconStop size={16} /> Stop Mic
+              </button>
+            )}
             {!recording ? (
-              <button className="btn btn-secondary" onClick={startRec}>
-                <IconMic size={17} /> Record & Compare
+              <button className="btn btn-ghost" onClick={startRec}>
+                <IconMic size={16} /> Record Audio
               </button>
             ) : (
               <button className="btn btn-secondary" style={{ borderColor: 'var(--err)', color: 'var(--err)' }} onClick={stopRec}>
@@ -737,9 +819,13 @@ const ShadowingPanel: React.FC<{
             <button
               className="btn btn-ghost"
               onClick={() => {
+                stopRecogRef.current?.();
+                setListeningMic(false);
                 setIdx((i) => (i + 1) % pack.shadowing.length);
                 setAudioUrl(null);
-                setTranscript(null);
+                setSpokenResult(null);
+                setInterimText('');
+                setNotice(null);
                 const n = shadowDone + 1;
                 setShadowDone(n);
                 onLabProgress('shadowing');
@@ -751,6 +837,14 @@ const ShadowingPanel: React.FC<{
             </button>
           </div>
 
+          {listeningMic && (
+            <div className="notice-bar">
+              Listening ({dialect.bcp47})… {interimText ? <em>“{interimText}”</em> : 'Speak the phrase aloud'}
+            </div>
+          )}
+
+          {spokenResult && <SpokenFeedback result={spokenResult} />}
+
           {audioUrl && (
             <div className="stack" style={{ gap: 6 }}>
               <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Your recording — compare rhythm & vowels:</div>
@@ -758,13 +852,7 @@ const ShadowingPanel: React.FC<{
             </div>
           )}
 
-          {transcript && (
-            <div className="feedback-box ok">
-              <strong>Heard: </strong>{transcript}
-            </div>
-          )}
-
-          {notice && <div className="notice-bar">{notice}</div>}
+          {notice && <div className="notice-bar" data-testid="shadow-notice">{notice}</div>}
         </div>
       )}
 
@@ -800,20 +888,32 @@ const ShadowingPanel: React.FC<{
 const RoleplayPanel: React.FC<{
   pack: LanguagePack;
   dialect: DialectOption;
-  audioSpeed: 0.75 | 1.0 | 1.2;
+  audioSpeed: AudioSpeed;
+  onChangeAudioSpeed: (spd: AudioSpeed) => void;
   onAddCustomCard: (card: DeckCard) => void;
   onCompleteRoleplay: (id: string) => void;
   plan: ReturnType<typeof getTodayPlan>;
   isToday: boolean;
   onLabProgress: (drill: LabDrillId) => void;
   onBackToPlan: () => void;
-}> = ({ pack, dialect, audioSpeed, onAddCustomCard, onCompleteRoleplay, plan, isToday, onLabProgress, onBackToPlan }) => {
+}> = ({ pack, dialect, audioSpeed, onChangeAudioSpeed, onAddCustomCard, onCompleteRoleplay, plan, isToday, onLabProgress, onBackToPlan }) => {
   const [exchangeDone, setExchangeDone] = useState(false);
   const [scenario, setScenario] = useState<RoleplayScenario | null>(null);
   const [turnIdx, setTurnIdx] = useState(0);
   const [draft, setDraft] = useState('');
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [savedModel, setSavedModel] = useState(false);
+  const [listeningMic, setListeningMic] = useState(false);
+  const [interimText, setInterimText] = useState('');
+  const [spokenResult, setSpokenResult] = useState<SpokenScoreResult | null>(null);
+  const [micNotice, setMicNotice] = useState<string | null>(null);
+  const stopRecogRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopRecogRef.current?.();
+    };
+  }, []);
 
   if (!scenario) {
     return (
@@ -829,6 +929,8 @@ const RoleplayPanel: React.FC<{
               setDraft('');
               setSubmitted(null);
               setSavedModel(false);
+              setSpokenResult(null);
+              setMicNotice(null);
             }}
             data-testid={`roleplay-${rp.id}`}
           >
@@ -847,16 +949,53 @@ const RoleplayPanel: React.FC<{
   }
 
   const turn = scenario.turns[turnIdx];
-  const partnerText = turn ? resolveDialect(turn.partnerLine, dialect.id) : '';
-  const modelText = turn ? applyStudentGender(resolveDialect(turn.modelAnswer, dialect.id), speech.getStudentGender(), pack.meta.id) : '';
+  const partnerText = turn ? resolveDialectText(turn.partnerLine, dialect.id, turn.dialectVariants, 'target') : '';
+  const modelText = turn
+    ? applyStudentGender(resolveDialectText(turn.modelAnswer, dialect.id, turn.dialectVariants, 'answer'), speech.getStudentGender(), pack.meta.id)
+    : '';
+  const resolvedQuickReplies = turn
+    ? turn.quickReplies.map((qr) => applyStudentGender(resolveDialect(qr, dialect.id), speech.getStudentGender(), pack.meta.id))
+    : [];
+
+  const handleSpeakReply = () => {
+    setMicNotice(null);
+    setInterimText('');
+    if (!hasSpeechRecognition()) {
+      setMicNotice('Voice reply uses browser Speech Recognition, which isn’t available here. Type your reply or tap a Quick Assist option below.');
+      return;
+    }
+    setListeningMic(true);
+    stopRecogRef.current = startRecognition(
+      dialect.bcp47,
+      (transcript) => {
+        setListeningMic(false);
+        setInterimText('');
+        setDraft(transcript);
+        const res = scoreSpokenPhrase(transcript, modelText, resolvedQuickReplies);
+        setSpokenResult(res);
+        if (res.passed) playCorrect();
+      },
+      (msg) => {
+        setListeningMic(false);
+        setMicNotice(msg);
+      },
+      {
+        onInterim: (t) => setInterimText(t),
+        onEnd: () => setListeningMic(false)
+      }
+    );
+  };
 
   return (
     <div className="stack">
-      <div className="row-between">
+      <div className="row-between" style={{ gap: 6, flexWrap: 'wrap' }}>
         <button className="btn btn-ghost btn-sm" onClick={() => setScenario(null)}>
           <IconChevronLeft size={16} /> Scenarios
         </button>
-        <span className="pill pill-accent">Turn {Math.min(turnIdx + 1, scenario.turns.length)} / {scenario.turns.length}</span>
+        <div className="row" style={{ gap: 6 }}>
+          <SpeedPill speed={audioSpeed} onChange={onChangeAudioSpeed} testIdPrefix="rp-speed" />
+          <span className="pill pill-accent">Turn {Math.min(turnIdx + 1, scenario.turns.length)} / {scenario.turns.length}</span>
+        </div>
       </div>
 
       {exchangeDone && isToday && plan.labDone && (
@@ -901,12 +1040,41 @@ const RoleplayPanel: React.FC<{
 
           {!submitted ? (
             <>
+              <div className="row-wrap">
+                {!listeningMic ? (
+                  <button type="button" className="btn btn-secondary" onClick={handleSpeakReply} data-testid="roleplay-speak-btn">
+                    <IconMic size={16} /> Speak Reply
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    style={{ borderColor: 'var(--err)', color: 'var(--err)' }}
+                    onClick={() => {
+                      stopRecogRef.current?.();
+                      setListeningMic(false);
+                    }}
+                  >
+                    <IconStop size={15} /> Stop Mic
+                  </button>
+                )}
+              </div>
+
+              {listeningMic && (
+                <div className="notice-bar">
+                  Listening ({dialect.bcp47})… {interimText ? <em>“{interimText}”</em> : 'Speak your reply aloud'}
+                </div>
+              )}
+
+              {spokenResult && <SpokenFeedback result={spokenResult} />}
+              {micNotice && <div className="notice-bar" data-testid="roleplay-mic-notice">{micNotice}</div>}
+
               <textarea
                 className="text-input"
                 rows={2}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder={`Write your reply in ${pack.meta.name}...`}
+                placeholder={`Speak or write your reply in ${pack.meta.name}...`}
               />
               {pack.meta.specialChars.length > 0 && (
                 <div className="char-bar">
@@ -918,14 +1086,11 @@ const RoleplayPanel: React.FC<{
                 </div>
               )}
               <div className="row-wrap">
-                {turn.quickReplies.map((qr, i) => {
-                  const t = applyStudentGender(resolveDialect(qr, dialect.id), speech.getStudentGender(), pack.meta.id);
-                  return (
-                    <button key={i} className="btn btn-secondary btn-sm" onClick={() => setDraft(t)}>
-                      Quick assist: {t.slice(0, 36)}…
-                    </button>
-                  );
-                })}
+                {resolvedQuickReplies.map((t, i) => (
+                  <button key={i} className="btn btn-secondary btn-sm" onClick={() => setDraft(t)}>
+                    Quick assist: {t.slice(0, 36)}…
+                  </button>
+                ))}
               </div>
               <button className="btn btn-primary" disabled={!draft.trim()} onClick={() => {
                 setSubmitted(draft.trim());
@@ -941,6 +1106,8 @@ const RoleplayPanel: React.FC<{
                 <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--accent-text)' }}>You</div>
                 <div style={{ fontSize: 15.5, fontWeight: 500 }}>{submitted}</div>
               </div>
+
+              {spokenResult && <SpokenFeedback result={spokenResult} />}
 
               <div className="feedback-box ok stack" style={{ gap: 6 }}>
                 <div className="row-between">
@@ -985,6 +1152,8 @@ const RoleplayPanel: React.FC<{
                   setDraft('');
                   setSubmitted(null);
                   setSavedModel(false);
+                  setSpokenResult(null);
+                  setMicNotice(null);
                 }}
               >
                 {turnIdx + 1 < scenario.turns.length ? 'Next Turn' : 'Finish Scenario'}

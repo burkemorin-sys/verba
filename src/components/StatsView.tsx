@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { LanguagePack, LanguageProgress, PersistedState } from '../types';
+import { CEFRLevel, LanguagePack, LanguageProgress, PersistedState } from '../types';
 import { isMastered } from '../engine/fsrs';
 import { countMasteredWords } from './CourseProgressBar';
 import { TravelPassport } from './TravelPassport';
@@ -12,6 +12,7 @@ interface Props {
   onImportState: (next: PersistedState) => void;
   onResetLanguage: () => void;
   onLaunchGrammar: () => void;
+  onLaunchCheckpoints?: () => void;
 }
 
 export const StatsView: React.FC<Props> = ({
@@ -20,7 +21,8 @@ export const StatsView: React.FC<Props> = ({
   progress,
   onImportState,
   onResetLanguage,
-  onLaunchGrammar
+  onLaunchGrammar,
+  onLaunchCheckpoints
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -133,6 +135,32 @@ export const StatsView: React.FC<Props> = ({
         <div className="stat-tile">
           <div className="stat-num">{streak}d</div>
           <div className="stat-lbl">Streak · {totalMins}m</div>
+        </div>
+      </div>
+
+      {/* CEFR Mastery Checkpoints */}
+      <div className="card stack" data-testid="stats-cefr-checkpoints">
+        <div className="row-between">
+          <strong style={{ fontSize: 15 }}>CEFR Mastery Checkpoints</strong>
+          {onLaunchCheckpoints && (
+            <button className="btn btn-ghost btn-sm" onClick={onLaunchCheckpoints} data-testid="stats-open-checkpoints">
+              Take Exam
+            </button>
+          )}
+        </div>
+        <div className="row-wrap" style={{ gap: 6 }}>
+          {(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as CEFRLevel[]).map((lvl) => {
+            const rec = progress.cefrCheckpoints?.[lvl];
+            return (
+              <span
+                key={lvl}
+                className={`pill ${rec?.passed ? 'pill-ok' : rec?.bestScore ? 'pill-warn' : ''}`}
+                data-testid={`stats-cefr-${lvl}`}
+              >
+                {lvl} {rec?.passed ? `✓ ${rec.bestScore}%` : rec?.bestScore ? `${rec.bestScore}%` : '—'}
+              </span>
+            );
+          })}
         </div>
       </div>
 

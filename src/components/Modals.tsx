@@ -222,7 +222,7 @@ export const SettingsModal: React.FC<{
         <div className="stack" style={{ gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Audio Speed</span>
           <div className="seg-control" style={{ width: '100%' }}>
-            {([0.75, 1.0, 1.2] as const).map((spd) => (
+            {([0.75, 1.0, 1.25] as const).map((spd) => (
               <button
                 key={spd}
                 className={'seg-btn ' + (settings.audioSpeed === spd ? 'active' : '')}
