@@ -3,7 +3,7 @@ import { isMastered } from './fsrs';
 
 export type Landmark =
   | 'angel' | 'alcala' | 'machu' | 'obelisco' | 'sagrada' | 'plazaespana' | 'walls' | 'pyramid'
-  | 'cristo' | 'belem' | 'bridge' | 'pelourinho' | 'skyline' | 'coast'
+  | 'cristo' | 'belem' | 'bridge' | 'pelourinho' | 'skyline' | 'coast' | 'sintra' | 'amazon'
   | 'brandenburg' | 'frauenkirche' | 'stephansdom' | 'alps' | 'castle' | 'harbour' | 'dom' | 'dresden'
   | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau'
   | 'greatwall' | 'pearl' | 'pagoda' | 'karst' | 'taipei101' | 'panda';
@@ -45,14 +45,15 @@ const ES: StampDef[] = [
 ];
 
 const PT: StampDef[] = [
-  { id: 'pt-rio', city: 'Rio de Janeiro', landmarkName: 'Cristo Redentor', landmark: 'cristo', ink: '#1F7A4D', shape: 'circle', angle: -5, note: 'Christ the Redeemer stands atop Corcovado with arms open over Guanabara Bay.', kind: 'lessons', target: 1 },
-  { id: 'pt-lisboa', city: 'Lisbon', landmarkName: 'Torre de Belém', landmark: 'belem', ink: '#1F4E8C', shape: 'octagon', angle: 6, note: 'The Belém Tower guarded the Tagus and welcomed ships of the Age of Discovery.', kind: 'level', level: 'A1' },
-  { id: 'pt-porto', city: 'Porto', landmarkName: 'Ponte Dom Luís I', landmark: 'bridge', ink: '#8E2A3C', shape: 'shield', angle: -3, note: 'The double-deck iron bridge links Porto to the port-wine lodges of Vila Nova de Gaia.', kind: 'words', target: 10 },
-  { id: 'pt-salvador', city: 'Salvador', landmarkName: 'Pelourinho', landmark: 'pelourinho', ink: '#C98A12', shape: 'scallop', angle: 4, note: 'Pelourinho\'s pastel colonial houses and drumbeats make it the heart of Afro-Brazilian culture.', kind: 'stories', target: 1 },
-  { id: 'pt-sp', city: 'São Paulo', landmarkName: 'Avenida Paulista', landmark: 'skyline', ink: '#4A4E69', shape: 'rounded', angle: -7, note: 'Avenida Paulista is the financial and cultural spine of South America\'s largest city.', kind: 'lessons', target: 3 },
-  { id: 'pt-algarve', city: 'Algarve', landmarkName: 'Golden Coast', landmark: 'coast', ink: '#D0703A', shape: 'circle', angle: 5, note: 'The Algarve\'s golden cliffs and sea arches line Portugal\'s sunlit southern shore.', kind: 'streak', target: 7 }
+  { id: 'pt-rio', city: 'Rio de Janeiro', landmarkName: 'Cristo Redentor', landmark: 'cristo', ink: '#1F7A4D', shape: 'circle', angle: -5, note: 'Christ the Redeemer stands atop Corcovado with arms open over Guanabara Bay.', kind: 'level', level: 'A1' },
+  { id: 'pt-lisboa', city: 'Lisbon', landmarkName: 'Torre de Belém', landmark: 'belem', ink: '#1F4E8C', shape: 'octagon', angle: 6, note: 'The Belém Tower guarded the Tagus and welcomed ships of the Age of Discovery.', kind: 'level', level: 'A2' },
+  { id: 'pt-sp', city: 'São Paulo', landmarkName: 'Avenida Paulista', landmark: 'skyline', ink: '#4A4E69', shape: 'rounded', angle: -7, note: 'Avenida Paulista is the financial and cultural spine of South America\'s largest city.', kind: 'level', level: 'B1' },
+  { id: 'pt-porto', city: 'Porto', landmarkName: 'Ponte Dom Luís I', landmark: 'bridge', ink: '#8E2A3C', shape: 'shield', angle: -3, note: 'The double-deck iron bridge links Porto to the port-wine lodges of Vila Nova de Gaia.', kind: 'level', level: 'B2' },
+  { id: 'pt-salvador', city: 'Salvador', landmarkName: 'Pelourinho', landmark: 'pelourinho', ink: '#C98A12', shape: 'scallop', angle: 4, note: 'Pelourinho\'s pastel colonial houses and drumbeats make it the heart of Afro-Brazilian culture.', kind: 'level', level: 'C1' },
+  { id: 'pt-sintra', city: 'Sintra', landmarkName: 'Palácio da Pena', landmark: 'sintra', ink: '#B5342B', shape: 'circle', angle: 5, note: 'Crowning the misty Sintra hills, Pena Palace blends Romanticist domes, arches, and vivid tiles.', kind: 'level', level: 'C2' },
+  { id: 'pt-floripa', city: 'Florianópolis', landmarkName: 'Ilha da Magia', landmark: 'coast', ink: '#1F7A8C', shape: 'octagon', angle: -6, note: 'Known as the Magic Island, Florianópolis pairs Atlantic surf beaches with tranquil lagoons.', kind: 'words', target: 100 },
+  { id: 'pt-manaus', city: 'Manaus', landmarkName: 'Encontro das Águas', landmark: 'amazon', ink: '#2F6B4F', shape: 'rounded', angle: 3, note: 'At Manaus, the dark Rio Negro and sandy Solimões flow side by side for kilometers before merging.', kind: 'streak', target: 7 }
 ];
-
 const DE: StampDef[] = [
   { id: 'de-berlin', city: 'Berlin', landmarkName: 'Brandenburger Tor', landmark: 'brandenburg', ink: '#2C3E66', shape: 'octagon', angle: -5, note: 'The Brandenburg Gate, crowned by the Quadriga, is Germany\'s enduring symbol of unity.', kind: 'level', level: 'A1' },
   { id: 'de-munich', city: 'Munich', landmarkName: 'Frauenkirche', landmark: 'frauenkirche', ink: '#1F6F8B', shape: 'circle', angle: 5, note: 'The twin onion-domed towers of the Frauenkirche define Munich\'s Bavarian skyline.', kind: 'level', level: 'A2' },
