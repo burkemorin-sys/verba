@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DialectOption, LabDrillId, LanguagePack, LanguageProgress, Lesson } from '../types';
+import { LabSubTab } from './LabView';
 import { computeStreak } from '../engine/storage';
 import {
   LAB_DRILL_LABEL,
@@ -26,7 +27,7 @@ interface Props {
   onStartReview: () => void;
   onOpenLesson: (lesson: Lesson) => void;
   onOpenStory: (storyId: string) => void;
-  onOpenLab: (subtab?: 'conjugation' | 'grammar' | 'shadowing' | 'roleplay') => void;
+  onOpenLab: (sub?: LabSubTab) => void;
   onOpenPlacement: () => void;
   onOpenStudyFlow: () => void;
   onReplayCelebration?: () => void;
@@ -220,6 +221,23 @@ export const TodayView: React.FC<Props> = ({
           </div>
         </div>
       )}
+
+      {/* Bonus Arcade Launcher — separate from the 4-step daily flow */}
+      <button
+        type="button"
+        className="bonus-arcade-card"
+        onClick={() => onOpenLab('games')}
+        data-testid="today-bonus-arcade"
+      >
+        <div className="bonus-arcade-icon" aria-hidden="true">🎮</div>
+        <div style={{ flex: 1, textAlign: 'left' }}>
+          <div className="bonus-arcade-title">Bonus Arcade · Play Anytime</div>
+          <div className="bonus-arcade-sub">
+            Word Intercept &amp; Mascot Tower Defense · 5× in a row masters a word
+          </div>
+        </div>
+        <IconChevronRight size={17} />
+      </button>
 
       {/* Full Curriculum, grouped by collapsible units */}
       <div className="section-heading">

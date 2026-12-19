@@ -1911,3 +1911,475 @@ body,
   .dp-card.hero-card { padding-top: 16px; padding-bottom: 16px; }
   .dp-list { gap: 7px; }
 }
+
+
+/* ========== Vocabulary Arcade Games (Word Intercept & Mascot Tower Defense) ========== */
+
+/* Ensure 5-item Lab seg-control fits cleanly on 390px screens */
+.seg-control .seg-btn {
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.bonus-arcade-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.bonus-arcade-card:hover {
+  border-color: var(--accent);
+}
+.bonus-arcade-card:active {
+  transform: scale(0.99);
+}
+.bonus-arcade-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.bonus-arcade-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.bonus-arcade-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.arcade-hub-banner {
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.arcade-hub-title {
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.arcade-hub-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.arcade-hub-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arcade-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  align-items: flex-start;
+}
+.arcade-card-art {
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+}
+.arcade-card-body {
+  flex: 1;
+  min-width: 0;
+}
+.arcade-card-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.arcade-card-desc {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.42;
+}
+.arcade-card-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.arcade-shell {
+  width: 100%;
+}
+.arcade-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.arcade-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.arcade-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.15;
+}
+.arcade-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.arcade-filter-bar {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.arcade-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.arcade-hud-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.arcade-stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.arcade-stat-pill.accent {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.arcade-stat-pill.gold {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+.arcade-stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.arcade-stat-pill strong {
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.arcade-canvas-wrap {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  background: #0b1226;
+}
+.arcade-canvas {
+  display: block;
+  touch-action: manipulation;
+}
+
+.arcade-mastered-toast {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #f59e0b, #eab308);
+  color: #111827;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 5;
+}
+.arcade-status-banner {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-weight: 700;
+  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.arcade-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(9, 13, 28, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 6;
+}
+.arcade-overlay-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+  max-width: 290px;
+  width: 100%;
+  color: var(--text);
+}
+.arcade-overlay-card h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.arcade-overlay-card p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Word Intercept 2x3 Translation Grid */
+.wi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.wi-opt-btn {
+  min-height: 50px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  text-align: center;
+  touch-action: manipulation;
+}
+.wi-opt-btn:hover {
+  border-color: var(--accent);
+}
+.wi-opt-btn:active {
+  transform: scale(0.97);
+  background: var(--accent-soft);
+}
+.wi-opt-btn.wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+  animation: arcade-shake 0.34s ease;
+}
+
+@keyframes arcade-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* Mascot Tower Defense Controls & Match Board */
+.mtd-wave-controls {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 5px;
+  z-index: 3;
+}
+.mtd-wave-btn,
+.mtd-auto-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+.mtd-wave-btn {
+  background: #f59e0b;
+  color: #111827;
+}
+.mtd-auto-btn {
+  background: rgba(15, 23, 42, 0.78);
+  color: #e2e8f0;
+}
+.mtd-auto-btn.on {
+  background: rgba(21, 128, 61, 0.9);
+  color: #ffffff;
+}
+
+.mtd-build-bar {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.mtd-build-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.35;
+}
+.mtd-tower-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.mtd-tower-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.mtd-tower-btn:not(.locked):hover {
+  border-color: var(--accent);
+}
+.mtd-tower-btn.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mtd-tower-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.mtd-tower-cost {
+  font-size: 10.5px;
+  color: var(--warn);
+}
+.mtd-tower-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mtd-tower-info {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+.mtd-tower-info span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mtd-match-board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mtd-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.mtd-tile {
+  min-height: 52px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  touch-action: manipulation;
+}
+.mtd-tile.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: scale(1.015);
+}
+.mtd-tile.wrong {
+  border-color: var(--err);
+  background: var(--err-soft);
+  animation: arcade-shake 0.34s ease;
+}
+.mtd-tile-main {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.mtd-tile.english .mtd-tile-main {
+  font-weight: 600;
+}
+.mtd-tile-pinyin {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.mtd-streak-dots {
+  display: flex;
+  gap: 3px;
+}
+.mtd-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+.mtd-dot.on {
+  background: var(--ok);
+}

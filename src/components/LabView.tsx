@@ -17,8 +17,11 @@ import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from 
 import { DrillCompleteCard, RoundCounter } from './DrillComplete';
 import { playCorrect, playFanfare, playWrong } from '../engine/sfx';
 import { ComboPill } from './ComboPill';
+import { GamesHub } from './GamesHub';
+import { GameHighScores } from '../types';
+import { VocabItem } from '../engine/vocabGames';
 
-export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay';
+export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay' | 'games';
 
 interface Props {
   pack: LanguagePack;
@@ -32,6 +35,8 @@ interface Props {
   progress: LanguageProgress;
   onLabProgress: (drill: LabDrillId) => void;
   onBackToPlan: () => void;
+  onRecordGameAnswer: (item: VocabItem, correct: boolean) => { streak: number; justMastered: boolean };
+  onUpdateGameScores: (patch: Partial<GameHighScores>) => void;
 }
 
 export const LabView: React.FC<Props> = ({
@@ -45,7 +50,9 @@ export const LabView: React.FC<Props> = ({
   onUpdateSettings,
   progress,
   onLabProgress,
-  onBackToPlan
+  onBackToPlan,
+  onRecordGameAnswer,
+  onUpdateGameScores
 }) => {
   const defaultTab: LabSubTab = initialSubTab
     ? initialSubTab === 'conjugation' && !pack.conjugation.supported
@@ -56,6 +63,7 @@ export const LabView: React.FC<Props> = ({
     : 'grammar';
 
   const [subTab, setSubTab] = useState<LabSubTab>(defaultTab);
+  const [playingGame, setPlayingGame] = useState(false);
   const todayDrill = todaysLabDrill(pack);
   const plan = getTodayPlan(progress);
 
@@ -69,6 +77,7 @@ export const LabView: React.FC<Props> = ({
 
   return (
     <div className="stack">
+      {!(subTab === 'games' && playingGame) && (
       <div>
         <p className="eyebrow">Practice Studio</p>
         <h1 className="page-title" style={{ marginBottom: 10 }}>Grammar, Sound & Speech Lab</h1>
@@ -107,7 +116,16 @@ export const LabView: React.FC<Props> = ({
           >
             Roleplay
           </button>
+          <button
+            className={`seg-btn ${subTab === 'games' ? 'active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={() => setSubTab('games')}
+            data-testid="lab-games"
+          >
+            Games
+          </button>
         </div>
+        {subTab !== 'games' && (
         <div className="lab-today-strip" data-testid="lab-today-strip">
           <span className="pill pill-today">Today's Pick</span>
           <span>{LAB_DRILL_LABEL[todayDrill]}</span>
@@ -119,7 +137,21 @@ export const LabView: React.FC<Props> = ({
             </span>
           )}
         </div>
+        )}
       </div>
+      )}
+
+      {subTab === 'games' && (
+        <GamesHub
+          pack={pack}
+          dialect={dialect}
+          settings={settings}
+          progress={progress}
+          onRecordGameAnswer={onRecordGameAnswer}
+          onUpdateGameScores={onUpdateGameScores}
+          onPlayingChange={setPlayingGame}
+        />
+      )}
 
       {subTab === 'conjugation' && pack.conjugation.supported && (
         <ConjugationPanel pack={pack} dialect={dialect} audioSpeed={settings.audioSpeed} onRecordTopic={onRecordTopic} plan={plan} isToday={todayDrill === 'conjugation'} onLabProgress={onLabProgress} onBackToPlan={onBackToPlan} />

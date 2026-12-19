@@ -164,3 +164,100 @@ export function playFanfare(): void {
   // shimmering chord tail
   [523.25, 659.25, 783.99].forEach((f) => tone(c, { freq: f, at: 0.46, dur: 1.1, gain: 0.045, type: 'sine', attack: 0.03 }));
 }
+
+// ---------- Arcade Game Sound Effects (respect Settings > Sound Effects) ----------
+
+function noiseBurst(c: AudioContext, dur: number, freq: number, q: number, peak: number, at = 0): void {
+  if (!master) return;
+  try {
+    const t0 = c.currentTime + at;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    }
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(freq, t0);
+    bp.Q.value = q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(peak, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(master);
+    src.start(t0);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Missile launch / laser zap whoosh. */
+export function playLaserLaunch(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  tone(c, { freq: 320, glideTo: 1180, dur: 0.14, gain: 0.08, type: 'sawtooth', attack: 0.004 });
+  noiseBurst(c, 0.12, 2200, 1.4, 0.07);
+}
+
+/** Punchy arcade explosion pop. */
+export function playExplosion(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  tone(c, { freq: 140, glideTo: 42, dur: 0.24, gain: 0.16, type: 'triangle', attack: 0.003 });
+  noiseBurst(c, 0.22, 680, 0.7, 0.15);
+}
+
+/** Heavy thud when an enemy missile or invader hits your base. */
+export function playFortHit(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  tone(c, { freq: 110, glideTo: 36, dur: 0.34, gain: 0.2, type: 'sawtooth', attack: 0.003 });
+  noiseBurst(c, 0.28, 340, 0.6, 0.18);
+}
+
+/** Crisp mechanical clink when placing a tower. */
+export function playTowerPlace(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  tone(c, { freq: 480, dur: 0.09, gain: 0.09, type: 'triangle', attack: 0.003 });
+  tone(c, { freq: 720, at: 0.05, dur: 0.12, gain: 0.08, type: 'sine', attack: 0.004 });
+}
+
+/** Bright power-up triad when upgrading a tower. */
+export function playTowerUpgrade(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  [523.25, 659.25, 880].forEach((f, i) => {
+    tone(c, { freq: f, at: i * 0.055, dur: 0.16, gain: 0.09, type: 'triangle', attack: 0.004 });
+  });
+}
+
+/** Sparkling 5-in-a-row Words Mastered chime! */
+export function playMasteredChime(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  const notes = [587.33, 739.99, 880, 1174.66, 1479.98];
+  notes.forEach((f, i) => {
+    tone(c, { freq: f, at: i * 0.06, dur: i === notes.length - 1 ? 0.55 : 0.2, gain: 0.09, type: 'sine', attack: 0.004 });
+  });
+}
+
+/** Short celebratory wave-clear fanfare. */
+export function playWaveClear(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  [440, 554.37, 659.25, 880].forEach((f, i) => {
+    tone(c, { freq: f, at: i * 0.075, dur: i === 3 ? 0.45 : 0.18, gain: 0.09, type: 'triangle', attack: 0.005 });
+  });
+}

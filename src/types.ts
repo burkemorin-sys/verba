@@ -294,6 +294,23 @@ export interface LanguageProgress {
   dailyLog: DailyActivity[];
   totalReviews: number;
   totalCorrectReviews: number;
+  /** Per-word arcade mastery tracking (5 consecutive correct -> mastered). */
+  gameVocab?: Record<string, GameVocabRecord>;
+  /** Per-language arcade high scores. */
+  gameScores?: GameHighScores;
+}
+
+export interface GameVocabRecord {
+  streak: number;
+  mastered: boolean;
+  masteredAt?: string;
+}
+
+export interface GameHighScores {
+  interceptBest?: number;
+  interceptBestWave?: number;
+  towerBest?: number;
+  towerBestWave?: number;
 }
 
 export interface AppSettings {

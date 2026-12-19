@@ -1,13 +1,12 @@
 import React from 'react';
 import { LanguagePack, LanguageProgress } from '../types';
-import { isMastered } from '../engine/fsrs';
+import { countUnifiedMasteredWords } from '../engine/vocabGames';
 
 const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-/** Same mastery rule as the Stats dashboard: FSRS review state, stability >= 10 days, reps >= 2. */
+/** Unified Words Mastered: FSRS mastered cards + 5-in-a-row arcade mastered words (deduplicated). */
 export function countMasteredWords(pack: LanguagePack, progress: LanguageProgress): number {
-  const all = [...progress.customCards, ...pack.deck];
-  return all.filter((c) => isMastered(progress.fsrs[c.id])).length;
+  return countUnifiedMasteredWords(pack, progress);
 }
 
 export const CourseProgressBar: React.FC<{ pack: LanguagePack; progress: LanguageProgress }> = ({ pack, progress }) => {
@@ -47,7 +46,7 @@ export const CourseProgressBar: React.FC<{ pack: LanguagePack; progress: Languag
           Course Progress <span className="course-progress-range">{range}</span>
         </div>
         <div className="course-progress-meta">
-          <span className="words-mastered-pill" data-testid="words-mastered" title="Words mastered: FSRS review cards with stability of 10+ days and 2+ reviews">
+          <span className="words-mastered-pill" data-testid="words-mastered" title="Words mastered via FSRS review (10+ days stability) and 5-in-a-row Arcade mastery">
             <strong>{mastered}</strong> {mastered === 1 ? 'word' : 'words'} mastered
           </span>
           <span className="course-progress-pct" data-testid="course-progress-pct">

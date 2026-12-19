@@ -14,6 +14,7 @@ import {
 } from './engine/storage';
 import { applyColorTheme, resolveColorTheme } from './engine/themes';
 import { playFanfare, setSfxEnabled } from './engine/sfx';
+import { recordGameAnswer, updateGameScores } from './engine/vocabGames';
 import { todayKey } from './engine/text';
 import { DailyCelebration } from './components/DailyCelebration';
 import { speech } from './engine/speech';
@@ -315,6 +316,24 @@ export const App: React.FC = () => {
                     })
                   }
                   onUpdateSettings={updateSettings}
+                  onRecordGameAnswer={(item, correct) => {
+                    let result = { streak: 0, justMastered: false };
+                    setState((prev) => {
+                      const cur = getLangProgress(prev, pack);
+                      const r = recordGameAnswer(cur, item, correct);
+                      result = { streak: r.streak, justMastered: r.justMastered };
+                      return {
+                        ...prev,
+                        languages: { ...prev.languages, [pack.meta.id]: r.next }
+                      };
+                    });
+                    // Compute immediate return value from current progress snapshot for instant UI feedback
+                    const immediate = recordGameAnswer(progress, item, correct);
+                    return { streak: immediate.streak, justMastered: immediate.justMastered };
+                  }}
+                  onUpdateGameScores={(patch) =>
+                    updateLangProgress((cur) => updateGameScores(cur, patch))
+                  }
                 />
                 </>
               )}

@@ -1,5 +1,5 @@
 import { CEFRLevel, LanguagePack, LanguageProgress } from '../types';
-import { isMastered } from './fsrs';
+import { countUnifiedMasteredWords } from './vocabGames';
 
 export type Landmark =
   | 'angel' | 'alcala' | 'machu' | 'obelisco' | 'sagrada' | 'plazaespana' | 'walls' | 'pyramid'
@@ -101,8 +101,7 @@ export function longestStreak(progress: LanguageProgress): number {
 export function passportStats(pack: LanguagePack, progress: LanguageProgress) {
   const ids = new Set(pack.curriculum.map((l) => l.id));
   const lessonsDone = new Set(progress.completedLessons.filter((id) => ids.has(id))).size;
-  const allCards = [...progress.customCards, ...pack.deck];
-  const words = allCards.filter((c) => isMastered(progress.fsrs[c.id])).length;
+  const words = countUnifiedMasteredWords(pack, progress);
   const storyIds = new Set(pack.stories.map((s) => s.id));
   const stories = new Set(progress.readStories.filter((id) => storyIds.has(id))).size;
   return { lessonsDone, lessonsTotal: pack.curriculum.length, words, stories, storiesTotal: pack.stories.length, streak: longestStreak(progress) };
