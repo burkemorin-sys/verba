@@ -8,6 +8,7 @@ import {
   loadState,
   logDailyItems,
   recordTopicAnswer,
+  resolveFoundations,
   saveState,
   setPlacedLevel,
   upsertFsrsRecord
@@ -184,6 +185,68 @@ export const App: React.FC = () => {
   };
 
   // Tab badge shows how many cards are left in today's finite review session.
+  const foundations = useMemo(
+    () => resolveFoundations(state, progress, pack.meta.id),
+    [state, progress, pack.meta.id]
+  );
+
+  const updateFoundations = (
+    updater: (cur: NonNullable<typeof foundations>) => NonNullable<typeof foundations>
+  ) => {
+    setState((prev) => {
+      const curProg = getLangProgress(prev, pack);
+      const curFd = resolveFoundations(prev, curProg, pack.meta.id);
+      if (!curFd) return prev;
+      return {
+        ...prev,
+        foundations: {
+          ...(prev.foundations || {}),
+          [pack.meta.id]: updater(curFd)
+        }
+      };
+    });
+  };
+
+  const handleCompleteFoundationsDay = (dayNum: number) => {
+    setState((prev) => {
+      const curProg = getLangProgress(prev, pack);
+      const curFd = resolveFoundations(prev, curProg, pack.meta.id);
+      if (!curFd) return prev;
+      const completedDays = curFd.completedDays.includes(dayNum)
+        ? curFd.completedDays
+        : [...curFd.completedDays, dayNum].sort((a, b) => a - b);
+      const nextStatus = dayNum === 7 ? 'summary' : 'active';
+      const nextProg = logDailyItems(curProg, 8, 5);
+      return {
+        ...prev,
+        languages: {
+          ...prev.languages,
+          [pack.meta.id]: nextProg
+        },
+        foundations: {
+          ...(prev.foundations || {}),
+          [pack.meta.id]: {
+            status: nextStatus,
+            completedDays,
+            currentDay: dayNum
+          }
+        }
+      };
+    });
+  };
+
+  const handleOpenFoundations = () => {
+    updateFoundations((cur) => {
+      const firstOpen = [1, 2, 3, 4, 5, 6, 7].find((d) => !cur.completedDays.includes(d)) || 1;
+      return {
+        ...cur,
+        status: 'active',
+        currentDay: cur.status === 'active' ? cur.currentDay : firstOpen
+      };
+    });
+    setTab('today');
+  };
+
   const dueCount = reviewStatus(ensureDailyPlan(progress, pack)).left;
 
   return (
@@ -250,6 +313,19 @@ export const App: React.FC = () => {
                     setCelebration(pack.meta.id);
                     playFanfare();
                   }}
+                  audioSpeed={state.settings.audioSpeed}
+                  foundations={foundations}
+                  onSelectFoundationsDay={(day) =>
+                    updateFoundations((cur) => ({ ...cur, status: 'active', currentDay: day }))
+                  }
+                  onCompleteFoundationsDay={handleCompleteFoundationsDay}
+                  onSkipFoundations={() =>
+                    updateFoundations((cur) => ({ ...cur, status: 'skipped' }))
+                  }
+                  onBeginDailySteps={() =>
+                    updateFoundations((cur) => ({ ...cur, status: 'completed' }))
+                  }
+                  onOpenFoundations={handleOpenFoundations}
                 />
                 </>
               )}
@@ -384,7 +460,20 @@ export const App: React.FC = () => {
                   pack={pack}
                   progress={progress}
                   onImportState={(next) => setState(next)}
-                  onResetLanguage={() => updateLangProgress(() => createEmptyLanguageProgress(pack))}
+                  onResetLanguage={() => {
+                    setState((prev) => {
+                      const nextFoundations = { ...(prev.foundations || {}) };
+                      delete nextFoundations[pack.meta.id];
+                      return {
+                        ...prev,
+                        languages: {
+                          ...prev.languages,
+                          [pack.meta.id]: createEmptyLanguageProgress(pack)
+                        },
+                        foundations: nextFoundations
+                      };
+                    });
+                  }}
                   onLaunchGrammar={() => {
                     setLabSubTab('grammar');
                     setTab('lab');
@@ -434,12 +523,14 @@ export const App: React.FC = () => {
       {showStudyFlow && (
         <StudyFlowModal
           languageName={pack.meta.name}
+          supportsFoundations={Boolean(foundations)}
           onClose={() => setShowStudyFlow(false)}
           onGo={(target: StudyFlowTarget) => {
             setShowStudyFlow(false);
             setActiveLesson(null);
             if (target === 'settings') setShowSettings(true);
             else if (target === 'placement') setShowPlacement(true);
+            else if (target === 'foundations') handleOpenFoundations();
             else if (target === 'lesson') {
               setTab('today');
               const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

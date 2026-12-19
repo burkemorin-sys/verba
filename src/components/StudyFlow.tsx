@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { IconBook, IconX } from './Icons';
 
-export type StudyFlowTarget = 'settings' | 'placement' | 'review' | 'lesson' | 'read' | 'lab' | 'stats';
+export type StudyFlowTarget = 'settings' | 'placement' | 'foundations' | 'review' | 'lesson' | 'read' | 'lab' | 'stats';
 
 export const IconCompass: React.FC<{ size?: number }> = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.85} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -38,9 +38,10 @@ const Step: React.FC<{
 
 export const StudyFlowModal: React.FC<{
   languageName: string;
+  supportsFoundations?: boolean;
   onGo: (target: StudyFlowTarget) => void;
   onClose: () => void;
-}> = ({ languageName, onGo, onClose }) => {
+}> = ({ languageName, supportsFoundations, onGo, onClose }) => {
   const sheetRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -88,9 +89,27 @@ export const StudyFlowModal: React.FC<{
           </div>
         </section>
 
+        {supportsFoundations && (
+          <section className="sf-card" aria-labelledby="sf-foundations">
+            <div className="sf-card-head">
+              <span className="sf-kicker">Stage 1 · Ramp-Up</span>
+              <span className="sf-time">7 days</span>
+            </div>
+            <h3 id="sf-foundations" className="sf-card-title">7-Day Foundations</h3>
+            <p className="sf-text">
+              Start with ~140 high-frequency words (greetings, pronouns, numbers, days, top verbs, everyday nouns &amp; adjectives) paired with basic present-tense conjugation charts before unlocking the 4 daily tasks.
+            </p>
+            <div className="sf-actions">
+              <button type="button" className="sf-jump" onClick={() => onGo('foundations')} data-testid="sf-open-foundations">
+                Open 7-Day Foundations <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+        )}
+
         <div className="sf-section-label">
-          <span>Daily 15–20 min loop</span>
-          <span>In order</span>
+          <span>{supportsFoundations ? 'Stage 2 · Daily 15–20 min loop' : 'Daily 15–20 min loop'}</span>
+          <span>4 daily tasks</span>
         </div>
         <ol className="sf-steps">
           <Step num="1" title="Review" time="5 min" action="Open Review" testId="sf-open-review" onAction={() => onGo('review')}>

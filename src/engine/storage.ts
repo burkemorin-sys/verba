@@ -2,6 +2,8 @@ import {
   AppSettings,
   CEFRLevel,
   DeckCard,
+  FoundationsProgress,
+  FoundationsStatus,
   FSRSCardRecord,
   LanguageId,
   LanguagePack,
@@ -65,7 +67,8 @@ export function loadState(): PersistedState {
         languages: {},
         voiceByDialect: {},
       studentGender: 'male',
-      dismissedVoiceNotices: []
+      dismissedVoiceNotices: [],
+        foundations: {}
       };
     }
     const parsed = JSON.parse(raw) as PersistedState;
@@ -76,7 +79,8 @@ export function loadState(): PersistedState {
       languages: parsed.languages || {},
       voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
       studentGender: parsed.studentGender === 'female' ? 'female' : 'male',
-      dismissedVoiceNotices: Array.isArray(parsed.dismissedVoiceNotices) ? parsed.dismissedVoiceNotices.filter((k) => typeof k === 'string') : []
+      dismissedVoiceNotices: Array.isArray(parsed.dismissedVoiceNotices) ? parsed.dismissedVoiceNotices.filter((k) => typeof k === 'string') : [],
+      foundations: sanitizeFoundationsMap(parsed.foundations)
     };
   } catch {
     return {
@@ -86,7 +90,8 @@ export function loadState(): PersistedState {
       languages: {},
       voiceByDialect: {},
       studentGender: 'male',
-      dismissedVoiceNotices: []
+      dismissedVoiceNotices: [],
+      foundations: {}
     };
   }
 }
@@ -202,9 +207,76 @@ export function parseImportedState(raw: string): PersistedState | null {
       languages: parsed.languages,
       voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
       studentGender: parsed.studentGender === 'female' ? 'female' : 'male',
-      dismissedVoiceNotices: Array.isArray(parsed.dismissedVoiceNotices) ? parsed.dismissedVoiceNotices.filter((k) => typeof k === 'string') : []
+      dismissedVoiceNotices: Array.isArray(parsed.dismissedVoiceNotices) ? parsed.dismissedVoiceNotices.filter((k) => typeof k === 'string') : [],
+      foundations: sanitizeFoundationsMap(parsed.foundations)
     };
   } catch {
     return null;
   }
+}
+
+
+const FOUNDATIONS_LANGS: LanguageId[] = ['es', 'pt', 'de'];
+
+export function supportsFoundations(langId: LanguageId): boolean {
+  return FOUNDATIONS_LANGS.includes(langId);
+}
+
+function sanitizeFoundationsEntry(raw: unknown): FoundationsProgress | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const validStatuses: FoundationsStatus[] = ['active', 'summary', 'completed', 'skipped'];
+  const status: FoundationsStatus = validStatuses.includes(r.status as FoundationsStatus)
+    ? (r.status as FoundationsStatus)
+    : 'active';
+  const completedDays = Array.isArray(r.completedDays)
+    ? Array.from(new Set(r.completedDays.filter((n): n is number => typeof n === 'number' && n >= 1 && n <= 7))).sort((a, b) => a - b)
+    : [];
+  const currentDay = typeof r.currentDay === 'number' && r.currentDay >= 1 && r.currentDay <= 7
+    ? Math.floor(r.currentDay)
+    : 1;
+  return { status, completedDays, currentDay };
+}
+
+export function sanitizeFoundationsMap(raw: unknown): Partial<Record<LanguageId, FoundationsProgress>> {
+  const out: Partial<Record<LanguageId, FoundationsProgress>> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const lang of FOUNDATIONS_LANGS) {
+    const entry = sanitizeFoundationsEntry((raw as Record<string, unknown>)[lang]);
+    if (entry) out[lang] = entry;
+  }
+  return out;
+}
+
+export function hasExistingLanguageProgress(progress: LanguageProgress): boolean {
+  return (
+    progress.completedLessons.length > 0 ||
+    progress.totalReviews > 0 ||
+    Object.keys(progress.fsrs || {}).length > 0 ||
+    progress.readStories.length > 0 ||
+    progress.completedRoleplays.length > 0 ||
+    progress.dailyLog.some((d) => d.items > 0)
+  );
+}
+
+/**
+ * Resolves the effective Foundations state for a language.
+ * - FR / ZH: returns null (stays on regular 4 daily tasks).
+ * - ES / PT / DE with saved entry: returns saved entry.
+ * - ES / PT / DE without saved entry:
+ *     - Existing user with prior progress -> defaults to 'completed' (never forces backward).
+ *     - Fresh language -> defaults to 'active' on Day 1.
+ */
+export function resolveFoundations(
+  state: PersistedState,
+  progress: LanguageProgress,
+  langId: LanguageId
+): FoundationsProgress | null {
+  if (!supportsFoundations(langId)) return null;
+  const saved = state.foundations?.[langId];
+  if (saved) return saved;
+  if (hasExistingLanguageProgress(progress)) {
+    return { status: 'completed', completedDays: [], currentDay: 1 };
+  }
+  return { status: 'active', completedDays: [], currentDay: 1 };
 }

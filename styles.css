@@ -2588,3 +2588,457 @@ body,
 .vc-rule-table th:first-child, .vc-rule-table td:first-child { width: 28%; }
 .vc-form { white-space: nowrap; }
 .vc-cols-2 .vc-form { white-space: normal; }
+
+/* ==================== 7-Day Foundations Ramp-Up ==================== */
+.fd-card { gap: 12px; }
+.fd-title { font-size: 22px; line-height: 1.2; margin: 2px 0 0; }
+.fd-stepper {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.fd-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 2px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s, transform .1s;
+}
+.fd-step:active { transform: scale(0.96); }
+.fd-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.fd-step-label { font-size: 10.5px; letter-spacing: .01em; }
+.fd-step.done .fd-step-num {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.fd-step.done {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+  color: var(--text);
+}
+.fd-step.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.fd-step.active .fd-step-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.fd-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fd-part-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fd-part-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.fd-part-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  flex: none;
+}
+.fd-part-btn.active .fd-part-badge {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.fd-part-btn.done .fd-part-badge {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.fd-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.fd-word-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fd-word-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.fd-word-card:active { transform: scale(0.98); }
+.fd-word-card.heard {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-soft);
+}
+.fd-word-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.fd-word-target {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.fd-word-audio {
+  color: var(--accent);
+  flex: none;
+  display: inline-flex;
+}
+.fd-word-en {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+.fd-word-note {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-top: 2px;
+}
+
+.fd-extra-strip {
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fd-extra-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.fd-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fd-num-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fd-num-digit {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.fd-quiz-box {
+  padding: 13px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fd-quiz-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.fd-quiz-score {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ok);
+}
+.fd-quiz-prompt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fd-quiz-prompt-btn svg { color: var(--accent); flex: none; }
+.fd-verb-prompt {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.fd-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fd-quiz-opt {
+  padding: 11px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.fd-quiz-opt.correct {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, var(--surface));
+  color: var(--text);
+}
+.fd-quiz-opt.wrong {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface));
+  color: var(--text);
+}
+.fd-quiz-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fd-quiz-feedback {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.fd-chart-box {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fd-chart-head { display: flex; flex-direction: column; gap: 3px; }
+.fd-chart-title { margin: 0; font-size: 15.5px; font-weight: 700; color: var(--text); }
+.fd-chart-sub { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
+.fd-dialect-note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 6px 9px;
+  border-radius: 8px;
+  line-height: 1.35;
+}
+.fd-chart-tip {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.fd-day-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--border));
+  background: color-mix(in srgb, var(--ok) 11%, var(--surface));
+}
+.fd-day-done-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--ok);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.fd-skip-btn {
+  align-self: center;
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.fd-skip-btn:hover { color: var(--text); }
+
+/* Graduation Summary Card */
+.fd-summary-card { gap: 14px; }
+.fd-summary-lead {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.fd-trophy {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--ok);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.fd-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.fd-stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 10px 6px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.fd-stat-pill strong { font-size: 17px; color: var(--accent); line-height: 1.2; }
+.fd-stat-pill span { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+.fd-workflow-box {
+  padding: 14px 13px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fd-workflow-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--accent-text);
+}
+.fd-workflow-sub {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.fd-workflow-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.fd-workflow-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.fd-workflow-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+.fd-workflow-text { min-width: 0; }
+.fd-workflow-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.fd-workflow-detail { font-size: 12.5px; color: var(--text-muted); line-height: 1.35; margin-top: 1px; }

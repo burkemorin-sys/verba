@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DialectOption, LabDrillId, LanguagePack, LanguageProgress, Lesson } from '../types';
+import { AudioSpeed, DialectOption, FoundationsProgress, LabDrillId, LanguagePack, LanguageProgress, Lesson } from '../types';
 import { LabSubTab } from './LabView';
 import { computeStreak } from '../engine/storage';
 import {
@@ -14,6 +14,7 @@ import {
 } from '../engine/dailyPlan';
 import { IconCheck, IconChevronRight, IconPlay } from './Icons';
 import { IconCompass } from './StudyFlow';
+import { FoundationsView } from './FoundationsView';
 import { CourseProgressBar } from './CourseProgressBar';
 import { LanguageMascot } from './LanguageMascot';
 import { todayKey } from '../engine/text';
@@ -32,6 +33,13 @@ interface Props {
   onOpenPlacement: () => void;
   onOpenStudyFlow: () => void;
   onReplayCelebration?: () => void;
+  audioSpeed: AudioSpeed;
+  foundations: FoundationsProgress | null;
+  onSelectFoundationsDay: (day: number) => void;
+  onCompleteFoundationsDay: (day: number) => void;
+  onSkipFoundations: () => void;
+  onBeginDailySteps: () => void;
+  onOpenFoundations: () => void;
 }
 
 export const TodayView: React.FC<Props> = ({
@@ -44,7 +52,14 @@ export const TodayView: React.FC<Props> = ({
   onOpenLab,
   onOpenPlacement,
   onOpenStudyFlow,
-  onReplayCelebration
+  onReplayCelebration,
+  audioSpeed,
+  foundations,
+  onSelectFoundationsDay,
+  onCompleteFoundationsDay,
+  onSkipFoundations,
+  onBeginDailySteps,
+  onOpenFoundations
 }) => {
   const streak = computeStreak(progress);
   const plan = getTodayPlan(progress);
@@ -124,6 +139,21 @@ export const TodayView: React.FC<Props> = ({
         streak={streak}
       />
 
+      {foundations && (foundations.status === 'active' || foundations.status === 'summary') ? (
+        <FoundationsView
+          pack={pack}
+          dialect={dialect}
+          audioSpeed={audioSpeed}
+          foundations={foundations}
+          onSelectDay={onSelectFoundationsDay}
+          onCompleteDay={onCompleteFoundationsDay}
+          onSkip={onSkipFoundations}
+          onBeginDailySteps={onBeginDailySteps}
+          onRevisit={onOpenFoundations}
+          onOpenStudyFlow={onOpenStudyFlow}
+        />
+      ) : (
+      <>
       <section className="hero-card stack dp-card" aria-labelledby="daily-plan-title" data-testid="daily-plan">
         <div className="row-between" style={{ alignItems: 'flex-start', gap: 10 }}>
           <div style={{ minWidth: 0 }}>
@@ -189,6 +219,23 @@ export const TodayView: React.FC<Props> = ({
           ))}
         </ol>
       </section>
+
+      {/* Quick access to 7-Day Foundations for ES/PT/DE */}
+      {foundations && (foundations.status === 'completed' || foundations.status === 'skipped') && (
+        <div className="card-flat row-between" style={{ marginTop: 4, gap: 10 }} data-testid="today-foundations-card">
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 600, fontSize: 14.5 }}>7-Day Foundations</div>
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+              {foundations.completedDays.length >= 7
+                ? 'All 7 days complete · Replay core words & verb charts anytime.'
+                : 'Review ~140 essential beginner words & present-tense verb charts.'}
+            </div>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenFoundations} data-testid="open-foundations-btn">
+            {foundations.completedDays.length >= 7 ? 'Replay' : 'Open'}
+          </button>
+        </div>
+      )}
 
       {/* Placement check banner if not placed yet */}
       {!progress.placedLevel && (
@@ -316,6 +363,8 @@ export const TodayView: React.FC<Props> = ({
           </div>
         );
       })}
+      </>
+      )}
     </div>
   );
 };

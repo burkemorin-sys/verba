@@ -403,6 +403,14 @@ export interface AppSettings {
   soundEffects?: boolean;
 }
 
+export type FoundationsStatus = 'active' | 'summary' | 'completed' | 'skipped';
+
+export interface FoundationsProgress {
+  status: FoundationsStatus;
+  completedDays: number[];
+  currentDay: number;
+}
+
 export interface PersistedState {
   version: 1;
   activeLanguage: LanguageId;
@@ -414,4 +422,6 @@ export interface PersistedState {
   studentGender?: 'male' | 'female';
   /** Dismissed voice-download notices, keyed as 'dialectId:gender'. */
   dismissedVoiceNotices?: string[];
+  /** Per-language 7-day Foundations ramp-up state (ES, PT, DE). */
+  foundations?: Partial<Record<LanguageId, FoundationsProgress>>;
 }
