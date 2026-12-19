@@ -261,8 +261,6 @@ export function updateGameScores(
   const next: GameHighScores = {
     interceptBest: Math.max(prev.interceptBest ?? 0, patch.interceptBest ?? 0) || undefined,
     interceptBestWave: Math.max(prev.interceptBestWave ?? 0, patch.interceptBestWave ?? 0) || undefined,
-    towerBest: Math.max(prev.towerBest ?? 0, patch.towerBest ?? 0) || undefined,
-    towerBestWave: Math.max(prev.towerBestWave ?? 0, patch.towerBestWave ?? 0) || undefined
   };
   return { ...progress, gameScores: next };
 }

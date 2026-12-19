@@ -309,8 +309,6 @@ export interface GameVocabRecord {
 export interface GameHighScores {
   interceptBest?: number;
   interceptBestWave?: number;
-  towerBest?: number;
-  towerBestWave?: number;
 }
 
 export interface AppSettings {

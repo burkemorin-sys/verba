@@ -150,6 +150,7 @@ export const LabView: React.FC<Props> = ({
           onRecordGameAnswer={onRecordGameAnswer}
           onUpdateGameScores={onUpdateGameScores}
           onPlayingChange={setPlayingGame}
+          onExit={() => setSubTab(pack.conjugation.supported ? 'conjugation' : 'grammar')}
         />
       )}
 

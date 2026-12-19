@@ -222,25 +222,6 @@ export function playFortHit(): void {
   noiseBurst(c, 0.28, 340, 0.6, 0.18);
 }
 
-/** Crisp mechanical clink when placing a tower. */
-export function playTowerPlace(): void {
-  if (!enabled) return;
-  const c = audio();
-  if (!c) return;
-  tone(c, { freq: 480, dur: 0.09, gain: 0.09, type: 'triangle', attack: 0.003 });
-  tone(c, { freq: 720, at: 0.05, dur: 0.12, gain: 0.08, type: 'sine', attack: 0.004 });
-}
-
-/** Bright power-up triad when upgrading a tower. */
-export function playTowerUpgrade(): void {
-  if (!enabled) return;
-  const c = audio();
-  if (!c) return;
-  [523.25, 659.25, 880].forEach((f, i) => {
-    tone(c, { freq: f, at: i * 0.055, dur: 0.16, gain: 0.09, type: 'triangle', attack: 0.004 });
-  });
-}
-
 /** Sparkling 5-in-a-row Words Mastered chime! */
 export function playMasteredChime(): void {
   if (!enabled) return;
@@ -260,4 +241,60 @@ export function playWaveClear(): void {
   [440, 554.37, 659.25, 880].forEach((f, i) => {
     tone(c, { freq: f, at: i * 0.075, dur: i === 3 ? 0.45 : 0.18, gain: 0.09, type: 'triangle', attack: 0.005 });
   });
+}
+
+/** Punchier filtered-noise whoosh as an interceptor launches. */
+export function playInterceptorWhoosh(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  tone(c, { freq: 320, glideTo: 1400, dur: 0.16, gain: 0.07, type: 'sawtooth', attack: 0.004 });
+  noiseBurst(c, 0.2, 2600, 0.9, 0.11);
+  noiseBurst(c, 0.12, 900, 1.2, 0.06, 0.03);
+}
+
+/** Layered bass boom + crackle for a mid-air intercept. */
+export function playBigExplosion(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  tone(c, { freq: 160, glideTo: 38, dur: 0.38, gain: 0.22, type: 'sine', attack: 0.002 });
+  tone(c, { freq: 90, glideTo: 30, dur: 0.5, gain: 0.14, type: 'triangle', attack: 0.004 });
+  noiseBurst(c, 0.3, 900, 0.6, 0.18);
+  for (let i = 0; i < 5; i++) noiseBurst(c, 0.035, 3200 + i * 400, 2.5, 0.06, 0.05 + i * 0.045 + Math.random() * 0.02);
+}
+
+/** Rising combo chime; pitch climbs with the combo count. */
+export function playComboChime(comboCount: number): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  const step = PENTA[Math.min(Math.max(0, comboCount - 1), PENTA.length - 1)];
+  const f = 523.25 * Math.pow(2, step / 12);
+  tone(c, { freq: f, dur: 0.14, gain: 0.08, type: 'triangle', attack: 0.003 });
+  tone(c, { freq: f * 1.5, at: 0.06, dur: 0.2, gain: 0.06, type: 'sine', attack: 0.003 });
+}
+
+/** Shimmering shield-repair sweep on wave clear. */
+export function playRepairShimmer(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  [880, 1108.73, 1318.51, 1760, 2217.46].forEach((f, i) => {
+    tone(c, { freq: f, at: i * 0.05, dur: 0.35, gain: 0.05, type: 'sine', attack: 0.01 });
+  });
+  noiseBurst(c, 0.4, 5200, 3, 0.035);
+}
+
+/** Triumphant mastery fanfare for a 5-in-a-row word. */
+export function playMasteryFanfare(): void {
+  if (!enabled) return;
+  const c = audio();
+  if (!c) return;
+  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+  notes.forEach((f, i) => {
+    tone(c, { freq: f, at: i * 0.07, dur: i === notes.length - 1 ? 0.7 : 0.2, gain: 0.1, type: 'triangle', attack: 0.004 });
+    tone(c, { freq: f * 2, at: i * 0.07, dur: 0.14, gain: 0.025, type: 'sine' });
+  });
+  [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(c, { freq: f, at: 0.36, dur: 0.9, gain: 0.035, type: 'sine', attack: 0.04 }));
 }

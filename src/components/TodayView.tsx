@@ -233,7 +233,7 @@ export const TodayView: React.FC<Props> = ({
         <div style={{ flex: 1, textAlign: 'left' }}>
           <div className="bonus-arcade-title">Bonus Arcade · Play Anytime</div>
           <div className="bonus-arcade-sub">
-            Word Intercept &amp; Mascot Tower Defense · 5× in a row masters a word
+            Word Intercept · 5× in a row masters a word
           </div>
         </div>
         <IconChevronRight size={17} />
