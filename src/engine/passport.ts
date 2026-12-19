@@ -4,7 +4,7 @@ import { isMastered } from './fsrs';
 export type Landmark =
   | 'angel' | 'alcala' | 'machu' | 'obelisco' | 'sagrada' | 'plazaespana' | 'walls' | 'pyramid'
   | 'cristo' | 'belem' | 'bridge' | 'pelourinho' | 'skyline' | 'coast'
-  | 'brandenburg' | 'frauenkirche' | 'stephansdom' | 'alps' | 'castle' | 'harbour'
+  | 'brandenburg' | 'frauenkirche' | 'stephansdom' | 'alps' | 'castle' | 'harbour' | 'dom' | 'dresden'
   | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau'
   | 'greatwall' | 'pearl' | 'pagoda' | 'karst' | 'taipei101' | 'panda';
 
@@ -54,12 +54,14 @@ const PT: StampDef[] = [
 ];
 
 const DE: StampDef[] = [
-  { id: 'de-berlin', city: 'Berlin', landmarkName: 'Brandenburger Tor', landmark: 'brandenburg', ink: '#2C3E66', shape: 'octagon', angle: -4, note: 'The Brandenburg Gate, crowned by the Quadriga, is Germany\'s symbol of unity.', kind: 'lessons', target: 1 },
-  { id: 'de-munich', city: 'Munich', landmarkName: 'Frauenkirche', landmark: 'frauenkirche', ink: '#1F6F8B', shape: 'circle', angle: 5, note: 'The twin onion-domed towers of the Frauenkirche define Munich\'s skyline.', kind: 'level', level: 'A1' },
-  { id: 'de-vienna', city: 'Vienna', landmarkName: 'Stephansdom', landmark: 'stephansdom', ink: '#8E2A3C', shape: 'shield', angle: -6, note: 'St. Stephen\'s Cathedral\'s patterned tiled roof rises over Vienna\'s old town.', kind: 'words', target: 10 },
-  { id: 'de-zurich', city: 'Zurich', landmarkName: 'Swiss Alps', landmark: 'alps', ink: '#2F6B4F', shape: 'rounded', angle: 3, note: 'Zurich sits where the Limmat meets the lake, with the Alps lining the horizon.', kind: 'stories', target: 1 },
-  { id: 'de-neuschwanstein', city: 'Neuschwanstein', landmarkName: 'Fairy-tale Castle', landmark: 'castle', ink: '#6B3FA0', shape: 'scallop', angle: 7, note: 'King Ludwig II\'s romantic castle inspired countless fairy-tale palaces.', kind: 'lessons', target: 3 },
-  { id: 'de-hamburg', city: 'Hamburg', landmarkName: 'Speicherstadt Harbour', landmark: 'harbour', ink: '#B5651D', shape: 'circle', angle: -5, note: 'Hamburg\'s Speicherstadt is the world\'s largest historic warehouse district, laced with canals.', kind: 'streak', target: 7 }
+  { id: 'de-berlin', city: 'Berlin', landmarkName: 'Brandenburger Tor', landmark: 'brandenburg', ink: '#2C3E66', shape: 'octagon', angle: -5, note: 'The Brandenburg Gate, crowned by the Quadriga, is Germany\'s enduring symbol of unity.', kind: 'level', level: 'A1' },
+  { id: 'de-munich', city: 'Munich', landmarkName: 'Frauenkirche', landmark: 'frauenkirche', ink: '#1F6F8B', shape: 'circle', angle: 5, note: 'The twin onion-domed towers of the Frauenkirche define Munich\'s Bavarian skyline.', kind: 'level', level: 'A2' },
+  { id: 'de-hamburg', city: 'Hamburg', landmarkName: 'Speicherstadt Harbour', landmark: 'harbour', ink: '#B5651D', shape: 'shield', angle: -4, note: 'Hamburg\'s Speicherstadt is the world\'s largest historic warehouse district, laced with canals.', kind: 'level', level: 'B1' },
+  { id: 'de-vienna', city: 'Vienna', landmarkName: 'Stephansdom', landmark: 'stephansdom', ink: '#8E2A3C', shape: 'rounded', angle: 6, note: 'St. Stephen\'s Cathedral\'s patterned tiled roof rises over Vienna\'s historic old town.', kind: 'level', level: 'B2' },
+  { id: 'de-zurich', city: 'Zurich', landmarkName: 'Swiss Alps', landmark: 'alps', ink: '#2F6B4F', shape: 'scallop', angle: -6, note: 'Zurich sits where the Limmat meets the lake, with snow-dusted Alpine peaks on the horizon.', kind: 'level', level: 'C1' },
+  { id: 'de-dresden', city: 'Dresden', landmarkName: 'Frauenkirche Dresden', landmark: 'dresden', ink: '#C0562A', shape: 'circle', angle: 4, note: 'Dresden\'s baroque sandstone dome rises gracefully above the Elbe as a monument of renewal.', kind: 'level', level: 'C2' },
+  { id: 'de-cologne', city: 'Cologne', landmarkName: 'Kölner Dom', landmark: 'dom', ink: '#6B3FA0', shape: 'octagon', angle: -7, note: 'Cologne Cathedral\'s twin Gothic spires have watched over the Rhine for centuries.', kind: 'words', target: 100 },
+  { id: 'de-heidelberg', city: 'Heidelberg', landmarkName: 'Heidelberg Castle', landmark: 'castle', ink: '#1F7A8C', shape: 'rounded', angle: 3, note: 'Red sandstone castle ruins overlook the Neckar and Germany\'s oldest university town.', kind: 'streak', target: 7 }
 ];
 
 const FR: StampDef[] = [
