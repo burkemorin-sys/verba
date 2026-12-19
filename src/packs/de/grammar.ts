@@ -1,3 +1,4 @@
+import { expandGermanGrammarDrills } from './grammarExtra';
 import { ConjugationConfig, GrammarDrillModule, VerbEntry } from '../../types';
 
 const VERBS: VerbEntry[] = [
@@ -294,7 +295,7 @@ export const germanConjugation: ConjugationConfig = {
   verbs: VERBS
 };
 
-export const germanGrammarDrills: GrammarDrillModule[] = [
+export const germanGrammarDrills: GrammarDrillModule[] = expandGermanGrammarDrills([
   {
     id: 'de-gd-cases',
     title: 'Der, Die, Das & Accusative',
@@ -496,4 +497,4 @@ export const germanGrammarDrills: GrammarDrillModule[] = [
       { id: 'dq-f6', prompt: 'Select the accurate participial phrase: "Die ___ Reformen zeigen erste Wirkung."', options: ['vor zwei Jahren eingeleiteten', 'vor zwei Jahren einleitenden', 'eingeleiteten vor zwei Jahren', 'vor zwei Jahren eingeleitet'], correctIndex: 0, explanation: 'Completed passive modifier: article + modifiers + Partizip II with weak plural ending -en.' }
     ]
   }
-];
+]);

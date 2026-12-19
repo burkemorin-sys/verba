@@ -1,3 +1,4 @@
+import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { portugueseMeta, portuguesePlacement } from './meta';
 import { portugueseCurriculum } from './curriculum';
@@ -9,7 +10,7 @@ import { portugueseRoleplays, portugueseShadowing } from './roleplays';
 export const portuguesePack: LanguagePack = {
   meta: portugueseMeta,
   placement: portuguesePlacement,
-  curriculum: portugueseCurriculum,
+  curriculum: enrichCurriculumExercises(portugueseCurriculum, portugueseDeck, 'pt-BR'),
   deck: portugueseDeck,
   stories: portugueseStories,
   conjugation: portugueseConjugation,

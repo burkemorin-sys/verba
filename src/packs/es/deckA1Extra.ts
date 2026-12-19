@@ -237,5 +237,16 @@ export const RAW_A1_EXTRA: RawCard[] = [
   ['es-a1-212', 'A1', 'top-500', 'Me interesa mucho la historia de América Latina.', 'Me interesa', 'I am very interested in the history of Latin America.', 'Interesar works like gustar: me interesa / me interesan.', 'Gustar'],
   ['es-a1-213', 'A1', 'top-500', 'Nos importa mucho dormir bien antes de un turno largo.', 'Nos importa', 'Sleeping well before a long shift matters a lot to us.', 'Importar works like gustar: me/nos importa.', 'Gustar'],
   ['es-a1-214', 'A1', 'top-500', 'Me falta una página para terminar este capítulo.', 'Me falta', 'I have one page left to finish this chapter.', 'Faltar works like gustar: me falta = I am missing / have left.', 'Gustar'],
-  ['es-a1-215', 'A1', 'top-500', 'Paso a paso, cada día entiendo más español.', 'Paso a paso', 'Step by step, every day I understand more Spanish.', 'Paso a paso = step by step.', 'Everyday']
+  ['es-a1-215', 'A1', 'top-500', 'Paso a paso, cada día entiendo más español.', 'Paso a paso', 'Step by step, every day I understand more Spanish.', 'Paso a paso = step by step.', 'Everyday'],
+  // ---- Wave 2: Essential A1 Survival Vocabulary ----
+  ['es-a1-216', 'A1', 'top-500', 'Mi papá prepara el desayuno los domingos.', 'papá', 'My dad makes breakfast on Sundays.', 'Papá = dad (informal); padre = father.', 'Family'],
+  ['es-a1-217', 'A1', 'top-500', 'Nuestra hija menor estudia música en la escuela.', 'hija', 'Our youngest daughter studies music at school.', 'Hija = daughter; hijo = son.', 'Family'],
+  ['es-a1-218', 'A1', 'top-500', 'Me duele la pierna derecha después de correr.', 'pierna', 'My right leg hurts after running.', 'La pierna = leg; el brazo = arm.', 'Body & Health'],
+  ['es-a1-219', 'A1', 'top-500', 'Mi hermano está enfermo y descansa en casa hoy.', 'enfermo', 'My brother is sick and is resting at home today.', 'Estar enfermo/a = to be sick (temporary state uses estar).', 'Body & Health'],
+  ['es-a1-220', 'A1', 'top-500', 'Elena está enferma con fiebre y toma té caliente.', 'enferma', 'Elena is sick with a fever and drinks hot tea.', 'Adjectives agree in gender: enfermo (m.) / enferma (f.).', 'Body & Health'],
+  ['es-a1-221', 'A1', 'top-500', 'El viaje en tren dura cuarenta minutos exactos.', 'cuarenta', 'The train ride lasts exactly forty minutes.', 'Cuarenta = 40; treinta = 30; cincuenta = 50.', 'Numbers'],
+  ['es-a1-222', 'A1', 'top-500', 'En febrero todavía hace frío en las montañas.', 'febrero', 'In February it is still cold in the mountains.', 'Months are lowercase in Spanish: enero, febrero, marzo.', 'Calendar'],
+  ['es-a1-223', 'A1', 'top-500', 'La lluvia golpea suavemente el techo de la casa.', 'techo', 'The rain gently taps on the roof of the house.', 'El techo = roof / ceiling.', 'Home'],
+  ['es-a1-224', 'A1', 'top-500', 'No es malo cometer errores cuando practicas todos los días.', 'malo', 'It is not bad to make mistakes when you practice every day.', 'Malo (m.) / mala (f.) = bad; shortens to mal before a masc. singular noun.', 'Adjectives'],
+  ['es-a1-225', 'A1', 'top-500', 'Esa fue una mala idea; mejor tomamos otro camino.', 'mala', 'That was a bad idea; we had better take another route.', 'Malo (m.) / mala (f.) = bad.', 'Adjectives']
 ];

@@ -1,3 +1,4 @@
+import { applyPortugueseDialectEnrichment } from './dialectEnrich';
 import { DeckCard, DialectText } from '../../types';
 import { ptDeckA1Extra } from './deckA1Extra';
 import { ptDeckA2Extra } from './deckA2Extra';
@@ -55,7 +56,7 @@ const ptDeckCoreA1: DeckCard[] = mapPtDeck('A1', 'top-500', [
   ['pt-20', 'Espero que você tenha um ótimo dia.', 'tenha', 'I hope you have a great day.', 'Subjunctive after esperar que.', 'Subjunctive']
 ]);
 
-export const portugueseDeck: DeckCard[] = [
+export const portugueseDeck: DeckCard[] = applyPortugueseDialectEnrichment([
   ...ptDeckCoreA1,
   ...ptDeckA1Extra,
   ...ptDeckA2Extra,
@@ -63,4 +64,4 @@ export const portugueseDeck: DeckCard[] = [
   ...ptDeckB2Extra,
   ...ptDeckC1Extra,
   ...ptDeckC2Extra
-];
+]);

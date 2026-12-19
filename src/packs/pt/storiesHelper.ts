@@ -1,4 +1,4 @@
-import { CEFRLevel, Story, StorySentence, StoryToken } from '../../types';
+import { CEFRLevel, DialectText, Story, StorySentence, StoryToken } from '../../types';
 
 export interface PtLexEntry {
   lemma: string;
@@ -197,6 +197,7 @@ export const PORTUGUESE_CORE_LEX: Record<string, PtLexEntry> = {
   'padaria': { lemma: 'padaria', pos: 'n. (f.)', en: 'bakery' },
   'tomar': { lemma: 'tomar', pos: 'v.', en: 'to drink / take / have' },
   'cafezinho': { lemma: 'café', pos: 'n. (m.)', en: 'small espresso coffee (BR)' },
+  'bananas': { lemma: 'banana', pos: 'n. (f.)', en: 'bananas' },
   'pão': { lemma: 'pão', pos: 'n. (m.)', en: 'bread' },
   'queijo': { lemma: 'queijo', pos: 'n. (m.)', en: 'cheese' },
   'calmo': { lemma: 'calmo', pos: 'adj.', en: 'calm' },
@@ -224,15 +225,19 @@ export function makePtStory(
   subtitle: string,
   category: string,
   readingMin: number,
-  lines: [string, string][],
+  lines: ([DialectText, string] | [DialectText, string, string])[],
   lex: Record<string, PtLexEntry> = {}
 ): Story {
-  const sentences: StorySentence[] = lines.map(([text, english], i) => ({
-    id: `${id}-s${i + 1}`,
-    text,
-    english,
-    tokens: tokPt(text, lex)
-  }));
+  const sentences: StorySentence[] = lines.map(([text, english, dialectNote], i) => {
+    const baseText = typeof text === 'string' ? text : (text['pt-BR'] ?? Object.values(text)[0] ?? '');
+    return {
+      id: `${id}-s${i + 1}`,
+      text,
+      english,
+      tokens: tokPt(baseText, lex),
+      ...(dialectNote ? { dialectNote } : {})
+    };
+  });
   return { id, level, title, subtitle, category, readingMin, sentences };
 }
 

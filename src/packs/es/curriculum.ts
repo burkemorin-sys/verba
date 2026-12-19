@@ -9,33 +9,38 @@ export const spanishCurriculum: Lesson[] = [
     unit: 'Unit 1 · Foundations',
     level: 'A1',
     title: 'Essentials & First Conversations',
-    subtitle: 'Greetings, polite requests, and Latin America vs. Spain basics',
-    durationMin: 6,
+    subtitle: 'Friendly greetings, introductions, and simple polite phrases',
+    durationMin: 5,
     concepts: [
       {
-        heading: 'Warm Greetings & Politeness',
+        heading: 'Your First Warm Greetings',
         body: {
-          'es-419': 'Spanish greetings shift smoothly with the time of day: buenos días (morning), buenas tardes (afternoon), buenas noches (evening). In Latin America, "mucho gusto" and "con permiso" are everyday social glue.',
-          'es-ES': 'Spanish greetings shift with the time of day: buenos días (morning), buenas tardes (afternoon), buenas noches (evening). In Spain, "¿qué tal?" and "encantado/a" are the default warm openers.'
+          'es-419': 'Start with four effortless words you will hear everywhere: hola (hello), buenos días (good morning), buenas tardes (good afternoon), and buenas noches (good evening). Add "por favor" and "gracias" and you are already speaking polite Spanish.',
+          'es-ES': 'Start with four effortless words you will hear across Spain: hola (hello), buenos días (good morning), buenas tardes (good afternoon), and buenas noches (good evening). "¿Qué tal?" is the friendliest everyday "How is it going?".'
         },
         tip: {
-          'es-419': 'In Latin America, plural "you" is always ustedes—formal and informal alike.',
-          'es-ES': 'In Spain, plural informal "you" is vosotros (¿cómo estáis?), while ustedes is formal.'
+          'es-419': 'In Latin America, plural "you" is always ustedes (¿cómo están ustedes?).',
+          'es-ES': 'In Spain, informal plural "you" is vosotros (¿cómo estáis?), while ustedes is formal.'
         },
         examples: [
           {
-            target: { 'es-419': 'Buenos días, ¿cómo están ustedes?', 'es-ES': 'Buenos días, ¿cómo estáis vosotros?' },
-            english: 'Good morning, how are you all?',
-            note: { 'es-419': 'LatAm uses ustedes', 'es-ES': 'Spain uses vosotros among friends/family' }
+            target: 'Hola, buenos días. Me llamo Ana.',
+            english: 'Hello, good morning. My name is Ana.'
           },
           {
-            target: { 'es-419': 'Quisiera un jugo de naranja, por favor.', 'es-ES': 'Me pones un zumo de naranja, por favor.' },
-            english: 'I would like an orange juice, please.',
+            target: 'Mucho gusto. ¿Cómo estás?',
+            english: 'Nice to meet you. How are you?',
+            note: 'Friendly everyday opener with one person.'
+          },
+          {
+            target: { 'es-419': 'Un jugo de naranja, por favor. ¡Gracias!', 'es-ES': 'Un zumo de naranja, por favor. ¡Gracias!' },
+            english: 'An orange juice, please. Thank you!',
             note: { 'es-419': 'jugo = juice (LatAm)', 'es-ES': 'zumo = juice (Spain)' }
           },
           {
-            target: 'Mucho gusto, me llamo Ana.',
-            english: 'Nice to meet you, my name is Ana.'
+            target: { 'es-419': 'Buenas tardes, ¿cómo están ustedes?', 'es-ES': 'Buenas tardes, ¿cómo estáis vosotros?' },
+            english: 'Good afternoon, how are you all?',
+            note: { 'es-419': 'LatAm uses ustedes', 'es-ES': 'Spain uses vosotros among friends/family' }
           }
         ]
       }
@@ -62,9 +67,17 @@ export const spanishCurriculum: Lesson[] = [
           'es-419': 'How do you ask a group of friends "How are you all?" in Latin America?',
           'es-ES': 'How do you ask a group of friends "How are you all?" in Spain?'
         },
-        options: ['¿Cómo estás?', '¿Cómo están ustedes?', '¿Cómo estáis vosotros?', '¿Cómo somos?'],
+        options: [
+          '¿Cómo estás?',
+          { 'es-419': '¿Cómo están ustedes?', 'es-ES': '¿Cómo estáis vosotros?' },
+          { 'es-419': '¿Cómo estáis vosotros?', 'es-ES': '¿Cómo están ellos?' },
+          '¿Cómo somos?'
+        ],
         correctIndex: 1,
-        explanation: 'Ustedes is universal across Latin America; in Spain vosotros (¿cómo estáis?) is used with friends.'
+        explanation: {
+          'es-419': 'Ustedes (¿cómo están ustedes?) is universal across Latin America.',
+          'es-ES': 'In Spain, vosotros (¿cómo estáis vosotros?) is used with friends and family.'
+        }
       }
     ]
   },
@@ -180,7 +193,12 @@ export const spanishCurriculum: Lesson[] = [
         examples: [
           { target: 'Tengo frío y quiero un té caliente.', english: 'I am cold and I want a hot tea.', note: 'Tener expresses hunger, thirst, cold, heat, and age.' },
           { target: 'Voy a trabajar mañana por la mañana.', english: 'I am going to work tomorrow morning.' },
-          { target: '¿Puedes ayudarme un momento?', english: 'Can you help me a moment?' }
+          { target: '¿Puedes ayudarme un momento?', english: 'Can you help me a moment?' },
+          {
+            target: { 'es-419': 'Quisiera un café con leche, por favor.', 'es-ES': 'Quisiera un café con leche, por favor.' },
+            english: 'I would like a coffee with milk, please.',
+            note: 'Polite form of querer — sounds warm and courteous at cafés and restaurants.'
+          }
         ]
       }
     ],

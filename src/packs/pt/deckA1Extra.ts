@@ -1841,7 +1841,16 @@ const ROWS: PtDeckTuple[] = [
     "Congratulations on your progress in Portuguese!",
     "Progresso = progress.",
     "Everyday"
-  ]
+  ],
+  ["pt-a1-251", "Levante o braço direito devagar, por favor.", "braço", "Raise your right arm slowly, please.", "O braço = arm.", "Body & Health"],
+  ["pt-a1-252", "Minha perna esquerda dói depois da corrida.", "perna", "My left leg hurts after the run.", "A perna = leg.", "Body & Health"],
+  ["pt-a1-253", "O médico pediu para abrir a boca devagar.", "boca", "The doctor asked to open the mouth slowly.", "A boca = mouth.", "Body & Health"],
+  ["pt-a1-254", "Estou com dor de estômago hoje de manhã.", "estômago", "I have a stomachache this morning.", "O estômago = stomach.", "Body & Health"],
+  ["pt-a1-255", "Meu irmão está doente e vai descansar em casa.", "doente", "My brother is sick and is going to rest at home.", "Estar doente = to be sick (invariable for m./f.).", "Body & Health"],
+  ["pt-a1-256", "Depois de um dia longo, só quero ir para a cama.", "cama", "After a long day, I just want to go to bed.", "A cama = bed.", "Home"],
+  ["pt-a1-257", "O tempo está muito ruim hoje, com chuva forte.", "ruim", "The weather is very bad today, with heavy rain.", "Ruim = bad (common in BR; mau/má also used in PT).", "Adjectives"],
+  ["pt-a1-258", "Com prática diária, português fica cada vez mais fácil.", "fácil", "With daily practice, Portuguese gets easier and easier.", "Fácil = easy; difícil = difficult.", "Adjectives"],
+  ["pt-a1-259", "Nossa reunião começa exatamente às onze horas.", "onze", "Our meeting starts at exactly eleven o’clock.", "Onze = eleven.", "Numbers"]
 ];
 
 export const ptDeckA1Extra: DeckCard[] = mapPtDeck('A1', 'top-500', ROWS);

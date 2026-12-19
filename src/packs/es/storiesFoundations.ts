@@ -542,6 +542,7 @@ export const FOUNDATIONS_LEX: Record<string, LexEntry> = {
   'fuente': { lemma: 'fuente', pos: 'n. (f.)', en: 'fountain' },
   'atardecer': { lemma: 'atardecer', pos: 'n. (m.)', en: 'sunset' },
   'estrellas': { lemma: 'estrella', pos: 'n. (f.)', en: 'stars' },
+  'azules': { lemma: 'azul', pos: 'adj.', en: 'blue (pl.)' },
   'azul': { lemma: 'azul', pos: 'adj.', en: 'blue' },
   'verde': { lemma: 'verde', pos: 'adj.', en: 'green' },
   'verdes': { lemma: 'verde', pos: 'adj.', en: 'green (pl.)' },
@@ -759,14 +760,14 @@ export const spanishA1ExtraStories: Story[] = [
     title: 'Una tarde en el parque',
     subtitle: 'Spring weather, dogs playing, and relaxing by the lake',
     category: 'Everyday Life',
-    readingMin: 2,
+    readingMin: 1,
     sentences: [
-      sf('pk1', 'Hoy es sábado de primavera y hace un día soleado y muy agradable.', 'Today is a spring Saturday and it is a sunny, very pleasant day.'),
-      sf('pk2', 'Elena camina por el parque con su perro pequeño y lleva una chaqueta ligera.', 'Elena walks through the park with her small dog and wears a light jacket.'),
-      sf('pk3', 'Cerca del lago hay árboles altos, flores de color azul y muchos pájaros que cantan.', 'Near the lake there are tall trees, blue flowers, and many birds singing.'),
-      sf('pk4', 'Unos niños juegan con una pelota verde mientras sus padres hablan en un banco.', 'Some children play with a green ball while their parents talk on a bench.'),
-      sf('pk5', 'Elena compra un agua fresca y un café caliente en la cafetería de la esquina.', 'Elena buys a cool water and a hot coffee at the corner café.'),
-      sf('pk6', 'Ella lee su novela favorita durante media hora y se siente muy tranquila y feliz.', 'She reads her favorite novel for half an hour and feels very calm and happy.')
+      sf('pk1', 'Hoy es sábado y hace un día soleado.', 'Today is Saturday and it is a sunny day.'),
+      sf('pk2', 'Elena camina por el parque con su perro pequeño.', 'Elena walks through the park with her small dog.'),
+      sf('pk3', 'Cerca del lago hay árboles altos y flores azules.', 'Near the lake there are tall trees and blue flowers.'),
+      sf('pk4', 'Unos niños juegan con una pelota verde.', 'Some children play with a green ball.'),
+      sf('pk5', 'Elena compra agua fresca y un café caliente.', 'Elena buys cool water and a hot coffee.'),
+      sf('pk6', 'Ella lee un libro y está muy feliz.', 'She reads a book and is very happy.')
     ]
   },
   {
@@ -795,7 +796,7 @@ export const spanishA1ExtraStories: Story[] = [
     sentences: [
       sf('cn1', 'El viernes por la noche Lucía y Mateo van a un restaurante nuevo en su barrio.', 'On Friday night Lucía and Mateo go to a new restaurant in their neighborhood.'),
       sf('cn2', 'El lugar es bonito, tranquilo y tiene una mesa libre junto a la ventana.', 'The place is pretty, quiet, and has a free table next to the window.'),
-      sf('cn3', 'El mesero llega rápido, saluda con alegría y muestra el menú de la noche.', 'The waiter arrives quickly, greets them cheerfully, and shows the evening menu.'),
+      sf('cn3', { 'es-419': 'El mesero llega rápido, saluda con alegría y muestra el menú de la noche.', 'es-ES': 'El camarero llega rápido, saluda con alegría y muestra la carta de la noche.' }, 'The waiter arrives quickly, greets them cheerfully, and shows the evening menu.', undefined, 'LatAm: mesero / menú · Spain: camarero / carta'),
       sf('cn4', 'Lucía pide sopa caliente y pescado fresco con ensalada verde.', 'Lucía orders hot soup and fresh fish with green salad.'),
       sf('cn5', 'Mateo prefiere arroz con verduras y un vaso de agua natural.', 'Mateo prefers rice with vegetables and a glass of still water.'),
       sf('cn6', 'Al final comparten un helado delicioso de postre y piden la cuenta por favor.', 'In the end they share a delicious ice cream for dessert and ask for the check, please.')

@@ -499,35 +499,35 @@ const baseStories: Story[] = [
     title: 'Un café por la mañana',
     subtitle: 'A quiet morning ritual at the corner café',
     category: 'Everyday Life',
-    readingMin: 2,
+    readingMin: 1,
     sentences: [
-      s('s1', 'Cada mañana voy a una pequeña cafetería en la esquina de mi barrio.', 'Every morning I go to a small coffee shop on the corner of my neighborhood.'),
-      s('s2', 'El lugar es muy tranquilo y siempre hay luz natural junto a la ventana.', 'The place is very quiet and there is always natural light by the window.'),
+      s('s1', 'Cada mañana voy a una pequeña cafetería.', 'Every morning I go to a small coffee shop.'),
+      s('s2', 'El lugar es tranquilo y tiene mucha luz.', 'The place is quiet and has lots of light.'),
       s(
         's3',
-        { 'es-419': '—Buenos días, quisiera un café con leche y un jugo de naranja, por favor.', 'es-ES': '—Buenos días, me pones un café con leche y un zumo de naranja, por favor.' },
-        '“Good morning, I would like a coffee with milk and an orange juice, please.”',
+        { 'es-419': '—Buenos días, quiero un café y un jugo, por favor.', 'es-ES': '—Buenos días, quiero un café y un zumo, por favor.' },
+        '“Good morning, I want a coffee and a juice, please.”',
         'Cliente',
-        'LatAm: quisiera / jugo · Spain: me pones / zumo'
+        'LatAm: jugo · Spain: zumo'
       ),
-      s('s4', '—¡Claro que sí! También tenemos pan dulce y tostada con tomate hoy.', '“Of course! We also have sweet bread and tomato toast today.”', 'Barista'),
-      s('s5', 'Me gusta sentarme cerca de la calle, leer un libro y escuchar el español de la gente.', 'I like sitting near the street, reading a book, and listening to people’s Spanish.'),
-      s('s6', 'Con un buen café caliente, el día siempre empieza mejor.', 'With a good hot coffee, the day always starts better.')
+      s('s4', '—¡Claro! Hoy también tenemos pan dulce.', '“Of course! Today we also have sweet bread.”', 'Barista'),
+      s('s5', 'Me siento junto a la ventana y leo un libro.', 'I sit by the window and read a book.'),
+      s('s6', 'Con un buen café caliente, el día empieza bien.', 'With a good hot coffee, the day starts well.')
     ]
   },
   {
     id: 'es-st-familia',
     level: 'A1',
     title: 'Los domingos en familia',
-    subtitle: 'Cooking, laughter, and two energetic dogs in the yard',
+    subtitle: 'Cooking, laughter, and two happy dogs in the yard',
     category: 'Family',
-    readingMin: 2,
+    readingMin: 1,
     sentences: [
-      s('f1', 'Los domingos toda mi familia come en la casa de mis padres.', 'On Sundays my whole family eats at my parents’ house.'),
-      s('f2', 'Mi madre prepara arroz con pollo y mi hermana hace una ensalada muy fresca.', 'My mother prepares rice with chicken and my sister makes a very fresh salad.'),
-      s('f3', 'En el jardín hay dos perros alegres que siempre quieren jugar con todos.', 'In the yard there are two cheerful dogs who always want to play with everyone.'),
-      s('f4', 'Mi abuela tiene ochenta años, pero todavía cocina mejor que nadie y cuenta historias increíbles.', 'My grandmother is eighty years old, yet she still cooks better than anyone and tells incredible stories.'),
-      s('f5', 'Después de comer, tomamos café juntos y escuchamos música suave toda la tarde.', 'After eating, we drink coffee together and listen to soft music all afternoon.')
+      s('f1', 'Los domingos mi familia come en casa.', 'On Sundays my family eats at home.'),
+      s('f2', 'Mi mamá prepara arroz con pollo y ensalada.', 'My mom prepares rice with chicken and salad.'),
+      s('f3', 'Mi papá y mi hija ponen la mesa.', 'My dad and my daughter set the table.'),
+      s('f4', 'En el jardín dos perros alegres juegan mucho.', 'In the yard two cheerful dogs play a lot.'),
+      s('f5', 'Después de comer, tomamos café juntos y escuchamos música.', 'After eating, we drink coffee together and listen to music.')
     ]
   },
   {
@@ -536,13 +536,13 @@ const baseStories: Story[] = [
     title: 'En el mercado del sábado',
     subtitle: 'Picking ripe fruit and chatting with a neighborhood vendor',
     category: 'Dialogue',
-    readingMin: 2,
+    readingMin: 1,
     sentences: [
-      s('m1', 'Los sábados temprano camino hasta el mercado para comprar frutas frescas.', 'Early on Saturdays I walk to the market to buy fresh fruit.'),
-      s('m2', '—Buenos días, ¿cuánto cuestan los mangos y las fresas hoy?', '“Good morning, how much do the mangoes and strawberries cost today?”', 'Tú'),
-      s('m3', '—Los mangos están muy maduros y dulces; un kilo cuesta cincuenta pesos.', '“The mangoes are very ripe and sweet; one kilo costs fifty pesos.”', 'Vendedora'),
-      s('m4', '—Perfecto, llevo un kilo de mangos, unas fresas y dos aguacates, por favor.', '“Perfect, I will take a kilo of mangoes, some strawberries, and two avocados, please.”', 'Tú'),
-      s('m5', 'La vendedora pone todo en mi bolsa con una gran sonrisa y me da las gracias.', 'The vendor puts everything in my bag with a big smile and thanks me.')
+      s('m1', 'Los sábados camino al mercado para comprar fruta.', 'On Saturdays I walk to the market to buy fruit.'),
+      s('m2', '—Buenos días, ¿cuánto cuestan los mangos hoy?', '“Good morning, how much do the mangoes cost today?”', 'Tú'),
+      s('m3', '—Están muy dulces; un kilo cuesta cuarenta pesos.', '“They are very sweet; one kilo costs forty pesos.”', 'Vendedora'),
+      s('m4', '—Perfecto, llevo un kilo y dos aguacates, por favor.', '“Perfect, I will take one kilo and two avocados, please.”', 'Tú'),
+      s('m5', 'La vendedora sonríe, pone todo en mi bolsa y da las gracias.', 'The vendor smiles, puts everything in my bag, and says thank you.')
     ]
   },
   {

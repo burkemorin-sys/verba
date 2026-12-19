@@ -391,8 +391,8 @@ export const ReaderView: React.FC<Props> = ({
             const active = speakingIdx === sIdx;
             const useDialectOverride = typeof sent.text !== 'string' && dialect.id !== pack.meta.defaultDialect;
             const displayTokens: StoryToken[] = useDialectOverride
-              ? (resolved.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]+/g) || []).map((part) => {
-                  const isWord = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+$/.test(part);
+              ? (resolved.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+|[^A-Za-zÀ-ÖØ-öø-ÿ\s]+/g) || []).map((part) => {
+                  const isWord = /^[A-Za-zÀ-ÖØ-öø-ÿ]+$/.test(part);
                   if (!isWord) return { text: part, punct: true };
                   const match = sent.tokens.find((t) => t.text.toLowerCase() === part.toLowerCase());
                   if (match) return { ...match, text: part };

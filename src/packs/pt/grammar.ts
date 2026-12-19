@@ -559,5 +559,34 @@ export const portugueseGrammarDrills: GrammarDrillModule[] = [
       { id: 'pc2_11', prompt: 'Paronym: "to grant / defer" vs. "to differ":', sentence: 'O juiz resolveu ___ o pedido liminar da defesa.', options: ['diferir', 'deferir', 'deteriorar', 'delatar'], correctIndex: 1, explanation: 'Deferir = grant/approve a request; diferir = differ or postpone.' },
       { id: 'pc2_12', prompt: 'Impersonal verb cumprir ("it falls to / one must"):', sentence: '___ aos gestores zelar pela integridade do acervo.', options: ['Cumpre', 'Cumprem', 'Cumpra-se', 'Cumprirá-se'], correctIndex: 0, explanation: 'Cumpre a alguém + infinitive is singular impersonal ("it is incumbent upon...").' }
     ]
+  },
+  {
+    id: 'pt-gd-ter-haver',
+    title: 'Ter vs. Haver (Existential & Auxiliary)',
+    subtitle: 'Master "there is / there are", elapsed time, and compound tenses across Brazil & Portugal',
+    level: 'B1',
+    cheatSheet: {
+      title: 'Ter vs. Haver — The Essential Rules',
+      points: [
+        'EXISTENTIAL ("there is / there are"): Always SINGULAR! Spoken Brazil uses "tem / tinha / teve" (Tem muita gente aqui). Formal writing & Portugal prefer "há / havia / houve" (Há muita gente aqui).',
+        'ELAPSED TIME ("ago / for"): Use impersonal "há" (Moro aqui há três anos = I have lived here for 3 years; Cheguei há duas horas = I arrived 2 hours ago). Never pluralize "há"!',
+        'COMPOUND TENSES (have + participle): Modern Portuguese uses TER as the main auxiliary (Eu tenho estudado, Ele tinha chegado), while HAVER (havia chegado) is elevated/literary.',
+        'HAVER DE + infinitive: Expresses determination or future certainty (Hei de voltar a Lisboa = I shall return to Lisbon).'
+      ]
+    },
+    questions: [
+      { id: 'pth1', prompt: 'Formal/standard existential ("There are many museums in Lisbon"):', sentence: '___ muitos museus interessantes em Lisboa.', options: ['Há', 'Hão', 'Existem há', 'Temos'], correctIndex: 0, explanation: 'Existential haver is impersonal and ALWAYS singular: há (even before a plural noun!).' },
+      { id: 'pth2', prompt: 'Elapsed time ("I have lived here for five years"):', sentence: 'Moro nesta cidade ___ cinco anos.', options: ['têm', 'há', 'hão', 'fazem'], correctIndex: 1, explanation: 'Impersonal "há + time" means "for / ago" and never takes a plural form.' },
+      { id: 'pth3', prompt: { 'pt-BR': 'Everyday spoken Brazilian existential ("Is there coffee left?"):', 'pt-PT': 'Everyday European Portuguese existential ("Is there coffee left?"):' }, sentence: { 'pt-BR': 'Ainda ___ café na garrafa?', 'pt-PT': 'Ainda ___ café na garrafa?' }, options: ['há / tem', 'hão', 'têm', 'somos'], correctIndex: 0, explanation: { 'pt-BR': 'In everyday Brazil, singular "tem" is universal (and "há" is standard in writing).', 'pt-PT': 'In Portugal, singular "há" is used in both speech and writing.' } },
+      { id: 'pth4', prompt: 'Past existential ("There was a big storm yesterday"):', sentence: 'Ontem ___ uma tempestade muito forte na costa.', options: ['houveram', 'houve', 'tinham', 'haviam'], correctIndex: 1, explanation: 'Preterite existential haver is always singular: houve.' },
+      { id: 'pth5', prompt: 'Imperfect existential ("There used to be a bakery on this corner"):', sentence: 'Antigamente ___ uma padaria excelente nesta esquina.', options: ['haviam', 'havia', 'houveram', 'tiveram'], correctIndex: 1, explanation: 'Imperfect existential haver stays singular: havia (spoken BR also uses tinha).' },
+      { id: 'pth6', prompt: 'Compound pluperfect auxiliary ("She had already left when I arrived"):', sentence: 'Ela já ___ saído quando eu cheguei.', options: ['tinha', 'há', 'houve', 'teve'], correctIndex: 0, explanation: 'Modern Portuguese uses ter (tinha / tinha + participle) as the standard compound-tense auxiliary.' },
+      { id: 'pth7', prompt: 'Present perfect continuous ("I have been studying Portuguese every day"):', sentence: 'Eu ___ estudado português todos os dias.', options: ['hei', 'tenho', 'há', 'houve'], correctIndex: 1, explanation: 'Ter + past participle (tenho estudado) expresses ongoing repeated action up to the present.' },
+      { id: 'pth8', prompt: 'Future existential ("There will be two concerts this weekend"):', sentence: '___ dois concertos no parque neste fim de semana.', options: ['Haverão', 'Haverá', 'Terão', 'Hão'], correctIndex: 1, explanation: 'Existential haver NEVER agrees with a plural noun: haverá dois concertos.' },
+      { id: 'pth9', prompt: 'Distinguish "há" (ago) vs. "a" (distance/future):', sentence: 'Ele chegou ___ vinte minutos e sai daqui ___ duas horas.', options: ['a / há', 'há / a', 'há / há', 'a / a'], correctIndex: 1, explanation: 'Use "há" for past elapsed time (20 minutes ago) and "a" for future time/distance (2 hours from now).' },
+      { id: 'pth10', prompt: 'Subjunctive existential ("I hope there are no delays"):', sentence: 'Espero que não ___ atrasos no voo de hoje.', options: ['hajam', 'haja', 'tenham', 'há'], correctIndex: 1, explanation: 'Even in the subjunctive, existential haver remains singular: que não haja atrasos.' },
+      { id: 'pth11', prompt: 'Possession vs. existence ("They have three children"):', sentence: 'Os meus vizinhos ___ três filhos muito simpáticos.', options: ['há', 'têm', 'tem', 'hão'], correctIndex: 1, explanation: 'Personal possession uses ter conjugated for the subject: eles têm (with circumflex accent!).' },
+      { id: 'pth12', prompt: 'Modal haver de ("We shall meet again soon"):', sentence: 'Nós ___ nos encontrar novamente em breve.', options: ['havemos de', 'há de', 'têm de', 'houve de'], correctIndex: 0, explanation: 'When haver de is an auxiliary (not existential), it conjugates normally: nós havemos de.' }
+    ]
   }
 ];

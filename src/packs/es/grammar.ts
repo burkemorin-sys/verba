@@ -585,5 +585,35 @@ export const spanishGrammarDrills: GrammarDrillModule[] = [
       { id: 'c2q11', prompt: 'Literary negation ("none whatsoever"):', sentence: 'No mostró duda ___ ante la junta médica.', options: ['alguna', 'ninguna', 'alguno', 'cualquier'], correctIndex: 0, explanation: 'Post-posed "alguno/alguna" after a noun in a negative sentence means "none whatsoever".' },
       { id: 'c2q12', prompt: 'Precision verb ("to underlie"):', sentence: '___ a este debate una cuestión ética profunda.', options: ['Subyace', 'Suscita', 'Matiza', 'Descarta'], correctIndex: 0, explanation: 'Subyacer a = to underlie.' }
     ]
+  },
+  {
+    id: 'es-gd-imperatives',
+    title: 'Imperatives (Commands — tú / usted / vosotros)',
+    subtitle: 'Give clear directions, friendly advice, and polite instructions',
+    level: 'B1',
+    cheatSheet: {
+      title: 'Spanish Command Forms at a Glance',
+      points: [
+        'Affirmative tú: usually the 3rd-person singular present (habla, come, vive). 8 irregulars: ven, di, sal, haz, ten, ve, pon, sé.',
+        'Negative tú: no + present subjunctive tú (no hables, no comas, no vayas).',
+        'Usted / Ustedes (formal & LatAm plural): present subjunctive (hable / hablen, coma / coman).',
+        'Affirmative vosotros (Spain): replace final -r of infinitive with -d (hablad, comed, vivid); negative vosotros uses subjunctive (no habléis).',
+        'Pronouns attach to affirmative commands (dime, siéntate) and precede negative commands (no me digas, no te sientes).'
+      ]
+    },
+    questions: [
+      { id: 'imp1', prompt: 'Affirmative tú command of hablar ("Speak slowly!"):', sentence: '___ más despacio, por favor.', options: ['Hables', 'Habla', 'Hable', 'Hablad'], correctIndex: 1, explanation: 'Regular affirmative tú commands match the él/ella present form: habla.' },
+      { id: 'imp2', prompt: 'Irregular affirmative tú command of hacer ("Do your homework!"):', sentence: '___ la tarea antes de cenar.', options: ['Hace', 'Hagas', 'Haz', 'Haga'], correctIndex: 2, explanation: 'Hacer has the short irregular tú command: haz (remember: ven, di, sal, haz, ten, ve, pon, sé).' },
+      { id: 'imp3', prompt: 'Negative tú command ("Don’t forget the keys!"):', sentence: 'No ___ las llaves en casa.', options: ['olvida', 'olvides', 'olvidas', 'olvidar'], correctIndex: 1, explanation: 'All negative commands use the present subjunctive: no olvides.' },
+      { id: 'imp4', prompt: 'Irregular affirmative tú command of poner ("Put the plate on the table!"):', sentence: '___ el plato sobre la mesa.', options: ['Pone', 'Ponga', 'Pon', 'Pongas'], correctIndex: 2, explanation: 'Poner has the irregular affirmative tú command: pon.' },
+      { id: 'imp5', prompt: 'Formal usted command ("Wait here a moment, please"):', sentence: '___ aquí un momento, por favor.', options: ['Espera', 'Espere', 'Esperas', 'Esperad'], correctIndex: 1, explanation: 'Formal usted commands always use the present subjunctive: espere.' },
+      { id: 'imp6', prompt: 'Pronoun placement with an affirmative tú command ("Tell me the truth"):', sentence: '___ la verdad ahora mismo.', options: ['Me di', 'Dime', 'Dígame', 'No dime'], correctIndex: 1, explanation: 'Object pronouns attach directly to the end of affirmative commands: di + me → dime.' },
+      { id: 'imp7', prompt: 'Pronoun placement with a negative tú command ("Don’t tell me that!"):', sentence: '¡No ___ eso!', options: ['dime', 'me di', 'me digas', 'digasme'], correctIndex: 2, explanation: 'In negative commands, pronouns go before the subjunctive verb: no me digas.' },
+      { id: 'imp8', prompt: { 'es-419': 'Plural command to friends in Latin America ("Come in and sit down!"):', 'es-ES': 'Plural command to friends in Spain ("Come in and sit down!"):' }, sentence: { 'es-419': '___ y siéntense, por favor.', 'es-ES': '___ y sentaos, por favor.' }, options: ['Entren / Entrad', 'Entra', 'Entras', 'Entrando'], correctIndex: 0, explanation: { 'es-419': 'Latin America uses ustedes (entren, siéntense) for all plural commands.', 'es-ES': 'Spain uses vosotros (entrad, sentaos) for informal plural commands.' } },
+      { id: 'imp9', prompt: 'Irregular affirmative tú command of venir ("Come here!"):', sentence: '___ acá un segundo.', options: ['Viene', 'Venga', 'Ven', 'Vengas'], correctIndex: 2, explanation: 'Venir has the short irregular affirmative tú command: ven.' },
+      { id: 'imp10', prompt: 'Negative tú command of ir ("Don’t go yet!"):', sentence: 'No te ___ todavía.', options: ['ve', 'vas', 'vayas', 'vaya'], correctIndex: 2, explanation: 'Negative tú of irse uses the subjunctive: no te vayas.' },
+      { id: 'imp11', prompt: 'Formal usted command of tener ("Be careful with the step!"):', sentence: '___ cuidado con el escalón.', options: ['Ten', 'Tiene', 'Tenga', 'Tengas'], correctIndex: 2, explanation: 'Formal usted command of tener is tenga (present subjunctive).' },
+      { id: 'imp12', prompt: 'Nosotros command ("Let’s go to the beach!"):', sentence: '¡___ a la playa este sábado!', options: ['Vamos', 'Vayamos', 'Id', 'Ve'], correctIndex: 0, explanation: 'For ir, affirmative "let’s go" uses ¡Vamos! (while negative is ¡No vayamos!).' }
+    ]
   }
 ];

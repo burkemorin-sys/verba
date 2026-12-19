@@ -1,3 +1,4 @@
+import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { germanMeta, germanPlacement } from './meta';
 import { germanCurriculum } from './curriculum';
@@ -9,7 +10,7 @@ import { germanRoleplays, germanShadowing } from './roleplays';
 export const germanPack: LanguagePack = {
   meta: germanMeta,
   placement: germanPlacement,
-  curriculum: germanCurriculum,
+  curriculum: enrichCurriculumExercises(germanCurriculum, germanDeck, 'de-DE'),
   deck: germanDeck,
   stories: germanStories,
   conjugation: germanConjugation,

@@ -1540,7 +1540,31 @@ const ROWS: [string, string, string, string, string][] = [
     "Learning together is simply much more fun!",
     "Spaß machen = to be fun.",
     "Everyday"
-  ]
+  ],
+  // ---- Wave 2: Essential A1 Survival Vocabulary ----
+  ["Mein rechter Arm tut nach dem Sport ein bisschen weh.", "Arm", "My right arm hurts a little after exercise.", "Der Arm = arm.", "Body & Health"],
+  ["Das linke Auge ist heute Morgen etwas rot.", "Auge", "The left eye is a bit red this morning.", "Das Auge (pl. die Augen) = eye.", "Body & Health"],
+  ["Ich habe heute Bauchschmerzen; mein Bauch tut weh.", "Bauch", "I have a stomachache today; my belly hurts.", "Der Bauch = belly / stomach.", "Body & Health"],
+  ["Der Schmerz im Rücken ist jetzt viel schwächer.", "Schmerz", "The pain in the back is much milder now.", "Der Schmerz (pl. die Schmerzen) = pain.", "Body & Health"],
+  ["Mein Kollege ist heute krank und bleibt im Bett.", "krank", "My colleague is sick today and is staying in bed.", "Krank = sick / ill.", "Body & Health"],
+  ["Wir essen zweimal pro Woche Fleisch oder Fisch.", "Fleisch", "We eat meat or fish twice a week.", "Das Fleisch = meat; der Fisch = fish.", "Food"],
+  ["Zum Abendessen mache ich gebratenes Hähnchen mit Reis.", "Hähnchen", "For dinner I am making roast chicken with rice.", "Das Hähnchen = chicken (food).", "Food"],
+  ["Am Freitag gibt es frischen Fisch mit Zitrone.", "Fisch", "On Friday there is fresh fish with lemon.", "Der Fisch = fish.", "Food"],
+  ["Um zwölf Uhr machen wir eine kurze Pause für das Mittagessen.", "Mittagessen", "At twelve o’clock we take a short break for lunch.", "Das Mittagessen = lunch.", "Food"],
+  ["Könnten wir bitte die Speisekarte sehen?", "Speisekarte", "Could we please see the menu?", "Die Speisekarte = menu.", "Food"],
+  ["Am Dienstag und am Mittwoch arbeite ich in der Klinik.", "Dienstag", "On Tuesday and on Wednesday I work at the clinic.", "Der Dienstag = Tuesday; der Mittwoch = Wednesday.", "Calendar"],
+  ["Der Termin ist am Mittwoch um zehn Uhr.", "Mittwoch", "The appointment is on Wednesday at ten o’clock.", "Am Mittwoch = on Wednesday.", "Calendar"],
+  ["Im Februar schneit es in den Bergen oft sehr stark.", "Februar", "In February it often snows very heavily in the mountains.", "Im Februar = in February.", "Calendar"],
+  ["Im März werden die Tage endlich wieder länger.", "März", "In March the days finally get longer again.", "Im März = in March.", "Calendar"],
+  ["Unser Urlaub in Österreich beginnt im September.", "September", "Our vacation in Austria begins in September.", "Im September = in September.", "Calendar"],
+  ["Das Obst auf dem Markt ist frisch und erstaunlich billig.", "billig", "The fruit at the market is fresh and surprisingly cheap.", "Billig = cheap; günstig = good value.", "Adjectives"],
+  ["Das Flugzeug landet pünktlich um achtzehn Uhr.", "Flugzeug", "The airplane lands on time at six p.m.", "Das Flugzeug = airplane.", "Travel"],
+  ["Draußen sind es heute null Grad — zieh eine warme Jacke an!", "null", "It is zero degrees outside today — put on a warm jacket!", "Null = zero.", "Numbers"],
+  ["Die Zugfahrt dauert genau vierzig Minuten.", "vierzig", "The train ride lasts exactly forty minutes.", "Vierzig = forty.", "Numbers"],
+  ["Dieses alte Buch hat über tausend Seiten.", "tausend", "This old book has over a thousand pages.", "Tausend = thousand.", "Numbers"],
+  ["Mein Onkel wohnt mit seiner Familie in Hamburg.", "Onkel", "My uncle lives with his family in Hamburg.", "Der Onkel = uncle; die Tante = aunt.", "Family"],
+  ["Ihr Ehemann kocht am Wochenende immer für alle.", "Ehemann", "Her husband always cooks for everyone on weekends.", "Der Ehemann = husband.", "Family"],
+  ["Seine Ehefrau arbeitet als Ärztin in Zürich.", "Ehefrau", "His wife works as a doctor in Zurich.", "Die Ehefrau = wife.", "Family"]
 ];
 
 export const germanA1ExtraDeck: DeckCard[] = ROWS.map(([sentence, clozeTarget, translation, literalNote, grammarTag], i) => ({

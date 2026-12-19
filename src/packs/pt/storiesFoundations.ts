@@ -4,7 +4,7 @@ import { makePtStory } from './storiesHelper';
 export const ptA1ExtraStories: Story[] = [
   makePtStory('pt-st-a1-2', 'A1', 'O Bonde de Lisboa', 'Riding yellow Tram 28 through Alfama', 'Travel', 2, [
     ['Hoje eu estou em Lisboa pela primeira vez.', 'Today I am in Lisbon for the first time.'],
-    ['De manhã pego o famoso bonde amarelo no centro.', 'In the morning I catch the famous yellow tram downtown.'],
+    [{ 'pt-BR': 'De manhã pego o famoso bonde amarelo no centro.', 'pt-PT': 'De manhã apanho o famoso elétrico amarelo no centro.' }, 'In the morning I catch the famous yellow tram downtown.', 'Brazil: pegar o bonde · Portugal: apanhar o elétrico'],
     ['O bonde sobe ruas estreitas e antigas.', 'The tram climbs narrow, old streets.'],
     ['Pela janela vejo casas coloridas e o rio Tejo.', 'Through the window I see colorful houses and the Tagus River.'],
     ['No fim do passeio compro um pastel de nata quente.', 'At the end of the ride I buy a warm custard tart.'],
@@ -40,7 +40,7 @@ export const ptA1ExtraStories: Story[] = [
   }),
   makePtStory('pt-st-a1-3', 'A1', 'A Feira de Domingo em São Paulo', 'Fruit, pastel & fresh sugarcane juice', 'Food', 2, [
     ['Aos domingos minha família vai à feira livre do bairro.', 'On Sundays my family goes to the neighborhood street market.'],
-    ['O vendedor oferece mangas doces, abacaxis e bananas frescas.', 'The vendor offers sweet mangoes, pineapples, and fresh bananas.'],
+    [{ 'pt-BR': 'O vendedor oferece mangas doces, abacaxis e bananas frescas.', 'pt-PT': 'O vendedor oferece mangas doces, ananases e bananas frescas.' }, 'The vendor offers sweet mangoes, pineapples, and fresh bananas.', 'Brazil: abacaxi · Portugal: ananás'],
     ['Minha mãe compra tomates, alface e cheiro-verde para o almoço.', 'My mother buys tomatoes, lettuce, and fresh herbs for lunch.'],
     ['Meu pai sempre pede um pastel de queijo bem crocante.', 'My father always orders a very crispy cheese pastel.'],
     ['Nós bebemos caldo de cana gelado com limão.', 'We drink ice-cold sugarcane juice with lime.'],
@@ -350,7 +350,7 @@ export const ptA2ExtraStories: Story[] = [
     ['A atendente foi muito simpática e pediu o meu comprovante de bagagem.', 'The agent was very kind and asked for my baggage claim tag.'],
     ['Ela verificou no sistema e disse que a mala tinha ficado na conexão.', 'She checked the system and said the suitcase had stayed behind at the connection.'],
     ['Preenchi o formulário com o endereço do meu hotel nos Jardins.', 'I filled out the form with my hotel\'s address in Jardins.'],
-    ['No dia seguinte, logo após o café da manhã, entregaram a mala intacta.', 'The next day, right after breakfast, they delivered the suitcase intact.']
+    [{ 'pt-BR': 'No dia seguinte, logo após o café da manhã, entregaram a mala intacta.', 'pt-PT': 'No dia seguinte, logo após o pequeno-almoço, entregaram a mala intacta.' }, 'The next day, right after breakfast, they delivered the suitcase intact.', 'Brazil: café da manhã · Portugal: pequeno-almoço']
   ], {
     'aeroporto': { lemma: 'aeroporto', pos: 'n. (m.)', en: 'airport' },
     'mala': { lemma: 'mala', pos: 'n. (f.)', en: 'suitcase' },
