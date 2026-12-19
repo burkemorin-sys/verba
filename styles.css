@@ -2403,3 +2403,188 @@ body,
   font-size: 20px;
   font-weight: 700;
 }
+
+/* ---------- Verb Rules & Charts (Lab → Conjugation) ---------- */
+.vc-mode-toggle {
+  display: flex;
+  width: 100%;
+}
+.vc-mode-toggle .seg-btn {
+  flex: 1;
+  text-align: center;
+}
+.vc-panel { gap: 12px; }
+.vc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.vc-title { font-size: 18px; margin: 0; line-height: 1.25; }
+.vc-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted); }
+.vc-dialect-note {
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  border-left: 3px solid var(--accent);
+}
+.vc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vc-pill {
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+.vc-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.vc-card { padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.vc-tense-title { font-size: 16px; margin: 0; }
+.vc-spoken {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--accent-text);
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vc-intro { margin: 0; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.vc-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.vc-table th, .vc-table td {
+  padding: 5px 3px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.vc-table thead th {
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 6px;
+}
+.vc-table .vc-person-h, .vc-table .vc-person { width: 27%; }
+.vc-cols-1 .vc-person-h, .vc-cols-1 .vc-person { width: 36%; }
+.vc-col-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.vc-col-model {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.vc-person {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+.vc-person-note {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+.vc-row-hi .vc-person { color: var(--accent-text); }
+.vc-row-hi td, .vc-row-hi th { background: var(--accent-soft); }
+.vc-form {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 2px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  border-radius: 6px;
+  line-height: 1.25;
+}
+.vc-form:active { background: var(--surface-2); }
+.vc-end {
+  color: var(--accent);
+  font-weight: 800;
+}
+.vc-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.vc-extra { margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border-strong); }
+.vc-extra-title { font-size: 13.5px; margin: 0 0 4px; }
+.vc-section-title { font-size: 16px; margin: 6px 0 0; }
+.vc-rules { display: flex; flex-direction: column; gap: 10px; }
+.vc-rule { padding: 14px 12px; display: flex; flex-direction: column; gap: 7px; }
+.vc-rule-title { font-size: 15px; margin: 0; }
+.vc-rule-body { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
+.vc-rule-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.vc-rule-table th, .vc-rule-table td {
+  padding: 5px 3px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.vc-rule-table th {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.vc-rule-table th:first-child, .vc-rule-table td:first-child { width: 30%; }
+.vc-rule-key { font-weight: 600; color: var(--text); font-size: 12px; }
+.vc-form-plain { font-weight: 600; }
+.vc-examples { display: flex; flex-direction: column; gap: 6px; }
+.vc-example {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+.vc-example-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.vc-example-text svg { color: var(--accent); flex: none; }
+.vc-example-note { font-size: 12px; color: var(--text-muted); padding-left: 19px; }
+.vc-rule-table td:not(:first-child), .vc-rule-table th:not(:first-child) { white-space: nowrap; }
+.vc-rule-table th:first-child, .vc-rule-table td:first-child { width: 28%; }
+.vc-form { white-space: nowrap; }
+.vc-cols-2 .vc-form { white-space: normal; }

@@ -17,6 +17,7 @@ import { getActiveWeakSpots } from '../engine/weakSpots';
 import { SpeedPill, SpokenFeedback } from './SpeechControls';
 import { WeakSpotsDrill } from './WeakSpotsDrill';
 import { CefrCheckpointView } from './CefrCheckpointView';
+import { VerbChartsPanel } from './VerbChartsPanel';
 import { IconCheck, IconChevronLeft, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
 import { LabDrillId, LanguageProgress } from '../types';
 import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
@@ -239,6 +240,7 @@ const ConjugationPanel: React.FC<{
   const [roundCorrect, setRoundCorrect] = useState(0);
   const [showComplete, setShowComplete] = useState(false);
   const ROUND = 5;
+  const [panelMode, setPanelMode] = useState<'drill' | 'charts'>('drill');
   const cfg = pack.conjugation;
   const tenses = Object.keys(cfg.tenseLabels) as TenseId[];
   const [selectedTense, setSelectedTense] = useState<TenseId>(tenses[0] || 'present');
@@ -290,8 +292,41 @@ const ConjugationPanel: React.FC<{
     onRecordTopic(`Conjugation: ${cfg.tenseLabels[selectedTense] || selectedTense}`, ok);
   };
 
+  const modeToggle = (
+    <div className="seg-control vc-mode-toggle" role="tablist" aria-label="Verbs mode" data-testid="verb-mode-toggle">
+      <button
+        role="tab"
+        aria-selected={panelMode === 'drill'}
+        className={'seg-btn ' + (panelMode === 'drill' ? 'active' : '')}
+        onClick={() => setPanelMode('drill')}
+        data-testid="verb-mode-drill"
+      >
+        Drill
+      </button>
+      <button
+        role="tab"
+        aria-selected={panelMode === 'charts'}
+        className={'seg-btn ' + (panelMode === 'charts' ? 'active' : '')}
+        onClick={() => setPanelMode('charts')}
+        data-testid="verb-mode-charts"
+      >
+        Rules &amp; Charts
+      </button>
+    </div>
+  );
+
+  if (panelMode === 'charts') {
+    return (
+      <div className="stack">
+        {modeToggle}
+        <VerbChartsPanel pack={pack} dialect={dialect} audioSpeed={audioSpeed} />
+      </div>
+    );
+  }
+
   return (
     <div className="stack">
+      {modeToggle}
       <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
         <div className="seg-control">
           {tenses.map((t) => (
