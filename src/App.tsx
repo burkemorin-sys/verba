@@ -334,6 +334,9 @@ export const App: React.FC = () => {
                   onUpdateGameScores={(patch) =>
                     updateLangProgress((cur) => updateGameScores(cur, patch))
                   }
+                  onUpdateInterceptLevel={(level) =>
+                    updateLangProgress((cur) => ({ ...cur, interceptLevel: level }))
+                  }
                 />
                 </>
               )}

@@ -218,8 +218,8 @@ export function playFortHit(): void {
   if (!enabled) return;
   const c = audio();
   if (!c) return;
-  tone(c, { freq: 110, glideTo: 36, dur: 0.34, gain: 0.2, type: 'sawtooth', attack: 0.003 });
-  noiseBurst(c, 0.28, 340, 0.6, 0.18);
+  tone(c, { freq: 110, glideTo: 36, dur: 0.34, gain: 0.0560, type: 'sawtooth', attack: 0.003 });
+  noiseBurst(c, 0.28, 340, 0.6, 0.0504);
 }
 
 /** Sparkling 5-in-a-row Words Mastered chime! */
@@ -239,7 +239,7 @@ export function playWaveClear(): void {
   const c = audio();
   if (!c) return;
   [440, 554.37, 659.25, 880].forEach((f, i) => {
-    tone(c, { freq: f, at: i * 0.075, dur: i === 3 ? 0.45 : 0.18, gain: 0.09, type: 'triangle', attack: 0.005 });
+    tone(c, { freq: f, at: i * 0.075, dur: i === 3 ? 0.45 : 0.18, gain: 0.0252, type: 'triangle', attack: 0.005 });
   });
 }
 
@@ -248,9 +248,9 @@ export function playInterceptorWhoosh(): void {
   if (!enabled) return;
   const c = audio();
   if (!c) return;
-  tone(c, { freq: 320, glideTo: 1400, dur: 0.16, gain: 0.07, type: 'sawtooth', attack: 0.004 });
-  noiseBurst(c, 0.2, 2600, 0.9, 0.11);
-  noiseBurst(c, 0.12, 900, 1.2, 0.06, 0.03);
+  tone(c, { freq: 320, glideTo: 1400, dur: 0.16, gain: 0.0196, type: 'sawtooth', attack: 0.004 });
+  noiseBurst(c, 0.2, 2600, 0.9, 0.0308);
+  noiseBurst(c, 0.12, 900, 1.2, 0.0168, 0.03);
 }
 
 /** Layered bass boom + crackle for a mid-air intercept. */
@@ -258,10 +258,10 @@ export function playBigExplosion(): void {
   if (!enabled) return;
   const c = audio();
   if (!c) return;
-  tone(c, { freq: 160, glideTo: 38, dur: 0.38, gain: 0.22, type: 'sine', attack: 0.002 });
-  tone(c, { freq: 90, glideTo: 30, dur: 0.5, gain: 0.14, type: 'triangle', attack: 0.004 });
-  noiseBurst(c, 0.3, 900, 0.6, 0.18);
-  for (let i = 0; i < 5; i++) noiseBurst(c, 0.035, 3200 + i * 400, 2.5, 0.06, 0.05 + i * 0.045 + Math.random() * 0.02);
+  tone(c, { freq: 160, glideTo: 38, dur: 0.38, gain: 0.0616, type: 'sine', attack: 0.002 });
+  tone(c, { freq: 90, glideTo: 30, dur: 0.5, gain: 0.0392, type: 'triangle', attack: 0.004 });
+  noiseBurst(c, 0.3, 900, 0.6, 0.0504);
+  for (let i = 0; i < 5; i++) noiseBurst(c, 0.035, 3200 + i * 400, 2.5, 0.0168, 0.05 + i * 0.045 + Math.random() * 0.02);
 }
 
 /** Rising combo chime; pitch climbs with the combo count. */
@@ -271,8 +271,8 @@ export function playComboChime(comboCount: number): void {
   if (!c) return;
   const step = PENTA[Math.min(Math.max(0, comboCount - 1), PENTA.length - 1)];
   const f = 523.25 * Math.pow(2, step / 12);
-  tone(c, { freq: f, dur: 0.14, gain: 0.08, type: 'triangle', attack: 0.003 });
-  tone(c, { freq: f * 1.5, at: 0.06, dur: 0.2, gain: 0.06, type: 'sine', attack: 0.003 });
+  tone(c, { freq: f, dur: 0.14, gain: 0.0224, type: 'triangle', attack: 0.003 });
+  tone(c, { freq: f * 1.5, at: 0.06, dur: 0.2, gain: 0.0168, type: 'sine', attack: 0.003 });
 }
 
 /** Shimmering shield-repair sweep on wave clear. */
@@ -281,9 +281,9 @@ export function playRepairShimmer(): void {
   const c = audio();
   if (!c) return;
   [880, 1108.73, 1318.51, 1760, 2217.46].forEach((f, i) => {
-    tone(c, { freq: f, at: i * 0.05, dur: 0.35, gain: 0.05, type: 'sine', attack: 0.01 });
+    tone(c, { freq: f, at: i * 0.05, dur: 0.35, gain: 0.0140, type: 'sine', attack: 0.01 });
   });
-  noiseBurst(c, 0.4, 5200, 3, 0.035);
+  noiseBurst(c, 0.4, 5200, 3, 0.0098);
 }
 
 /** Triumphant mastery fanfare for a 5-in-a-row word. */
@@ -293,8 +293,8 @@ export function playMasteryFanfare(): void {
   if (!c) return;
   const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
   notes.forEach((f, i) => {
-    tone(c, { freq: f, at: i * 0.07, dur: i === notes.length - 1 ? 0.7 : 0.2, gain: 0.1, type: 'triangle', attack: 0.004 });
-    tone(c, { freq: f * 2, at: i * 0.07, dur: 0.14, gain: 0.025, type: 'sine' });
+    tone(c, { freq: f, at: i * 0.07, dur: i === notes.length - 1 ? 0.7 : 0.2, gain: 0.0280, type: 'triangle', attack: 0.004 });
+    tone(c, { freq: f * 2, at: i * 0.07, dur: 0.14, gain: 0.0070, type: 'sine' });
   });
-  [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(c, { freq: f, at: 0.36, dur: 0.9, gain: 0.035, type: 'sine', attack: 0.04 }));
+  [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(c, { freq: f, at: 0.36, dur: 0.9, gain: 0.0098, type: 'sine', attack: 0.04 }));
 }

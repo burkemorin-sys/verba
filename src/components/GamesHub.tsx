@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { AppSettings, DialectOption, GameHighScores, LanguagePack, LanguageProgress } from '../types';
+import { AppSettings, CEFRLevel, DialectOption, GameHighScores, LanguagePack, LanguageProgress } from '../types';
 import { VocabItem } from '../engine/vocabGames';
 import { WordInterceptGame } from './WordInterceptGame';
 
@@ -10,6 +10,7 @@ interface Props {
   progress: LanguageProgress;
   onRecordGameAnswer: (item: VocabItem, correct: boolean) => { streak: number; justMastered: boolean };
   onUpdateGameScores: (patch: Partial<GameHighScores>) => void;
+  onUpdateInterceptLevel?: (level: CEFRLevel | 'ALL') => void;
   onPlayingChange?: (playing: boolean) => void;
   onExit?: () => void;
 }
@@ -22,6 +23,7 @@ export const GamesHub: React.FC<Props> = ({
   progress,
   onRecordGameAnswer,
   onUpdateGameScores,
+  onUpdateInterceptLevel,
   onPlayingChange,
   onExit
 }) => {
@@ -40,6 +42,7 @@ export const GamesHub: React.FC<Props> = ({
       onRecordScore={(score, wave) =>
         onUpdateGameScores({ interceptBest: score, interceptBestWave: wave })
       }
+      onLevelChange={onUpdateInterceptLevel}
       onBack={() => onExit?.()}
     />
   );

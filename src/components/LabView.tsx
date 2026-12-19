@@ -1,6 +1,7 @@
 import { applyStudentGender } from '../engine/gender';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CEFRLevel,
   AppSettings,
   DeckCard,
   DialectOption,
@@ -37,6 +38,7 @@ interface Props {
   onBackToPlan: () => void;
   onRecordGameAnswer: (item: VocabItem, correct: boolean) => { streak: number; justMastered: boolean };
   onUpdateGameScores: (patch: Partial<GameHighScores>) => void;
+  onUpdateInterceptLevel?: (level: CEFRLevel | 'ALL') => void;
 }
 
 export const LabView: React.FC<Props> = ({
@@ -52,7 +54,8 @@ export const LabView: React.FC<Props> = ({
   onLabProgress,
   onBackToPlan,
   onRecordGameAnswer,
-  onUpdateGameScores
+  onUpdateGameScores,
+  onUpdateInterceptLevel
 }) => {
   const defaultTab: LabSubTab = initialSubTab
     ? initialSubTab === 'conjugation' && !pack.conjugation.supported
@@ -149,6 +152,7 @@ export const LabView: React.FC<Props> = ({
           progress={progress}
           onRecordGameAnswer={onRecordGameAnswer}
           onUpdateGameScores={onUpdateGameScores}
+          onUpdateInterceptLevel={onUpdateInterceptLevel}
           onPlayingChange={setPlayingGame}
           onExit={() => setSubTab(pack.conjugation.supported ? 'conjugation' : 'grammar')}
         />

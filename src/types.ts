@@ -298,6 +298,8 @@ export interface LanguageProgress {
   gameVocab?: Record<string, GameVocabRecord>;
   /** Per-language arcade high scores. */
   gameScores?: GameHighScores;
+  /** Last Word Intercept level filter chosen for this language ('ALL' = All). */
+  interceptLevel?: CEFRLevel | 'ALL';
 }
 
 export interface GameVocabRecord {

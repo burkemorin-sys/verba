@@ -31,6 +31,7 @@ interface Props {
   progress: LanguageProgress;
   onRecordAnswer: (item: VocabItem, correct: boolean) => { streak: number; justMastered: boolean };
   onRecordScore: (score: number, wave: number) => void;
+  onLevelChange?: (level: CEFRLevel | 'ALL') => void;
   onBack: () => void;
 }
 
@@ -127,12 +128,27 @@ export const WordInterceptGame: React.FC<Props> = ({
   progress,
   onRecordAnswer,
   onRecordScore,
+  onLevelChange,
   onBack
 }) => {
   const fullPool = useMemo(() => extractVocabPool(pack, dialect.id), [pack, dialect.id]);
   const availableLevels = useMemo(() => getAvailableLevels(fullPool), [fullPool]);
 
-  const [levelFilter, setLevelFilter] = useState<CEFRLevel | 'ALL'>('ALL');
+  const resolveSavedLevel = (saved: CEFRLevel | 'ALL' | undefined, levels: CEFRLevel[]): CEFRLevel | 'ALL' =>
+    saved && saved !== 'ALL' && levels.includes(saved) ? saved : 'ALL';
+  const [levelFilter, setLevelFilterState] = useState<CEFRLevel | 'ALL'>(() =>
+    resolveSavedLevel(progress.interceptLevel, getAvailableLevels(extractVocabPool(pack, dialect.id)))
+  );
+  const chooseLevel = (lv: CEFRLevel | 'ALL') => {
+    setLevelFilterState(lv);
+    onLevelChange?.(lv);
+  };
+  // Restore the saved level when switching languages while the game stays mounted.
+  const savedLevel = progress.interceptLevel;
+  useEffect(() => {
+    setLevelFilterState(resolveSavedLevel(savedLevel, availableLevels));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pack.meta.id]);
   const [unmasteredOnly, setUnmasteredOnly] = useState(false);
   const [voiceOn, setVoiceOn] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -1499,7 +1515,11 @@ export const WordInterceptGame: React.FC<Props> = ({
 
       playInterceptorWhoosh();
       if (voiceRef.current) {
-        speech.speak(target.item.target, dialect, settings.audioSpeed);
+        // Let the brief explosion transient finish before the native pronunciation begins.
+        const spokenWord = target.item.target;
+        window.setTimeout(() => {
+          if (voiceRef.current) speech.speak(spokenWord, dialect, settings.audioSpeed);
+        }, 160);
       }
 
       sim.interceptors.push({
@@ -1619,7 +1639,7 @@ export const WordInterceptGame: React.FC<Props> = ({
           <div className="row-wrap" style={{ gap: 5 }}>
             <button
               className={'chip ' + (levelFilter === 'ALL' ? 'active' : '')}
-              onClick={() => setLevelFilter('ALL')}
+              onClick={() => chooseLevel('ALL')}
             >
               All
             </button>
@@ -1627,7 +1647,7 @@ export const WordInterceptGame: React.FC<Props> = ({
               <button
                 key={lv}
                 className={'chip ' + (levelFilter === lv ? 'active' : '')}
-                onClick={() => setLevelFilter(lv)}
+                onClick={() => chooseLevel(lv)}
               >
                 {lv}
               </button>
