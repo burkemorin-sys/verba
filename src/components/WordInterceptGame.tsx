@@ -224,6 +224,19 @@ export const WordInterceptGame: React.FC<Props> = ({
     }))
   });
 
+  // Current 6 choice buttons (kept in a ref so spawn/elimination logic can update them synchronously).
+  const optionsRef = useRef<VocabItem[]>([]);
+  const commitOptions = (next: VocabItem[]) => {
+    optionsRef.current = next;
+    setOptions(next);
+  };
+
+  const activeAnswerKeys = () => {
+    const sim = simRef.current;
+    return new Set(sim.missiles.filter((m) => !m.intercepted).map((m) => normalizeVocabKey(m.item.english)));
+  };
+
+  /** Elimination / reset: rebuild all 6 buttons (remaining active answers + fresh distractors) and shuffle. */
   const syncOptions = useCallback(() => {
     const sim = simRef.current;
     const active = sim.missiles.filter((m) => !m.intercepted);
@@ -231,7 +244,6 @@ export const WordInterceptGame: React.FC<Props> = ({
     const usedIds = new Set<string>();
     const usedEn = new Set<string>();
 
-    // Always include all active incoming missiles' translations (up to 6)
     const sorted = [...active].sort((a, b) => b.t - a.t);
     for (const m of sorted) {
       if (chosen.length >= 6) break;
@@ -243,22 +255,44 @@ export const WordInterceptGame: React.FC<Props> = ({
       }
     }
 
-    // Fill remaining slots with distinct distractors from active pool
     if (chosen.length < 6) {
       const extra = pickDistinctVocab(poolRef.current, 6 - chosen.length, usedIds, usedEn);
       chosen.push(...extra);
     }
 
-    // Deterministic-feel shuffle only when set changes significantly, or keep stable slot order
-    // Sort by hash of id so buttons don't jump around every time one word is added
-    chosen.sort((a, b) => {
-      const ha = a.id.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7) % 997;
-      const hb = b.id.split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7) % 997;
-      return ha - hb;
-    });
+    // Fisher-Yates shuffle (only ever called on elimination, reset, or level change)
+    for (let i = chosen.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+    }
 
+    optionsRef.current = chosen;
     setOptions(chosen);
   }, []);
+
+  /**
+   * New missile spawned while words are falling: never move existing buttons.
+   * If its translation isn't shown yet, swap it into ONE distractor slot in place.
+   */
+  const ensureOptionForSpawn = (item: VocabItem) => {
+    const current = optionsRef.current;
+    const key = normalizeVocabKey(item.english);
+    if (current.length < 6) {
+      syncOptions();
+      return;
+    }
+    if (current.some((o) => normalizeVocabKey(o.english) === key)) return;
+    const activeKeys = activeAnswerKeys();
+    const distractorSlots = current
+      .map((o, idx) => ({ idx, key: normalizeVocabKey(o.english) }))
+      .filter((s) => !activeKeys.has(s.key))
+      .map((s) => s.idx);
+    if (distractorSlots.length === 0) return;
+    const slot = distractorSlots[Math.floor(Math.random() * distractorSlots.length)];
+    const next = [...current];
+    next[slot] = item;
+    commitOptions(next);
+  };
 
   const spawnMissile = useCallback((width: number, height: number) => {
     const sim = simRef.current;
@@ -273,9 +307,23 @@ export const WordInterceptGame: React.FC<Props> = ({
 
     const usedIds = new Set(active.map((m) => m.item.id));
     const usedEn = new Set(active.map((m) => normalizeVocabKey(m.item.english)));
-    const picks = pickDistinctVocab(poolRef.current, 1, usedIds, usedEn);
-    if (picks.length === 0) return;
-    const item = picks[0];
+    // Prefer (when available) a word whose translation already sits in a distractor button,
+    // so spawning never has to change any button at all.
+    const shownKeys = new Set(optionsRef.current.map((o) => normalizeVocabKey(o.english)));
+    const distractorShown = poolRef.current.filter(
+      (wd) =>
+        shownKeys.has(normalizeVocabKey(wd.english)) &&
+        !usedIds.has(wd.id) &&
+        !usedEn.has(normalizeVocabKey(wd.english))
+    );
+    let item: VocabItem;
+    if (distractorShown.length > 0 && Math.random() < 0.5) {
+      item = distractorShown[Math.floor(Math.random() * distractorShown.length)];
+    } else {
+      const picks = pickDistinctVocab(poolRef.current, 1, usedIds, usedEn);
+      if (picks.length === 0) return;
+      item = picks[0];
+    }
 
     const fort = aliveForts[Math.floor(Math.random() * aliveForts.length)];
     const startX = width * (0.14 + Math.random() * 0.72);
@@ -300,7 +348,7 @@ export const WordInterceptGame: React.FC<Props> = ({
       t: 0.04,
       intercepted: false
     });
-    syncOptions();
+    ensureOptionForSpawn(item);
   }, [syncOptions]);
 
   const spawnExplosion = (x: number, y: number, color: string, count = 30, heavy = false) => {
@@ -396,6 +444,7 @@ export const WordInterceptGame: React.FC<Props> = ({
     setPaused(false);
     setStatusBanner(null);
     setMasteredToast(null);
+    optionsRef.current = [];
     const canvas = canvasRef.current;
     const w = canvas ? canvas.clientWidth || 358 : 358;
     const h = canvas ? canvas.clientHeight || 295 : 295;
@@ -407,6 +456,15 @@ export const WordInterceptGame: React.FC<Props> = ({
   useEffect(() => {
     resetGame();
   }, [pack.meta.id, resetGame]);
+
+  // Level / unmastered filter change = explicit user action: rebuild choices once.
+  const filterKeyRef = useRef(`${levelFilter}|${unmasteredOnly}`);
+  useEffect(() => {
+    const key = `${levelFilter}|${unmasteredOnly}`;
+    if (filterKeyRef.current === key) return;
+    filterKeyRef.current = key;
+    syncOptions();
+  }, [levelFilter, unmasteredOnly, syncOptions]);
 
   // Main animation loop
   useEffect(() => {
@@ -515,7 +573,6 @@ export const WordInterceptGame: React.FC<Props> = ({
                   maxLife: ic.isMastered ? 1.5 : 1.0,
                   color: ic.isMastered ? '#FFD166' : '#7DD3FC'
                 });
-                syncOptions();
               } else {
                 remainingInterceptors.push(ic);
               }
@@ -1479,6 +1536,8 @@ export const WordInterceptGame: React.FC<Props> = ({
     if (matching.length > 0) {
       const target = matching[0];
       target.intercepted = true;
+      // Eliminated instantly on tap: reshuffle the choices right now (not after the interceptor flight).
+      syncOptions();
 
       // Nearest intact fort
       const canvas = canvasRef.current;
