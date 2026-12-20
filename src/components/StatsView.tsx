@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { CEFRLevel, LanguagePack, LanguageProgress, PersistedState } from '../types';
 import { isMastered } from '../engine/fsrs';
 import { countMasteredWords } from './CourseProgressBar';
+import { isFoundationsCardId } from '../engine/foundationsCards';
 import { TravelPassport } from './TravelPassport';
 import { computeStreak, exportStateJson, parseImportedState } from '../engine/storage';
 
@@ -30,11 +31,15 @@ export const StatsView: React.FC<Props> = ({
 
   const allCards = [...progress.customCards, ...pack.deck];
   const mastered = countMasteredWords(pack, progress);
-  const learning = allCards.filter((c) => progress.fsrs[c.id] && !isMastered(progress.fsrs[c.id])).length;
+  // Foundations words count as learned in Words Mastered, so they are not also "In Learning".
+  const learning = allCards.filter(
+    (c) => progress.fsrs[c.id] && !isMastered(progress.fsrs[c.id]) && !isFoundationsCardId(c.id)
+  ).length;
+  const fdLearned = allCards.filter((c) => isFoundationsCardId(c.id) && !isMastered(progress.fsrs[c.id])).length;
   const retention = progress.totalReviews > 0
     ? Math.round((progress.totalCorrectReviews / progress.totalReviews) * 100)
-    : 100;
-  const newCards = Math.max(0, allCards.length - mastered - learning);
+    : null;
+  const newCards = Math.max(0, allCards.length - mastered - learning - fdLearned);
   const masteredPct = allCards.length > 0 ? (mastered / allCards.length) * 100 : 0;
   const learningPct = allCards.length > 0 ? (learning / allCards.length) * 100 : 0;
   const streak = computeStreak(progress);
@@ -121,20 +126,16 @@ export const StatsView: React.FC<Props> = ({
 
       <div className="stat-grid">
         <div className="stat-tile">
-          <div className="stat-num">{mastered}</div>
-          <div className="stat-lbl">Words Mastered</div>
-        </div>
-        <div className="stat-tile">
           <div className="stat-num">{learning}</div>
           <div className="stat-lbl">In Learning</div>
         </div>
         <div className="stat-tile">
-          <div className="stat-num">{retention}%</div>
+          <div className="stat-num" data-testid="stats-retention">{retention === null ? '—' : retention + '%'}</div>
           <div className="stat-lbl">FSRS Retention</div>
         </div>
         <div className="stat-tile">
-          <div className="stat-num">{streak}d</div>
-          <div className="stat-lbl">Streak · {totalMins}m</div>
+          <div className="stat-num" data-testid="stats-streak">{streak} day streak</div>
+          <div className="stat-lbl">{totalMins} min studied</div>
         </div>
       </div>
 

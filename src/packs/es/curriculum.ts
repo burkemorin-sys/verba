@@ -6,7 +6,7 @@ import { spanishC1ExtraLessons, spanishC2ExtraLessons } from './curriculumC1C2Ex
 export const spanishCurriculum: Lesson[] = [
   {
     id: 'es-l1',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Essentials & First Conversations',
     subtitle: 'Friendly greetings, introductions, and simple polite phrases',
@@ -83,7 +83,7 @@ export const spanishCurriculum: Lesson[] = [
   },
   {
     id: 'es-l2',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Ser vs. Estar — Identity vs. State',
     subtitle: 'The single most important distinction in Spanish',
@@ -134,7 +134,7 @@ export const spanishCurriculum: Lesson[] = [
   },
   {
     id: 'es-l3',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Present Tense Regular Verbs',
     subtitle: 'Unlocking -ar, -er, and -ir patterns in everyday speech',
@@ -180,7 +180,7 @@ export const spanishCurriculum: Lesson[] = [
   },
   {
     id: 'es-l4',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Power Irregulars: Tener, Hacer, Ir, Poder, Querer',
     subtitle: 'Five verbs that power half of daily conversation',
@@ -228,7 +228,7 @@ export const spanishCurriculum: Lesson[] = [
   },
   {
     id: 'es-l5',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Gustar & Verbs Like Gustar',
     subtitle: 'Flipping the subject to express likes, interest, and pain',

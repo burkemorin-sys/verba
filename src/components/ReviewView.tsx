@@ -6,6 +6,7 @@ import { GradeResult, gradeTypedAnswer, resolveDialect, resolveDialectText } fro
 import { speech } from '../engine/speech';
 import { IconCheck, IconPlus, IconVolume } from './Icons';
 import { ReviewStatus, getTodayPlan } from '../engine/dailyPlan';
+import { isFoundationsCardId } from '../engine/foundationsCards';
 import { playCorrect, playFanfare, playNeutral, playWrong } from '../engine/sfx';
 import { ComboPill } from './ComboPill';
 import { SpeedPill } from './SpeechControls';
@@ -252,12 +253,18 @@ export const ReviewView: React.FC<Props> = ({
               pack.meta.id
             );
             return (
+              <>
+              {isFoundationsCardId(current.id) && (progress.fsrs[current.id]?.reps ?? 0) === 0 && review.done === 0 && (
+                <div className="fd-review-note" data-testid="review-foundations-note">
+                  ✨ Look what you already remember! These are words from your 7-Day Foundations.
+                </div>
+              )}
               <div className="card stack" style={{ padding: 22 }} data-testid="fsrs-card">
                 <div className="row-between">
                   <div className="row" style={{ gap: 6 }}>
                     <span className="pill pill-accent">{current.level}</span>
                     <span className="pill">{current.grammarTag}</span>
-                    {current.custom && <span className="pill pill-ok">Saved</span>}
+                    {current.custom && <span className="pill pill-ok">{isFoundationsCardId(current.id) ? 'Foundations' : 'Saved'}</span>}
                   </div>
                   <button
                     className="icon-btn"
@@ -391,6 +398,7 @@ export const ReviewView: React.FC<Props> = ({
                   </>
                 )}
               </div>
+              </>
             );
           })() : review.complete ? (
             <div className="card stack rv-done" style={{ textAlign: 'center', padding: 28 }} data-testid="review-done">
@@ -411,7 +419,7 @@ export const ReviewView: React.FC<Props> = ({
           ) : null}
 
           <div className="row-between" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
-            <span>{review.complete ? 'Daily review goal reached' : 'Next up: card ' + (review.done + 1) + ' of ' + review.total}</span>
+            <span>{review.complete ? 'Daily review goal reached' : 'Card ' + (review.done + 1) + ' of ' + review.total}</span>
             <span>Mastered: {masteredCount} / {allCards.length}</span>
           </div>
         </>

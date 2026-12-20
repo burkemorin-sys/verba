@@ -3200,3 +3200,98 @@ body,
 .lab-speak-toggle { display: flex; width: 100%; }
 .lab-speak-toggle .seg-btn { flex: 1; text-align: center; min-height: 40px; }
 .lab-tool-head .lab-today-strip { margin-top: 0; }
+
+/* ===== Polish pass: flow, appearance & fun ===== */
+.lesson-builds-on {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.mascot-cheer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  margin-top: 6px;
+}
+.mascot-cheer-art { flex: none; width: 46px; height: 44px; display: grid; place-items: center; overflow: hidden; }
+.mascot-cheer-art svg { width: 46px; height: 44px; }
+.mascot-cheer-text { font-size: 13px; line-height: 1.35; color: var(--text); min-width: 0; }
+.fd-day-done .mascot-cheer { margin-top: 6px; padding: 5px 10px 5px 4px; background: transparent; border: 0; }
+.fd-day-done .mascot-cheer-art, .fd-day-done .mascot-cheer-art svg { width: 36px; height: 34px; }
+.fd-step { position: relative; }
+.fd-step-stamp {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 8.5px;
+  line-height: 1;
+  color: #fff;
+  background: var(--accent);
+  border: 1.5px solid var(--surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,.18);
+}
+.fd-review-note {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 9px 12px;
+}
+[data-testid="stats-streak"] { font-size: 19px; line-height: 1.2; white-space: nowrap; }
+
+/* Settings: collapsed theme picker */
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.theme-toggle-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.theme-toggle-title { font-size: 13.5px; font-weight: 600; }
+.theme-toggle-sub { font-size: 12px; color: var(--text-muted); }
+.theme-toggle-action { font-size: 12.5px; font-weight: 700; color: var(--accent-text); white-space: nowrap; }
+
+/* Passport: brighter locked stamps + next stamp line */
+.pp-stamp.locked { opacity: 0.62; filter: grayscale(0.35); }
+[data-theme="dark"] .pp-stamp.locked { opacity: 0.7; filter: grayscale(0.25) brightness(1.25); }
+.pp-stamp.locked .pp-stamp-lock { opacity: 1; }
+.passport-next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 2px 0 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 12.5px;
+}
+.passport-next-label { font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
+.passport-next-city { font-weight: 700; }
+.passport-next-prog { color: var(--text-muted); margin-left: auto; }
+.passport-next-track { flex-basis: 100%; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.passport-next-track > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }

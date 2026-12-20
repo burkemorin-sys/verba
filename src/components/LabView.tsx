@@ -318,7 +318,7 @@ export const LabView: React.FC<Props> = ({
               </button>
             </div>
           )}
-          {subTab !== 'games' && subTab !== 'weakspots' && subTab !== 'checkpoints' && (
+          {subTab === todayDrill && (
             <div className="lab-today-strip" data-testid="lab-today-strip">
               <span className="pill pill-today">Today's Pick</span>
               <span>{LAB_DRILL_LABEL[todayDrill]}</span>
@@ -677,6 +677,24 @@ const ConjugationPanel: React.FC<{
   );
 };
 
+const CEFR_SORT: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+/** Stable sort of grammar drill modules by CEFR level (A1 → C2). */
+function sortGrammarByLevel(mods: GrammarDrillModule[]): GrammarDrillModule[] {
+  return mods
+    .map((m, i) => ({ m, i }))
+    .sort((a, b) => CEFR_SORT.indexOf(a.m.level) - CEFR_SORT.indexOf(b.m.level) || a.i - b.i)
+    .map((x) => x.m);
+}
+/** Dialect-aware module titles (LatAm Spanish has no vosotros). */
+function grammarTitleFor(mod: GrammarDrillModule, dialectId: string): string {
+  if (mod.id === 'es-gd-imperatives') {
+    return dialectId === 'es-ES'
+      ? 'Imperatives (Commands — tú / usted / vosotros)'
+      : 'Imperatives (Commands — tú / usted / ustedes)';
+  }
+  return mod.title;
+}
+
 /* ---------- 2. Tricky Grammar Drills ---------- */
 const GrammarDrillsPanel: React.FC<{
   pack: LanguagePack;
@@ -700,7 +718,7 @@ const GrammarDrillsPanel: React.FC<{
   if (!activeMod) {
     return (
       <div className="stack">
-        {pack.grammarDrills.map((mod) => (
+        {sortGrammarByLevel(pack.grammarDrills).map((mod) => (
           <button
             key={mod.id}
             className="card-flat row-between"
@@ -718,7 +736,7 @@ const GrammarDrillsPanel: React.FC<{
                 <span className="pill pill-accent">{mod.level}</span>
                 <span className="pill">{mod.questions.length} drills</span>
               </div>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700 }}>{mod.title}</div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 18, fontWeight: 700 }}>{grammarTitleFor(mod, dialect.id)}</div>
               <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{mod.subtitle}</div>
             </div>
           </button>
@@ -790,7 +808,7 @@ const GrammarDrillsPanel: React.FC<{
         <div className="card stack">
           <div className="row-between">
             <span className="eyebrow" style={{ margin: 0 }}>
-              {activeMod.title} · {qIdx + 1}/{activeMod.questions.length}
+              {grammarTitleFor(activeMod, dialect.id)} · {qIdx + 1}/{activeMod.questions.length}
             </span>
             <span className="pill">Score: {score}</span>
           </div>
@@ -966,6 +984,23 @@ const ShadowingPanel: React.FC<{
     setRecording(false);
   };
 
+  // One mic button: record + score together when possible; fall back to live scoring,
+  // then to plain recording, depending on what the browser supports.
+  const startMic = async () => {
+    setNotice(null);
+    setSpokenResult(null);
+    setAudioUrl(null);
+    if (!!navigator.mediaDevices?.getUserMedia && typeof (window as unknown as { MediaRecorder?: unknown }).MediaRecorder !== 'undefined') {
+      await startRec();
+      return;
+    }
+    if (hasSpeechRecognition()) {
+      startSpeakScore();
+      return;
+    }
+    setNotice('Microphone access isn’t available in this browser. You can still listen and repeat aloud.');
+  };
+
   return (
     <div className="stack">
       {showComplete ? (
@@ -996,7 +1031,7 @@ const ShadowingPanel: React.FC<{
 
           <div className="row-wrap">
             <button
-              className="btn btn-primary"
+              className="btn btn-secondary"
               onClick={() => {
                 const res = speech.speak(text, dialect, settings.audioSpeed);
                 if (res.notice) setNotice(res.notice);
@@ -1004,22 +1039,21 @@ const ShadowingPanel: React.FC<{
             >
               <IconVolume size={17} /> Listen Native
             </button>
-            {!listeningMic ? (
-              <button className="btn btn-secondary" onClick={startSpeakScore} data-testid="shadow-speak-btn">
-                <IconMic size={17} /> Speak & Score
+            {listeningMic || recording ? (
+              <button
+                className="btn btn-primary"
+                style={{ borderColor: 'var(--err)', background: 'var(--err)', color: '#fff' }}
+                onClick={() => {
+                  if (recording) stopRec();
+                  if (listeningMic) stopSpeakScore();
+                }}
+                data-testid="shadow-speak-btn"
+              >
+                <IconStop size={16} /> Stop
               </button>
             ) : (
-              <button className="btn btn-secondary" style={{ borderColor: 'var(--err)', color: 'var(--err)' }} onClick={stopSpeakScore}>
-                <IconStop size={16} /> Stop Mic
-              </button>
-            )}
-            {!recording ? (
-              <button className="btn btn-ghost" onClick={startRec}>
-                <IconMic size={16} /> Record Audio
-              </button>
-            ) : (
-              <button className="btn btn-secondary" style={{ borderColor: 'var(--err)', color: 'var(--err)' }} onClick={stopRec}>
-                <IconStop size={16} /> Stop Recording
+              <button className="btn btn-primary" onClick={startMic} data-testid="shadow-speak-btn">
+                <IconMic size={17} /> Speak &amp; Score
               </button>
             )}
             <button

@@ -7,6 +7,7 @@ import { IconCheck, IconChevronLeft, IconMic, IconStop, IconVolume } from './Ico
 import { playCorrect, playFanfare, playWrong } from '../engine/sfx';
 import { ComboPill } from './ComboPill';
 import { SpeedPill, SpokenFeedback } from './SpeechControls';
+import { MascotCheer } from './LanguageMascot';
 
 interface Props {
   pack: LanguagePack;
@@ -17,6 +18,8 @@ interface Props {
   onRecordWeakSpot?: (item: { target: string; english: string; source: WeakSpotSource }) => void;
   onComplete: (lessonId: string, correct: number, total: number) => void;
   onBack: () => void;
+  /** Optional "continue to the next daily step" action shown on the Lesson Complete screen. */
+  nextStep?: { label: string; run: () => void } | null;
 }
 
 /**
@@ -80,7 +83,8 @@ export const LessonRunner: React.FC<Props> = ({
   onChangeAudioSpeed,
   onRecordWeakSpot,
   onComplete,
-  onBack
+  onBack,
+  nextStep
 }) => {
   const exercises = useMemo(() => buildLessonExercises(lesson, pack, dialect.id), [lesson, pack, dialect.id]);
   const [phase, setPhase] = useState<'learn' | 'practice' | 'done'>('learn');
@@ -90,6 +94,7 @@ export const LessonRunner: React.FC<Props> = ({
   const [built, setBuilt] = useState<string[]>([]);
   const [checked, setChecked] = useState<null | { grade: GradeResult; explanation: string; skipped?: boolean }>(null);
   const [score, setScore] = useState(0);
+  const [skippedCount, setSkippedCount] = useState(0);
 
   // Speaking exercise state
   const [listeningMic, setListeningMic] = useState(false);
@@ -289,10 +294,13 @@ export const LessonRunner: React.FC<Props> = ({
       speech.getStudentGender(),
       pack.meta.id
     );
-    setScore((s) => s + 1);
+    // Skipped speaking is neutral: not scored and excluded from the score denominator.
+    setSpokenResult(null);
+    setMicNotice(null);
+    setSkippedCount((n) => n + 1);
     setChecked({
       grade: { status: 'exact', correct: true, expected: target },
-      explanation: resolveDialect(ex.explanation, dialect.id),
+      explanation: '',
       skipped: true
     });
   };
@@ -304,7 +312,7 @@ export const LessonRunner: React.FC<Props> = ({
     } else {
       setPhase('done');
       playFanfare();
-      onComplete(lesson.id, score, exercises.length);
+      onComplete(lesson.id, score, Math.max(0, exercises.length - skippedCount));
     }
   };
 
@@ -722,7 +730,7 @@ export const LessonRunner: React.FC<Props> = ({
               >
                 <div style={{ fontWeight: 700, marginBottom: 4 }}>
                   {checked.skipped
-                    ? 'Skipped for now — you can practice speaking anytime'
+                    ? 'Skipped for now — you can practice speaking anytime.'
                     : checked.grade.status === 'exact'
                     ? 'Correct!'
                     : checked.grade.feedback
@@ -731,7 +739,7 @@ export const LessonRunner: React.FC<Props> = ({
                     ? `Answer: ${checked.grade.expected}`
                     : 'Not quite'}
                 </div>
-                <div>{checked.explanation}</div>
+                {!checked.skipped && <div>{checked.explanation}</div>}
               </div>
               <button className="btn btn-primary btn-full" onClick={handleNext} data-testid="lesson-next-btn">
                 {exIdx + 1 < exercises.length ? 'Next Exercise' : 'Finish Lesson'}
@@ -748,9 +756,20 @@ export const LessonRunner: React.FC<Props> = ({
           </div>
           <h2 className="page-title" style={{ margin: 0 }}>Lesson Complete</h2>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-            You scored {score} / {exercises.length} on <strong>{lesson.title}</strong>.
+            You scored {score} / {Math.max(0, exercises.length - skippedCount)} on <strong>{lesson.title}</strong>.
+            {skippedCount > 0 && (
+              <span data-testid="lesson-skipped-note">
+                {' '}({skippedCount} speaking {skippedCount === 1 ? 'exercise' : 'exercises'} skipped, not scored)
+              </span>
+            )}
           </p>
-          <button className="btn btn-primary" onClick={onBack}>Back to Today</button>
+          <MascotCheer language={pack.meta.id} message="Great work! Another lesson down — keep the momentum going." />
+          {nextStep && (
+            <button className="btn btn-primary btn-full" onClick={nextStep.run} data-testid="lesson-continue-next-step">
+              {nextStep.label}
+            </button>
+          )}
+          <button className={'btn ' + (nextStep ? 'btn-secondary' : 'btn-primary')} onClick={onBack} data-testid="lesson-back-today">Back to Today</button>
         </div>
       )}
     </div>

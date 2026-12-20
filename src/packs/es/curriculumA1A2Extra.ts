@@ -3,7 +3,7 @@ import { Lesson } from '../../types';
 export const spanishA1ExtraLessons: Lesson[] = [
   {
     id: 'es-a1-06',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Numbers, Time & Dates',
     subtitle: 'Telling time with ser, days of the week, and scheduling appointments',
@@ -63,7 +63,7 @@ export const spanishA1ExtraLessons: Lesson[] = [
   },
   {
     id: 'es-a1-07',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Family, Friends & Descriptions',
     subtitle: 'Possessive adjectives and gender/number agreement for describing people',
@@ -128,7 +128,7 @@ export const spanishA1ExtraLessons: Lesson[] = [
   },
   {
     id: 'es-a1-08',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Food, Cafés & Restaurants',
     subtitle: 'Ordering politely with querer, pedir, and definite vs. indefinite articles',
@@ -187,7 +187,7 @@ export const spanishA1ExtraLessons: Lesson[] = [
   },
   {
     id: 'es-a1-09',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Around Town & Directions',
     subtitle: 'Hay vs. estar and prepositions of place to navigate any neighborhood',
@@ -245,7 +245,7 @@ export const spanishA1ExtraLessons: Lesson[] = [
   },
   {
     id: 'es-a1-10',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Weather, Seasons & Clothes',
     subtitle: 'Talking about the forecast with hacer/estar and what you wear with llevar',
@@ -304,7 +304,7 @@ export const spanishA1ExtraLessons: Lesson[] = [
   },
   {
     id: 'es-a1-11',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Shopping, Prices & Demonstratives',
     subtitle: 'Pointing to items with este/ese/aquel and asking prices with costar',
@@ -363,7 +363,7 @@ export const spanishA1ExtraLessons: Lesson[] = [
   },
   {
     id: 'es-a1-12',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Near Future & Weekend Plans',
     subtitle: 'Talking effortlessly about upcoming plans with ir a + infinitive',

@@ -174,11 +174,11 @@ export const TodayView: React.FC<Props> = ({
           <div className="dp-bar-fill" style={{ width: (doneCount / 4) * 100 + '%' }} />
         </div>
 
-        {cta ? (
+        {cta && nextIdx !== 0 ? (
           <button className="btn btn-primary btn-full dp-cta" onClick={cta.run} data-testid="daily-plan-cta">
             <IconPlay size={16} /> {cta.label}
           </button>
-        ) : (
+        ) : cta ? null : (
           <div className="dp-all-done" data-testid="daily-plan-all-done">
             <div className="dp-all-done-icon"><IconCheck size={22} /></div>
             <div>
@@ -220,25 +220,8 @@ export const TodayView: React.FC<Props> = ({
         </ol>
       </section>
 
-      {/* Quick access to 7-Day Foundations for ES/PT/DE */}
-      {foundations && (foundations.status === 'completed' || foundations.status === 'skipped') && (
-        <div className="card-flat row-between" style={{ marginTop: 4, gap: 10 }} data-testid="today-foundations-card">
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 600, fontSize: 14.5 }}>7-Day Foundations</div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              {foundations.completedDays.length >= 7
-                ? 'All 7 days complete · Replay core words & verb charts anytime.'
-                : 'Review ~140 essential beginner words & present-tense verb charts.'}
-            </div>
-          </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenFoundations} data-testid="open-foundations-btn">
-            {foundations.completedDays.length >= 7 ? 'Replay' : 'Open'}
-          </button>
-        </div>
-      )}
-
       {/* Placement check banner if not placed yet */}
-      {!progress.placedLevel && (
+      {!progress.placedLevel && !(foundations && (foundations.status === 'completed' || foundations.status === 'skipped')) && (
         <div className="card-flat row-between" style={{ marginTop: 4 }}>
           <div>
             <div style={{ fontWeight: 600, fontSize: 15 }}>Already know some {pack.meta.name}?</div>
@@ -355,6 +338,9 @@ export const TodayView: React.FC<Props> = ({
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600, fontSize: 14.5 }}>{lesson.title}</div>
                       <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{lesson.subtitle}</div>
+                      {lesson.id === pack.curriculum[0]?.id && foundations?.status === 'completed' && foundations.completedDays.length > 0 && (
+                        <div className="lesson-builds-on" data-testid="lesson1-builds-on-foundations">Builds on your Foundations words</div>
+                      )}
                     </div>
                     <IconChevronRight size={17} />
                   </button>

@@ -252,7 +252,7 @@ export function hasExistingLanguageProgress(progress: LanguageProgress): boolean
   return (
     progress.completedLessons.length > 0 ||
     progress.totalReviews > 0 ||
-    Object.keys(progress.fsrs || {}).length > 0 ||
+    Object.keys(progress.fsrs || {}).some((id) => !id.startsWith('fd-')) ||
     progress.readStories.length > 0 ||
     progress.completedRoleplays.length > 0 ||
     progress.dailyLog.some((d) => d.items > 0)

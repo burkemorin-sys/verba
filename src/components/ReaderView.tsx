@@ -280,7 +280,7 @@ export const ReaderView: React.FC<Props> = ({
                   <div className="row" style={{ gap: 6, marginBottom: 5 }}>
                     <span className="pill pill-accent">{story.level}</span>
                     <span className="pill">{story.category}</span>
-                    <span className="pill">{story.readingMin} min</span>
+                    
                     {read && <span className="pill pill-ok" data-testid="story-read-badge">Read ✓</span>}
                     {pick && pick.id === story.id && <span className="pill pill-today" data-testid="story-today-pick">Today's Pick</span>}
                   </div>

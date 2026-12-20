@@ -16,6 +16,7 @@ import { speech } from '../engine/speech';
 import { playCorrect, playFanfare } from '../engine/sfx';
 import { IconCheck, IconChevronRight, IconPlay, IconVolume } from './Icons';
 import { IconCompass } from './StudyFlow';
+import { MascotCheer } from './LanguageMascot';
 
 interface Props {
   pack: LanguagePack;
@@ -183,6 +184,8 @@ export const FoundationsView: React.FC<Props> = ({
           </div>
         </div>
 
+        <MascotCheer language={pack.meta.id} message="You did it! Seven days of foundations — I'm so proud of you." />
+
         <div className="fd-stat-row">
           <div className="fd-stat-pill">
             <strong>7 / 7</strong>
@@ -342,6 +345,7 @@ export const FoundationsView: React.FC<Props> = ({
             >
               <span className="fd-step-num">{done ? <IconCheck size={13} /> : d.day}</span>
               <span className="fd-step-label">D{d.day}</span>
+              {done && <span className="fd-step-stamp" aria-hidden="true">★</span>}
             </button>
           );
         })}
@@ -377,6 +381,7 @@ export const FoundationsView: React.FC<Props> = ({
           <div className="fd-day-done-icon"><IconCheck size={18} /></div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: 14.5 }}>Day {day.day} Complete!</div>
+            <MascotCheer language={pack.meta.id} message={'Day ' + day.day + ' done — lovely work today!'} />
             <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
               Great work — wrap up for today or jump right into Day {day.day + 1}.
             </div>

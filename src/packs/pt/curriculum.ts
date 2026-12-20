@@ -6,7 +6,7 @@ import { ptCurriculumC1, ptCurriculumC2 } from './curriculumC1C2Extra';
 const ptCurriculumCoreA1: Lesson[] = [
   {
     id: 'pt-l1',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Greetings, Courtesy & Nasal Sounds',
     subtitle: 'Sound warm and natural from your first bom dia',
@@ -66,7 +66,7 @@ const ptCurriculumCoreA1: Lesson[] = [
   },
   {
     id: 'pt-l2',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Ser, Estar & Ficar',
     subtitle: 'The three pillars of "to be" in Portuguese',
@@ -126,7 +126,7 @@ const ptCurriculumCoreA1: Lesson[] = [
   },
   {
     id: 'pt-l3',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Mandatory Contractions',
     subtitle: 'Why you never say "em o" or "de a" in Portuguese',
@@ -185,7 +185,7 @@ const ptCurriculumCoreA1: Lesson[] = [
   },
   {
     id: 'pt-l4',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Regular -AR, -ER & -IR Verbs',
     subtitle: 'Unlocking hundreds of everyday actions in the present tense',

@@ -6,7 +6,7 @@ import { germanC1ExtraLessons, germanC2ExtraLessons } from './curriculumC1C2Extr
 const coreA1Lessons: Lesson[] = [
   {
     id: 'de-l1',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'First Greetings & Introductions',
     subtitle: 'Say hello, introduce yourself, and feel at home on Day 1',
@@ -51,7 +51,7 @@ const coreA1Lessons: Lesson[] = [
   },
   {
     id: 'de-l2',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Everyday Verbs & First Nouns',
     subtitle: 'Build clear everyday sentences and meet der, die, and das gently',
@@ -95,7 +95,7 @@ const coreA1Lessons: Lesson[] = [
   },
   {
     id: 'de-l3',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'Der, Die, Das & The V2 Word Order Rule',
     subtitle: 'Spot reliable noun gender endings and lock the conjugated verb in slot 2',
@@ -140,7 +140,7 @@ const coreA1Lessons: Lesson[] = [
   },
   {
     id: 'de-l4',
-    unit: 'Unit 1 · Foundations',
+    unit: 'Unit 1 · First Steps',
     level: 'A1',
     title: 'The Accusative Case & Stem-Changing Verbs',
     subtitle: 'Spot masculine direct objects (der → den) and high-frequency vowel shifts',

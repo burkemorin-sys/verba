@@ -1,5 +1,6 @@
 import { CEFRLevel, DeckCard, LanguagePack, LanguageProgress, DailyPlanState, LabDrillId } from '../types';
 import { todayKey } from './text';
+import { isFoundationsCardId } from './foundationsCards';
 
 export const REVIEW_GOAL_OPTIONS = [8, 12, 15, 20];
 export const DEFAULT_REVIEW_GOAL = 12;
@@ -60,8 +61,15 @@ export function pickReviewCards(progress: LanguageProgress, pack: LanguagePack, 
   const cards = allCards(progress, pack).filter((c) => !exclude.has(c.id));
   const due: DeckCard[] = [];
   const fresh: DeckCard[] = [];
+  // Foundations words the learner just met but hasn't reviewed yet lead the session,
+  // so the first post-Foundations Review opens with "Look what I already remember!" cards.
+  const fdFresh: DeckCard[] = [];
   for (const c of cards) {
     const rec = progress.fsrs[c.id];
+    if (isFoundationsCardId(c.id) && (!rec || rec.reps === 0)) {
+      fdFresh.push(c);
+      continue;
+    }
     if (!rec) fresh.push(c);
     else if (rec.due <= now) due.push(c);
   }
@@ -77,7 +85,7 @@ export function pickReviewCards(progress: LanguageProgress, pack: LanguagePack, 
     .map((c, i) => ({ c, i }))
     .sort((a, b) => dist(a.c) - dist(b.c) || a.i - b.i)
     .map((x) => x.c);
-  return [...due, ...freshSorted].slice(0, count).map((c) => c.id);
+  return [...fdFresh, ...due, ...freshSorted].slice(0, count).map((c) => c.id);
 }
 
 /** Ensures today's review session exists and matches the daily goal. Returns the same object if nothing changed. */

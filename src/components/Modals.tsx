@@ -111,6 +111,7 @@ export const SettingsModal: React.FC<{
     return speech.getVoicesForDialect(dialect);
   });
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const [themeOpen, setThemeOpen] = useState(false);
 
   // iOS loads voices asynchronously and users may install new voices while the app is open.
   useEffect(() => {
@@ -169,6 +170,34 @@ export const SettingsModal: React.FC<{
         </div>
 
         <div className="stack" style={{ gap: 8 }}>
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={() => setThemeOpen((v) => !v)}
+            aria-expanded={themeOpen}
+            data-testid="theme-change-toggle"
+          >
+            <span className="theme-swatches" aria-hidden="true">
+              {(() => {
+                const cur = (settings.colorTheme || 'auto') === 'auto'
+                  ? COLOR_THEMES.find((t) => t.id === DIALECT_THEME[progress.dialect])
+                  : COLOR_THEMES.find((t) => t.id === settings.colorTheme);
+                const cols = cur ? [cur.light['--accent'], cur.light['--accent-2'], cur.light['--accent-3']] : [];
+                return cols.map((c, i) => <span key={i} style={{ background: c }} />);
+              })()}
+            </span>
+            <span className="theme-toggle-text">
+              <span className="theme-toggle-title">Color Theme</span>
+              <span className="theme-toggle-sub" data-testid="color-theme-current-collapsed">
+                {(settings.colorTheme || 'auto') === 'auto'
+                  ? 'Auto · ' + (COLOR_THEMES.find((t) => t.id === DIALECT_THEME[progress.dialect])?.name || '')
+                  : COLOR_THEMES.find((t) => t.id === settings.colorTheme)?.name}
+              </span>
+            </span>
+            <span className="theme-toggle-action">{themeOpen ? 'Done' : 'Change theme'}</span>
+          </button>
+          {themeOpen && (
+          <>
           <div className="row-between">
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Color Theme</span>
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }} data-testid="color-theme-current">
@@ -217,6 +246,8 @@ export const SettingsModal: React.FC<{
               );
             })}
           </div>
+          </>
+          )}
         </div>
 
         <div className="stack" style={{ gap: 6 }}>
@@ -314,21 +345,7 @@ export const SettingsModal: React.FC<{
           </div>
         </div>
 
-        <div className="stack" style={{ gap: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Daily Goal (items/day)</span>
-          <div className="seg-control" style={{ width: '100%' }}>
-            {[10, 15, 25, 40].map((g) => (
-              <button
-                key={g}
-                className={`seg-btn ${settings.dailyGoal === g ? 'active' : ''}`}
-                style={{ flex: 1 }}
-                onClick={() => onUpdateSettings({ dailyGoal: g })}
-              >
-                {g}
-              </button>
-            ))}
-          </div>
-        </div>
+
 
         {pack.meta.dialects.length > 1 && (
           <div className="stack" style={{ gap: 6 }}>

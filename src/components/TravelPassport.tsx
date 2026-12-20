@@ -85,7 +85,7 @@ const Stamp: React.FC<{ s: StampStatus; date: string | null; onClick: () => void
         <g transform="translate(28 40) scale(1)">{LANDMARKS[s.landmark]}</g>
         <text x="60" y="90" fontSize="6.2" fontWeight="700" fill={s.ink} textAnchor="middle" letterSpacing="0.6">{s.landmarkName.toUpperCase().slice(0, 26)}</text>
         <text x="60" y="101" fontSize="6.4" fontWeight="800" fill={s.ink} textAnchor="middle" letterSpacing="0.8">
-          {s.unlocked ? (date ? formatStampDate(date) : 'VISITED') : 'LOCKED'}
+          {s.unlocked ? (date ? formatStampDate(date) : 'VISITED') : s.progressLabel.toUpperCase()}
         </text>
         <text x="30" y="66" fontSize="6" fill={s.ink} textAnchor="middle">★</text>
         <text x="90" y="66" fontSize="6" fill={s.ink} textAnchor="middle">★</text>
@@ -303,6 +303,24 @@ export const TravelPassport: React.FC<{ pack: LanguagePack; progress: LanguagePr
         </div>
       </div>
 
+      {(() => {
+        const next = stamps.find((s) => !s.unlocked);
+        return next ? (
+          <div className="passport-next" data-testid="passport-next-stamp">
+            <span className="passport-next-label">Next stamp</span>
+            <span className="passport-next-city">{next.city}</span>
+            <span className="passport-next-prog">{next.progressLabel}</span>
+            <span className="passport-next-track" aria-hidden="true">
+              <span style={{ width: Math.round((next.current / Math.max(1, next.goal)) * 100) + '%' }} />
+            </span>
+          </div>
+        ) : (
+          <div className="passport-next" data-testid="passport-next-stamp">
+            <span className="passport-next-label">All stamps earned</span>
+          </div>
+        );
+      })()}
+
       <div className="passport-page">
         <div className="passport-grid">
           {stamps.map((s) => (
@@ -310,7 +328,7 @@ export const TravelPassport: React.FC<{ pack: LanguagePack; progress: LanguagePr
           ))}
         </div>
         <div className="passport-mrz" aria-hidden="true">
-          {'P<' + lang.toUpperCase() + '<' + (pack.meta.nativeName || '').toUpperCase().replace(/[^A-Z]/g, '') + '<<VERBA<TRAVELLER<<<<<<<<<<<<<<<<<<<'}
+          {'P<' + lang.toUpperCase() + '<' + (pack.meta.nativeName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '') + '<<VERBA<TRAVELLER<<<<<<<<<<<<<<<<<<<'}
         </div>
       </div>
 

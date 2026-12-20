@@ -18,6 +18,7 @@ import { playFanfare, setSfxEnabled } from './engine/sfx';
 import { recordGameAnswer, updateGameScores } from './engine/vocabGames';
 import { recordWeakSpot, recordWeakSpotAttempt } from './engine/weakSpots';
 import { todayKey } from './engine/text';
+import { seedFoundationsCards } from './engine/foundationsCards';
 import { DailyCelebration } from './components/DailyCelebration';
 import { speech } from './engine/speech';
 import {
@@ -27,7 +28,9 @@ import {
   markPlanStep,
   recordLabProgress,
   recordReviewInPlan,
-  reviewStatus
+  reviewStatus,
+  recommendedStoryFor,
+  todaysLabDrill
 } from './engine/dailyPlan';
 import { LabDrillId } from './types';
 import { Header } from './components/Header';
@@ -217,7 +220,7 @@ export const App: React.FC = () => {
         ? curFd.completedDays
         : [...curFd.completedDays, dayNum].sort((a, b) => a - b);
       const nextStatus = dayNum === 7 ? 'summary' : 'active';
-      const nextProg = logDailyItems(curProg, 8, 5);
+      const nextProg = seedFoundationsCards(logDailyItems(curProg, 8, 5), pack, pack.meta.id, completedDays);
       return {
         ...prev,
         languages: {
@@ -248,13 +251,32 @@ export const App: React.FC = () => {
     setTab('today');
   };
 
+  // Backfill: learners who finished Foundations days before words were linked to Review get them seeded once.
+  const fdCompletedKey = foundations ? foundations.completedDays.join(',') : '';
+  useEffect(() => {
+    if (!foundations || !foundations.completedDays.length) return;
+    setState((prev) => {
+      const curProg = getLangProgress(prev, pack);
+      const fd = resolveFoundations(prev, curProg, pack.meta.id);
+      if (!fd || !fd.completedDays.length) return prev;
+      const seeded = seedFoundationsCards(curProg, pack, pack.meta.id, fd.completedDays);
+      if (seeded === curProg) return prev;
+      return {
+        ...prev,
+        languages: { ...prev.languages, [pack.meta.id]: seeded },
+        foundations: { ...(prev.foundations || {}), [pack.meta.id]: fd }
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pack.meta.id, fdCompletedKey]);
+
   const dueCount = reviewStatus(ensureDailyPlan(progress, pack)).left;
 
   return (
     <div className="app-shell">
       <TabBar
         active={tab}
-        dueCount={dueCount}
+        dueCount={foundations && (foundations.status === 'active' || foundations.status === 'summary') ? 0 : dueCount}
         onChange={(nextTab) => {
           setActiveLesson(null);
           if (nextTab === 'lab') {
@@ -284,6 +306,15 @@ export const App: React.FC = () => {
               onChangeAudioSpeed={(audioSpeed) => updateSettings({ audioSpeed })}
               onRecordWeakSpot={(item) => updateLangProgress((cur) => recordWeakSpot(cur, item))}
               onBack={() => setActiveLesson(null)}
+              nextStep={(() => {
+                const pl = getTodayPlan(progress);
+                const rv = reviewStatus(progress);
+                const story = recommendedStoryFor(progress, pack);
+                if (!pl.readDone && story) return { label: 'Continue to Step 3 · Read', run: () => { setActiveLesson(null); setInitialStoryId(story.id); setTab('read'); } };
+                if (!pl.labDone) return { label: 'Continue to Step 4 · Lab', run: () => { setActiveLesson(null); setLabSubTab(todaysLabDrill(pack)); setTab('lab'); } };
+                if (!rv.complete) return { label: 'Continue to Step 1 · Review', run: () => { setActiveLesson(null); setTab('review'); } };
+                return null;
+              })()}
               onComplete={(lessonId, correct, total) => {
                 updateLangProgress((cur) => {
                   const completed = cur.completedLessons.includes(lessonId)

@@ -134,8 +134,13 @@ export const WordInterceptGame: React.FC<Props> = ({
   const fullPool = useMemo(() => extractVocabPool(pack, dialect.id), [pack, dialect.id]);
   const availableLevels = useMemo(() => getAvailableLevels(fullPool), [fullPool]);
 
-  const resolveSavedLevel = (saved: CEFRLevel | 'ALL' | undefined, levels: CEFRLevel[]): CEFRLevel | 'ALL' =>
-    saved && saved !== 'ALL' && levels.includes(saved) ? saved : 'ALL';
+  const resolveSavedLevel = (saved: CEFRLevel | 'ALL' | undefined, levels: CEFRLevel[]): CEFRLevel | 'ALL' => {
+    if (saved === 'ALL') return 'ALL';
+    if (saved && levels.includes(saved)) return saved;
+    // Nothing chosen yet: start at the learner's current level (A1 for beginners) instead of 'All'.
+    const current: CEFRLevel = progress.placedLevel || 'A1';
+    return levels.includes(current) ? current : levels[0] || 'ALL';
+  };
   const [levelFilter, setLevelFilterState] = useState<CEFRLevel | 'ALL'>(() =>
     resolveSavedLevel(progress.interceptLevel, getAvailableLevels(extractVocabPool(pack, dialect.id)))
   );

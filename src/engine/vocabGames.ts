@@ -1,5 +1,6 @@
-import { CEFRLevel, GameHighScores, LanguagePack, LanguageProgress } from '../types';
+import { CEFRLevel, DeckCard, GameHighScores, LanguagePack, LanguageProgress } from '../types';
 import { isMastered } from './fsrs';
+import { isFoundationsCardId } from './foundationsCards';
 import { resolveDialect, todayKey } from './text';
 
 export const MASTERY_STREAK_TARGET = 5;
@@ -284,14 +285,28 @@ export function countUnifiedMasteredWords(pack: LanguagePack, progress: Language
   const allCards = [...progress.customCards, ...pack.deck];
   const fsrsMasteredKeys = new Set<string>();
   let fsrsCount = 0;
+  const dialectId = progress.dialect || pack.meta.defaultDialect;
+  const keyOf = (card: DeckCard) => normalizeVocabKey(resolveDialect(card.clozeTarget, dialectId));
 
   for (const card of allCards) {
     if (isMastered(progress.fsrs[card.id])) {
       fsrsCount++;
-      const cloze = resolveDialect(card.clozeTarget, progress.dialect || pack.meta.defaultDialect);
-      const key = normalizeVocabKey(cloze);
+      const key = keyOf(card);
       if (key) fsrsMasteredKeys.add(key);
     }
+  }
+
+  // Completed Foundations words count as learned from the day they were finished.
+  // Each is counted once: skipped if the same card is already FSRS-mastered, or if the
+  // same word is already mastered elsewhere (a deck card via FSRS, or another Foundations card).
+  const countedKeys = new Set(fsrsMasteredKeys);
+  for (const card of allCards) {
+    if (!isFoundationsCardId(card.id) || isMastered(progress.fsrs[card.id])) continue;
+    const key = keyOf(card);
+    if (key && countedKeys.has(key)) continue;
+    if (key) countedKeys.add(key);
+    fsrsCount++;
+    if (key) fsrsMasteredKeys.add(key);
   }
 
   let extraGameMastered = 0;

@@ -699,3 +699,19 @@ export const LanguageMascot: React.FC<{
     </div>
   );
 };
+
+/** Small static mascot portrait + cheerful line, used on completion screens. */
+export const MascotCheer: React.FC<{ language: string; message: string }> = ({ language, message }) => {
+  const info = MASCOTS[language] || MASCOTS.es;
+  const Art = ART[language] || Llama;
+  return (
+    <div className="mascot-cheer" data-testid="mascot-cheer">
+      <span className="mascot-cheer-art" aria-hidden="true">
+        <Art mood="thriving" />
+      </span>
+      <span className="mascot-cheer-text">
+        <strong>{info.name}:</strong> {message}
+      </span>
+    </div>
+  );
+};
