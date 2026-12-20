@@ -18,7 +18,7 @@ import { SpeedPill, SpokenFeedback } from './SpeechControls';
 import { WeakSpotsDrill } from './WeakSpotsDrill';
 import { CefrCheckpointView } from './CefrCheckpointView';
 import { VerbChartsPanel } from './VerbChartsPanel';
-import { IconCheck, IconChevronLeft, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
+import { IconCheck, IconChevronLeft, IconChevronRight, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
 import { LabDrillId, LanguageProgress } from '../types';
 import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
 import { DrillCompleteCard, RoundCounter } from './DrillComplete';
@@ -35,6 +35,8 @@ interface Props {
   dialect: DialectOption;
   settings: AppSettings;
   initialSubTab?: LabSubTab;
+  /** Bumped by App when the Lab bottom tab is tapped directly → show the Hub. */
+  hubSignal?: number;
   onRecordTopic: (topic: string, correct: boolean) => void;
   onAddCustomCard: (card: DeckCard) => void;
   onCompleteRoleplay: (id: string) => void;
@@ -49,11 +51,91 @@ interface Props {
   onSaveCheckpoint: (level: CEFRLevel, passed: boolean, scorePct: number, passedAt?: string) => void;
 }
 
+const TOOL_TITLE: Record<LabSubTab, string> = {
+  conjugation: 'Verbs',
+  grammar: 'Grammar',
+  shadowing: 'Speak & Listen',
+  roleplay: 'Speak & Listen',
+  weakspots: 'Weak Spots',
+  checkpoints: 'Level Checkpoints',
+  games: 'Word Intercept'
+};
+
+const HubIcon: React.FC<{ kind: 'verbs' | 'grammar' | 'speak' | 'games' | 'target' | 'flag' | 'spark' }> = ({ kind }) => {
+  const common = {
+    width: 22,
+    height: 22,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true
+  };
+  switch (kind) {
+    case 'verbs':
+      return (
+        <svg {...common}>
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" />
+          <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />
+          <path d="M7 8h2M7 11h2M15 8h2M15 11h2" />
+        </svg>
+      );
+    case 'grammar':
+      return (
+        <svg {...common}>
+          <path d="M4 7h10M4 12h16M4 17h7" />
+          <circle cx="18" cy="7" r="1.6" />
+          <circle cx="15" cy="17" r="1.6" />
+        </svg>
+      );
+    case 'speak':
+      return (
+        <svg {...common}>
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" />
+        </svg>
+      );
+    case 'games':
+      return (
+        <svg {...common}>
+          <path d="M7 8h10a4 4 0 0 1 4 3.6l.4 4.2a2.3 2.3 0 0 1-4.1 1.6L15.8 15H8.2l-1.5 2.4a2.3 2.3 0 0 1-4.1-1.6L3 11.6A4 4 0 0 1 7 8z" />
+          <path d="M7.5 10.8v2.4M6.3 12h2.4M16 11.2h.01M17.8 12.8h.01" />
+        </svg>
+      );
+    case 'target':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" />
+          <circle cx="12" cy="12" r="4.5" />
+          <circle cx="12" cy="12" r="1" />
+        </svg>
+      );
+    case 'flag':
+      return (
+        <svg {...common}>
+          <path d="M5 21V4" />
+          <path d="M5 4.5h11.5l-2 4 2 4H5" />
+        </svg>
+      );
+    case 'spark':
+    default:
+      return (
+        <svg {...common}>
+          <path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z" />
+          <path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+        </svg>
+      );
+  }
+};
+
 export const LabView: React.FC<Props> = ({
   pack,
   dialect,
   settings,
   initialSubTab,
+  hubSignal,
   onRecordTopic,
   onAddCustomCard,
   onCompleteRoleplay,
@@ -67,100 +149,189 @@ export const LabView: React.FC<Props> = ({
   onAttemptWeakSpot,
   onSaveCheckpoint
 }) => {
-  const defaultTab: LabSubTab = initialSubTab
-    ? initialSubTab === 'conjugation' && !pack.conjugation.supported
-      ? 'grammar'
-      : initialSubTab
-    : pack.conjugation.supported
-    ? 'conjugation'
-    : 'grammar';
+  const normalizeTab = (t: LabSubTab): LabSubTab =>
+    t === 'conjugation' && !pack.conjugation.supported ? 'grammar' : t;
 
-  const [subTab, setSubTab] = useState<LabSubTab>(defaultTab);
+  const [mode, setMode] = useState<'hub' | 'tool'>(initialSubTab ? 'tool' : 'hub');
+  const [subTab, setSubTab] = useState<LabSubTab>(initialSubTab ? normalizeTab(initialSubTab) : 'grammar');
   const [playingGame, setPlayingGame] = useState(false);
   const todayDrill = todaysLabDrill(pack);
   const plan = getTodayPlan(progress);
+  const weakCount = getActiveWeakSpots(progress).length;
 
   useEffect(() => {
     if (initialSubTab) {
-      setSubTab(initialSubTab === 'conjugation' && !pack.conjugation.supported ? 'grammar' : initialSubTab);
+      setSubTab(normalizeTab(initialSubTab));
+      setMode('tool');
     } else if (!pack.conjugation.supported && subTab === 'conjugation') {
       setSubTab('grammar');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pack.meta.id, initialSubTab]);
 
-  return (
-    <div className="stack">
-      {!(subTab === 'games' && playingGame) && (
-      <div>
-        <p className="eyebrow">Practice Studio</p>
-        <h1 className="page-title" style={{ marginBottom: 10 }}>Grammar, Sound & Speech Lab</h1>
-        <div className="lab-subtabs" role="tablist" aria-label="Lab tools">
-          {pack.conjugation.supported && (
+  // Only react to *changes* of hubSignal (a fresh tap on the Lab tab), not its value at mount,
+  // so deep links that mount LabView directly into a tool are not overridden.
+  const lastHubSignal = useRef(hubSignal);
+  useEffect(() => {
+    if (hubSignal !== lastHubSignal.current) {
+      lastHubSignal.current = hubSignal;
+      setMode('hub');
+      setPlayingGame(false);
+    }
+  }, [hubSignal]);
+
+  const openTool = (t: LabSubTab) => {
+    setSubTab(normalizeTab(t));
+    setMode('tool');
+    window.scrollTo({ top: 0 });
+  };
+
+  const backToHub = () => {
+    setMode('hub');
+    setPlayingGame(false);
+    window.scrollTo({ top: 0 });
+  };
+
+  const drillTarget = LAB_DRILL_TARGET[todayDrill];
+  const drillDone = Math.min(plan.labProgress, drillTarget);
+  const pickCta = plan.labDone ? 'Practice Again' : drillDone > 0 ? 'Continue' : 'Start';
+  const cpLevels: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const cpPassed = cpLevels.filter((l) => progress.cefrCheckpoints?.[l]?.passed).length;
+  const isSpeak = subTab === 'shadowing' || subTab === 'roleplay';
+  const hideChrome = subTab === 'games' && playingGame;
+
+  if (mode === 'hub') {
+    return (
+      <div className="lab-hub" data-testid="lab-hub">
+        <div className="lab-hub-head">
+          <p className="eyebrow">Practice Studio</p>
+          <h1 className="page-title">Practice Lab</h1>
+          <p className="lab-hub-subtitle">Pick one focus at a time.</p>
+        </div>
+
+        <section className="lab-pick" data-testid="lab-hub-today">
+          <div className="lab-pick-top">
+            <span className="lab-pick-icon" aria-hidden="true"><HubIcon kind="spark" /></span>
+            <div className="lab-pick-text">
+              <div className="lab-pick-eyebrow">Today's Pick · Step 4</div>
+              <div className="lab-pick-title">{LAB_DRILL_LABEL[todayDrill]}</div>
+            </div>
+            {plan.labDone ? (
+              <span className="pill pill-ok" data-testid="lab-done-today">Done ✓</span>
+            ) : (
+              <span className="lab-pick-count" data-testid="lab-today-count">{drillDone}/{drillTarget}</span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary btn-full lab-pick-cta"
+            onClick={() => openTool(todayDrill)}
+            data-testid="lab-hub-today-start"
+          >
+            {pickCta}
+          </button>
+          {weakCount > 0 && (
             <button
-              className={`seg-btn ${subTab === 'conjugation' ? 'active' : ''}`}
-              onClick={() => setSubTab('conjugation')}
-              data-testid="lab-conjugation"
+              type="button"
+              className="lab-weak-pill"
+              onClick={() => openTool('weakspots')}
+              data-testid="lab-hub-weakspots"
             >
-              Conjugation
+              <HubIcon kind="target" />
+              <span>Weak Spots ({weakCount})</span>
+              <span className="lab-weak-hint">Clear missed words</span>
+              <IconChevronRight size={16} />
             </button>
           )}
-          <button
-            className={`seg-btn ${subTab === 'grammar' ? 'active' : ''}`}
-            onClick={() => setSubTab('grammar')}
-            data-testid="lab-grammar"
-          >
-            Grammar
+        </section>
+
+        <div className="lab-hub-section">Core Practice</div>
+        <div className={`lab-hub-grid ${pack.conjugation.supported ? '' : 'lab-hub-grid-3'}`}>
+          {pack.conjugation.supported && (
+            <button type="button" className="lab-tool-card" onClick={() => openTool('conjugation')} data-testid="lab-hub-verbs">
+              <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="verbs" /></span>
+              <span className="lab-tool-title">Verbs</span>
+              <span className="lab-tool-sub">Drills + Rules &amp; Charts</span>
+            </button>
+          )}
+          <button type="button" className="lab-tool-card" onClick={() => openTool('grammar')} data-testid="lab-hub-grammar">
+            <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="grammar" /></span>
+            <span className="lab-tool-title">Grammar</span>
+            <span className="lab-tool-sub">Targeted topic drills</span>
           </button>
-          <button
-            className={`seg-btn ${subTab === 'shadowing' ? 'active' : ''}`}
-            onClick={() => setSubTab('shadowing')}
-            data-testid="lab-shadowing"
-          >
-            Shadowing
+          <button type="button" className="lab-tool-card" onClick={() => openTool('shadowing')} data-testid="lab-hub-speak">
+            <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="speak" /></span>
+            <span className="lab-tool-title">Speak &amp; Listen</span>
+            <span className="lab-tool-sub">Shadowing &amp; Roleplay</span>
           </button>
-          <button
-            className={`seg-btn ${subTab === 'roleplay' ? 'active' : ''}`}
-            onClick={() => setSubTab('roleplay')}
-            data-testid="lab-roleplay"
-          >
-            Roleplay
-          </button>
-          <button
-            className={`seg-btn ${subTab === 'weakspots' ? 'active' : ''}`}
-            onClick={() => setSubTab('weakspots')}
-            data-testid="lab-weakspots"
-          >
-            Weak Spots{getActiveWeakSpots(progress).length > 0 ? ` (${getActiveWeakSpots(progress).length})` : ''}
-          </button>
-          <button
-            className={`seg-btn ${subTab === 'checkpoints' ? 'active' : ''}`}
-            onClick={() => setSubTab('checkpoints')}
-            data-testid="lab-checkpoints"
-          >
-            Checkpoints
-          </button>
-          <button
-            className={`seg-btn ${subTab === 'games' ? 'active' : ''}`}
-            onClick={() => setSubTab('games')}
-            data-testid="lab-games"
-          >
-            Games
+          <button type="button" className="lab-tool-card" onClick={() => openTool('games')} data-testid="lab-hub-games">
+            <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="games" /></span>
+            <span className="lab-tool-title">Word Intercept</span>
+            <span className="lab-tool-sub">Bonus vocab arcade</span>
           </button>
         </div>
-        {subTab !== 'games' && subTab !== 'weakspots' && subTab !== 'checkpoints' && (
-        <div className="lab-today-strip" data-testid="lab-today-strip">
-          <span className="pill pill-today">Today's Pick</span>
-          <span>{LAB_DRILL_LABEL[todayDrill]}</span>
-          {plan.labDone ? (
-            <span className="pill pill-ok" data-testid="lab-done-today">Done today ✓</span>
-          ) : (
-            <span className="lab-today-count" data-testid="lab-today-count">
-              {Math.min(plan.labProgress, LAB_DRILL_TARGET[todayDrill])} / {LAB_DRILL_TARGET[todayDrill]}
-            </span>
+
+        <button type="button" className="lab-checkpoint-card" onClick={() => openTool('checkpoints')} data-testid="lab-hub-checkpoints">
+          <span className="lab-tool-icon lab-tool-icon-alt" aria-hidden="true"><HubIcon kind="flag" /></span>
+          <span className="lab-checkpoint-text">
+            <span className="lab-tool-title">Level Checkpoints</span>
+            <span className="lab-tool-sub">A1–C2 · Test your mastery</span>
+          </span>
+          <span className="pill lab-checkpoint-count" data-testid="lab-hub-checkpoints-count">{cpPassed}/6 passed</span>
+          <IconChevronRight size={17} />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="stack lab-tool-view" data-testid={`lab-tool-${subTab}`}>
+      {!hideChrome && (
+        <div className="lab-tool-head">
+          <div className="lab-tool-bar">
+            <button type="button" className="lab-back-btn" onClick={backToHub} data-testid="lab-back-btn">
+              <IconChevronLeft size={18} /> Lab
+            </button>
+            <h1 className="lab-tool-bar-title">{TOOL_TITLE[subTab]}</h1>
+          </div>
+          {isSpeak && (
+            <div className="seg-control lab-speak-toggle" role="tablist" aria-label="Speak & Listen mode" data-testid="speak-mode-toggle">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subTab === 'shadowing'}
+                className={`seg-btn ${subTab === 'shadowing' ? 'active' : ''}`}
+                onClick={() => setSubTab('shadowing')}
+                data-testid="speak-mode-shadowing"
+              >
+                Shadowing
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={subTab === 'roleplay'}
+                className={`seg-btn ${subTab === 'roleplay' ? 'active' : ''}`}
+                onClick={() => setSubTab('roleplay')}
+                data-testid="speak-mode-roleplay"
+              >
+                Roleplay
+              </button>
+            </div>
+          )}
+          {subTab !== 'games' && subTab !== 'weakspots' && subTab !== 'checkpoints' && (
+            <div className="lab-today-strip" data-testid="lab-today-strip">
+              <span className="pill pill-today">Today's Pick</span>
+              <span>{LAB_DRILL_LABEL[todayDrill]}</span>
+              {plan.labDone ? (
+                <span className="pill pill-ok" data-testid="lab-done-today">Done today ✓</span>
+              ) : (
+                <span className="lab-today-count" data-testid="lab-today-count">
+                  {drillDone} / {drillTarget}
+                </span>
+              )}
+            </div>
           )}
         </div>
-        )}
-      </div>
       )}
 
       {subTab === 'games' && (
@@ -173,7 +344,7 @@ export const LabView: React.FC<Props> = ({
           onUpdateGameScores={onUpdateGameScores}
           onUpdateInterceptLevel={onUpdateInterceptLevel}
           onPlayingChange={setPlayingGame}
-          onExit={() => setSubTab(pack.conjugation.supported ? 'conjugation' : 'grammar')}
+          onExit={backToHub}
         />
       )}
 

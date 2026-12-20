@@ -47,6 +47,7 @@ export const App: React.FC = () => {
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [initialStoryId, setInitialStoryId] = useState<string | null>(null);
   const [labSubTab, setLabSubTab] = useState<LabSubTab | undefined>(undefined);
+  const [labHubSignal, setLabHubSignal] = useState(0);
   const [showLangModal, setShowLangModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showPlacement, setShowPlacement] = useState(false);
@@ -256,6 +257,11 @@ export const App: React.FC = () => {
         dueCount={dueCount}
         onChange={(nextTab) => {
           setActiveLesson(null);
+          if (nextTab === 'lab') {
+            // Tapping Lab directly always lands on the calm Lab Hub (also when re-tapped inside a tool).
+            setLabSubTab(undefined);
+            setLabHubSignal((n) => n + 1);
+          }
           setTab(nextTab);
         }}
       />
@@ -384,6 +390,7 @@ export const App: React.FC = () => {
                   progress={progress}
                   settings={state.settings}
                   initialSubTab={labSubTab}
+                  hubSignal={labHubSignal}
                   onRecordTopic={(topic, correct) =>
                     updateLangProgress((cur) => logDailyItems(recordTopicAnswer(cur, topic, correct), 1, 0.3))
                   }
@@ -540,6 +547,10 @@ export const App: React.FC = () => {
                 pack.curriculum.find((l) => !progress.completedLessons.includes(l.id));
               if (next) setActiveLesson(next);
             } else {
+              if (target === 'lab') {
+                setLabSubTab(undefined);
+                setLabHubSignal((n) => n + 1);
+              }
               setTab(target);
             }
           }}
