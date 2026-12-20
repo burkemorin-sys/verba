@@ -53,7 +53,7 @@ export const VerbChartsPanel: React.FC<Props> = ({ pack, dialect, audioSpeed }) 
         <h2 className="vc-title">Rules &amp; Charts</h2>
         <p style={{ color: 'var(--text-muted)', margin: 0 }}>
           Verb Rules &amp; Charts are available for Spanish, Portuguese and German right now. {name} charts are coming soon
-          {pack.meta.id === 'zh' ? ' — Mandarin verbs don’t conjugate by person, so practice tones, measure words and sentence patterns in the Grammar drills instead.' : ' — keep practicing with the Drill tab in the meantime.'}
+          {' — keep practicing with the Drill tab in the meantime.'}
         </p>
       </div>
     );

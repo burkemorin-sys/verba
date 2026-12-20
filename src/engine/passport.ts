@@ -5,8 +5,7 @@ export type Landmark =
   | 'angel' | 'alcala' | 'machu' | 'obelisco' | 'sagrada' | 'plazaespana' | 'walls' | 'pyramid'
   | 'cristo' | 'belem' | 'bridge' | 'pelourinho' | 'skyline' | 'coast' | 'sintra' | 'amazon'
   | 'brandenburg' | 'frauenkirche' | 'stephansdom' | 'alps' | 'castle' | 'harbour' | 'dom' | 'dresden'
-  | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau'
-  | 'greatwall' | 'pearl' | 'pagoda' | 'karst' | 'taipei101' | 'panda';
+  | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau';
 
 export type StampShape = 'circle' | 'octagon' | 'rounded' | 'shield' | 'scallop';
 
@@ -74,16 +73,8 @@ const FR: StampDef[] = [
   { id: 'fr-quebec', city: 'Quebec City', landmarkName: 'Château Frontenac', landmark: 'chateau', ink: '#2F6B4F', shape: 'circle', angle: 5, note: 'The turreted Château Frontenac towers over Old Quebec and the St. Lawrence.', kind: 'streak', target: 7 }
 ];
 
-const ZH: StampDef[] = [
-  { id: 'zh-beijing', city: 'Beijing', landmarkName: 'Great Wall · Temple of Heaven', landmark: 'greatwall', ink: '#B3241C', shape: 'rounded', angle: -4, note: 'The Great Wall winds across the mountains north of Beijing, near the round Temple of Heaven.', kind: 'lessons', target: 1 },
-  { id: 'zh-shanghai', city: 'Shanghai', landmarkName: 'Oriental Pearl Tower', landmark: 'pearl', ink: '#C0392B', shape: 'circle', angle: 6, note: 'The Oriental Pearl\'s pink spheres sparkle on the Pudong skyline across the Huangpu.', kind: 'level', level: 'A1' },
-  { id: 'zh-xian', city: "Xi'an", landmarkName: 'Giant Wild Goose Pagoda', landmark: 'pagoda', ink: '#8C5A1E', shape: 'shield', angle: -6, note: "Xi'an, ancient capital of thirteen dynasties, guards the Terracotta Army and the Big Wild Goose Pagoda.", kind: 'words', target: 10 },
-  { id: 'zh-guilin', city: 'Guilin', landmarkName: 'Karst Peaks', landmark: 'karst', ink: '#2F6B4F', shape: 'scallop', angle: 3, note: 'Guilin\'s limestone karst peaks rise like brushstrokes above the Li River.', kind: 'stories', target: 1 },
-  { id: 'zh-taipei', city: 'Taipei', landmarkName: 'Taipei 101', landmark: 'taipei101', ink: '#1F5F8B', shape: 'octagon', angle: -7, note: 'Taipei 101\'s tiered bamboo-inspired tower dominates the Taipei skyline.', kind: 'lessons', target: 2 },
-  { id: 'zh-chengdu', city: 'Chengdu', landmarkName: 'Giant Pandas', landmark: 'panda', ink: '#3B3B3B', shape: 'circle', angle: 5, note: 'Chengdu, capital of Sichuan and its famous spicy cuisine, is the home of the giant panda.', kind: 'streak', target: 7 }
-];
 
-export const PASSPORT_STAMPS: Record<string, StampDef[]> = { es: ES, pt: PT, de: DE, fr: FR, zh: ZH };
+export const PASSPORT_STAMPS: Record<string, StampDef[]> = { es: ES, pt: PT, de: DE, fr: FR };
 
 /** Longest run of consecutive active days in the daily log (stamps, once earned, stay earned). */
 export function longestStreak(progress: LanguageProgress): number {

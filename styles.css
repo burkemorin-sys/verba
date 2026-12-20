@@ -31,12 +31,6 @@
   --radius-sm: 11px;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif SC", serif;
-  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --tone-1: #E86A58;
-  --tone-2: #3BB273;
-  --tone-3: #5A8DEE;
-  --tone-4: #B47AEF;
-  --tone-5: #9E9589;
   --tab-h: 64px;
   --header-h: 58px;
 }
@@ -58,11 +52,6 @@
   --err: #C53030;
   --err-soft: rgba(197, 48, 48, 0.10);
   --shadow: 0 10px 28px rgba(29, 24, 20, 0.08);
-  --tone-1: #C84534;
-  --tone-2: #1E8A52;
-  --tone-3: #2B5EC4;
-  --tone-4: #7E43C2;
-  --tone-5: #7A7066;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -633,11 +622,6 @@ button {
   line-height: 1.85;
   letter-spacing: 0.005em;
 }
-.reader-body.cjk {
-  font-family: var(--font-cjk);
-  font-size: 23px;
-  line-height: 2.35;
-}
 
 .story-sentence {
   padding: 10px 12px;
@@ -663,20 +647,7 @@ button {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-.ruby-py {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  line-height: 1.1;
-  font-weight: 600;
-  opacity: 0.9;
-  margin-bottom: 1px;
-}
 
-.tone-1 { color: var(--tone-1); }
-.tone-2 { color: var(--tone-2); }
-.tone-3 { color: var(--tone-3); }
-.tone-4 { color: var(--tone-4); }
-.tone-5 { color: var(--tone-5); }
 
 .sentence-en {
   font-family: var(--font-sans);
@@ -1568,7 +1539,6 @@ body,
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
-.cel-zh .celebration-title { font-family: var(--font-cjk); }
 .celebration-sub { margin: 0 0 16px; font-size: 14px; color: var(--text-muted); }
 
 .cel-pinata .pinata-body { transform-origin: 100px 44px; animation: pinata-swing 0.55s ease-in-out 3; }
@@ -1583,13 +1553,11 @@ body,
 @keyframes mask-bounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
 .fw-burst { animation: fw-pop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 @keyframes fw-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.lantern { animation: lantern-sway 2.4s ease-in-out infinite alternate; }
-@keyframes lantern-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes cel-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cel-card-in { from { transform: scale(0.8) translateY(16px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .combo-pill, .celebration-overlay, .celebration-card, .cel-pinata .pinata-body, .cel-mask, .fw-burst, .lantern { animation: none; }
+  .combo-pill, .celebration-overlay, .celebration-card, .cel-pinata .pinata-body, .cel-mask, .fw-burst { animation: none; }
   .cel-pinata .pinata-crack { animation: none; opacity: 0.95; }
   .celebration-canvas { display: none; }
 }
@@ -3134,7 +3102,7 @@ body,
 .lab-tool-title { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.25; }
 .lab-tool-sub { font-size: 12.5px; color: var(--text-muted); line-height: 1.3; }
 
-/* Mandarin (no conjugation): Speak & Listen spans the top row, Grammar + Word Intercept below. */
+/* Languages without a conjugation trainer: Speak & Listen spans the top row, Grammar + Word Intercept below. */
 .lab-hub-grid-3 .lab-tool-card:first-child { grid-column: 1 / -1; min-height: 0; }
 .lab-hub-grid-3 .lab-tool-card:first-child {
   display: grid;

@@ -9,7 +9,6 @@ export type ColorThemeId =
   | 'parisian-twilight'
   | 'northern-sapphire'
   | 'alpine-slate-gold'
-  | 'imperial-jade'
   | 'botanical-studio'
   | 'twilight-aurora'
   | 'coastal-citrus';
@@ -398,59 +397,6 @@ export const COLOR_THEMES: ColorTheme[] = [
     },
   },
   {
-    id: 'imperial-jade',
-    name: 'Imperial Jade & Cinnabar',
-    origin: 'China',
-    light: {
-      '--bg': '#FBF7EF',
-      '--bg-elev': '#FFFDF9',
-      '--surface': '#FFFDF9',
-      '--surface-2': '#F3EBDD',
-      '--border': 'rgba(36, 28, 23, 0.1)',
-      '--border-strong': 'rgba(36, 28, 23, 0.18)',
-      '--text': '#241C17',
-      '--text-muted': '#6D6660',
-      '--text-faint': '#87827B',
-      '--accent': '#B5352B',
-      '--accent-soft': 'rgba(181, 53, 43, 0.12)',
-      '--accent-text': '#AA3228',
-      '--accent-fg': '#FFFFFF',
-      '--accent-2': '#1F7A5C',
-      '--accent-2-soft': 'rgba(31, 122, 92, 0.15)',
-      '--accent-2-text': '#1B694F',
-      '--accent-3': '#B8860B',
-      '--accent-3-soft': 'rgba(184, 134, 11, 0.16)',
-      '--accent-3-text': '#795807',
-      '--card-glow': 'rgba(31, 122, 92, 0.2)',
-      '--card-glow-2': 'rgba(184, 134, 11, 0.16)',
-      '--shadow': '0 10px 28px rgba(36, 28, 23, 0.08)',
-    },
-    dark: {
-      '--bg': '#101513',
-      '--bg-elev': '#161D1A',
-      '--surface': '#1A221E',
-      '--surface-2': '#24302A',
-      '--border': 'rgba(247, 243, 234, 0.1)',
-      '--border-strong': 'rgba(247, 243, 234, 0.18)',
-      '--text': '#F7F3EA',
-      '--text-muted': '#A8A8A1',
-      '--text-faint': '#84847E',
-      '--accent': '#F27A6E',
-      '--accent-soft': 'rgba(242, 122, 110, 0.18)',
-      '--accent-text': '#F49288',
-      '--accent-fg': '#101513',
-      '--accent-2': '#4ECAA0',
-      '--accent-2-soft': 'rgba(78, 202, 160, 0.21)',
-      '--accent-2-text': '#5CCEA8',
-      '--accent-3': '#E6C15A',
-      '--accent-3-soft': 'rgba(230, 193, 90, 0.22)',
-      '--accent-3-text': '#E6C15A',
-      '--card-glow': 'rgba(78, 202, 160, 0.26)',
-      '--card-glow-2': 'rgba(230, 193, 90, 0.22)',
-      '--shadow': '0 10px 30px rgba(0, 0, 0, 0.38)',
-    },
-  },
-  {
     id: 'botanical-studio',
     name: 'Botanical Studio',
     origin: 'Showcase', showcase: true,
@@ -620,7 +566,6 @@ export const DIALECT_THEME: Record<string, ColorThemeId> = {
   'fr-FR': 'parisian-twilight',
   'fr-CA': 'northern-sapphire',
   'de-DE': 'alpine-slate-gold',
-  'zh-CN': 'imperial-jade',
 };
 
 const LANGUAGE_FALLBACK: Record<string, ColorThemeId> = {
@@ -628,7 +573,6 @@ const LANGUAGE_FALLBACK: Record<string, ColorThemeId> = {
   pt: 'botanical-emerald',
   fr: 'parisian-twilight',
   de: 'alpine-slate-gold',
-  zh: 'imperial-jade',
 };
 
 export function resolveColorTheme(setting: ColorThemeSetting | undefined, dialectId: string, languageId: string): ColorTheme {

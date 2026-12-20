@@ -44,14 +44,6 @@ const THEMES: Record<string, Theme> = {
     colors: ['#2456C4', '#FFFFFF', '#E23B4E', '#E8C36A', '#F4D58D'],
     shapes: ['spark', 'confetti', 'star'],
     button: 'Merci !'
-  },
-  zh: {
-    title: '今日目标完成！',
-    sub: '太棒了！You finished all 4 steps of today’s plan.',
-    emoji: '🏮',
-    colors: ['#E23B2E', '#F2C14E', '#FFD97A', '#C8202F', '#FFF1C9'],
-    shapes: ['spark', 'petal', 'confetti'],
-    button: '谢谢！'
   }
 };
 
@@ -93,7 +85,6 @@ const CelebrationCanvas: React.FC<{ lang: string }> = ({ lang }) => {
     const parts: P[] = [];
     const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
     const fireworks = lang === 'de' || lang === 'fr';
-    const lanterns = lang === 'zh';
 
     const burst = (cx: number, cy: number, n: number, speed: number) => {
       for (let i = 0; i < n; i++) {
@@ -115,11 +106,11 @@ const CelebrationCanvas: React.FC<{ lang: string }> = ({ lang }) => {
       for (let i = 0; i < n; i++) {
         parts.push({
           x: Math.random() * W, y: -20 - Math.random() * H * 0.5,
-          vx: (Math.random() - 0.5) * 0.6, vy: lanterns ? -(0.3 + Math.random() * 0.6) : 0.8 + Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.6, vy: 0.8 + Math.random() * 1.4,
           rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.12,
           w: 4 + Math.random() * 5, h: 8 + Math.random() * 10,
           color: pick(theme.colors), shape: pick(theme.shapes),
-          life: 1, sway: Math.random() * Math.PI * 2, gravity: lanterns ? 0 : 0.012, drag: 0.999
+          life: 1, sway: Math.random() * Math.PI * 2, gravity: 0.012, drag: 0.999
         });
       }
     };
@@ -132,9 +123,9 @@ const CelebrationCanvas: React.FC<{ lang: string }> = ({ lang }) => {
       timers.push(window.setTimeout(() => burst(W * 0.78, H * 0.24, 55, 6), 850));
       timers.push(window.setTimeout(() => burst(W * 0.5, H * 0.18, 60, 6.5), 1300));
     } else {
-      // Piñata / carnival / lantern burst from the centerpiece
+      // Piñata / carnival burst from the centerpiece
       burst(cx, cy, lang === 'es' ? 130 : 100, 8.5);
-      timers.push(window.setTimeout(() => rain(lanterns ? 40 : 50), 350));
+      timers.push(window.setTimeout(() => rain(50), 350));
     }
 
     let raf = 0;
@@ -269,25 +260,6 @@ const Fireworks: React.FC<{ palette: string[] }> = ({ palette }) => (
   </svg>
 );
 
-const Lanterns: React.FC = () => (
-  <svg className="cel-figure cel-lanterns" viewBox="0 0 220 190" width="190" height="164" aria-hidden="true">
-    {[[60, 0, 0.8], [112, 0, 1], [164, 0, 0.75]].map(([x, , s], i) => (
-      <g key={i} className="lantern" style={{ animationDelay: i * 0.3 + 's', transformOrigin: x + 'px 0px' }}>
-        <line x1={x} y1="0" x2={x} y2={34} stroke="#C8202F" strokeWidth="2" />
-        <rect x={x - 10 * s} y={32} width={20 * s} height={6} rx="2" fill="#F2C14E" />
-        <ellipse cx={x} cy={40 + 34 * s} rx={32 * s} ry={34 * s} fill="#E23B2E" />
-        <ellipse cx={x} cy={40 + 34 * s} rx={20 * s} ry={34 * s} fill="none" stroke="#F2C14E" strokeWidth="1.5" opacity="0.8" />
-        <ellipse cx={x} cy={40 + 34 * s} rx={32 * s} ry={34 * s} fill="url(#lanternGlow)" opacity="0.35" />
-        <rect x={x - 10 * s} y={38 + 68 * s} width={20 * s} height={6} rx="2" fill="#F2C14E" />
-        <line x1={x} y1={44 + 68 * s} x2={x} y2={66 + 68 * s} stroke="#F2C14E" strokeWidth="2.5" />
-      </g>
-    ))}
-    <defs>
-      <radialGradient id="lanternGlow"><stop offset="0%" stopColor="#FFD97A" /><stop offset="100%" stopColor="#E23B2E" stopOpacity="0" /></radialGradient>
-    </defs>
-  </svg>
-);
-
 export const DailyCelebration: React.FC<{ language: LanguageId | string; onClose: () => void }> = ({ language, onClose }) => {
   const theme = THEMES[language] || THEMES.es;
   useEffect(() => {
@@ -300,7 +272,6 @@ export const DailyCelebration: React.FC<{ language: LanguageId | string; onClose
     language === 'pt' ? <CarnivalMask /> :
     language === 'de' ? <Fireworks palette={['#F2C14E', '#4F7FA8', '#FFFFFF', '#D9A93A']} /> :
     language === 'fr' ? <Fireworks palette={['#2456C4', '#FFFFFF', '#E23B4E', '#E8C36A']} /> :
-    language === 'zh' ? <Lanterns /> :
     <Pinata />;
 
   return (

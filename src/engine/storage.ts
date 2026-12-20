@@ -18,12 +18,17 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   colorTheme: 'auto',
   dailyGoal: 15,
-  showPinyin: true,
-  toneColors: true,
   audioSpeed: 1.0,
   reviewMode: 'flip',
   soundEffects: true
 };
+
+const SUPPORTED_LANGUAGES: LanguageId[] = ['es', 'de', 'pt', 'fr'];
+
+/** Saved active language, falling back to Spanish if it was removed (e.g. Mandarin 'zh') or is unknown. */
+export function normalizeActiveLanguage(id: unknown): LanguageId {
+  return SUPPORTED_LANGUAGES.includes(id as LanguageId) ? (id as LanguageId) : 'es';
+}
 
 export function createEmptyLanguageProgress(pack: LanguagePack): LanguageProgress {
   return {
@@ -74,7 +79,7 @@ export function loadState(): PersistedState {
     const parsed = JSON.parse(raw) as PersistedState;
     return {
       version: 1,
-      activeLanguage: parsed.activeLanguage || 'es',
+      activeLanguage: normalizeActiveLanguage(parsed.activeLanguage),
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}), audioSpeed: normalizeSpeed(parsed.settings?.audioSpeed) },
       languages: parsed.languages || {},
       voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
@@ -202,7 +207,7 @@ export function parseImportedState(raw: string): PersistedState | null {
     if (!parsed || parsed.version !== 1 || !parsed.languages) return null;
     return {
       version: 1,
-      activeLanguage: parsed.activeLanguage || 'es',
+      activeLanguage: normalizeActiveLanguage(parsed.activeLanguage),
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}), audioSpeed: normalizeSpeed(parsed.settings?.audioSpeed) },
       languages: parsed.languages,
       voiceByDialect: sanitizeVoiceMap(parsed.voiceByDialect),
@@ -261,7 +266,7 @@ export function hasExistingLanguageProgress(progress: LanguageProgress): boolean
 
 /**
  * Resolves the effective Foundations state for a language.
- * - FR / ZH: returns null (stays on regular 4 daily tasks).
+ * - FR: returns null (stays on regular 4 daily tasks).
  * - ES / PT / DE with saved entry: returns saved entry.
  * - ES / PT / DE without saved entry:
  *     - Existing user with prior progress -> defaults to 'completed' (never forces backward).

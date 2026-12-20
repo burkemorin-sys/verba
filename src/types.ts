@@ -1,7 +1,7 @@
 import { ColorThemeSetting } from './engine/themes';
-export type LanguageId = 'es' | 'de' | 'pt' | 'fr' | 'zh';
+export type LanguageId = 'es' | 'de' | 'pt' | 'fr';
 export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-export type ScriptType = 'latin' | 'hanzi';
+export type ScriptType = 'latin';
 export type AudioSpeed = 0.75 | 1.0 | 1.25;
 export type DialectCode = string;
 
@@ -31,7 +31,7 @@ export interface PhoneticItem {
   symbol: string;
   name: string;
   guide: string;
-  examples: { word: string; pinyin?: string; meaning: string; note?: string }[];
+  examples: { word: string; meaning: string; note?: string }[];
 }
 
 export interface PlacementQuestion {
@@ -60,7 +60,6 @@ export interface LanguageMeta {
 
 export interface LessonExample {
   target: DialectText;
-  pinyin?: string;
   english: string;
   note?: DialectText;
   dialectVariants?: DialectVariantMap;
@@ -129,7 +128,6 @@ export type LessonExercise =
       type: 'speak';
       prompt?: DialectText;
       target: DialectText;
-      pinyin?: string;
       english: string;
       acceptedAnswers?: string[];
       explanation: DialectText;
@@ -156,8 +154,6 @@ export interface DeckCard {
   translation: string;
   literalNote?: DialectText;
   grammarTag: string;
-  pinyin?: string;
-  tones?: number[]; // for Mandarin
   custom?: boolean;
   dialectVariants?: DialectVariantMap;
 }
@@ -168,8 +164,6 @@ export interface StoryToken {
   pos?: string;
   en?: string;
   note?: string;
-  pinyin?: string;
-  tone?: number; // 1..4 or 5 neutral
   punct?: boolean;
 }
 
@@ -251,7 +245,6 @@ export interface ShadowingItem {
   id: string;
   level: CEFRLevel;
   text: DialectText;
-  pinyin?: string;
   english: string;
   focus: string;
   dialectVariants?: DialectVariantMap;
@@ -260,13 +253,11 @@ export interface ShadowingItem {
 export interface RoleplayTurn {
   id: string;
   partnerLine: DialectText;
-  partnerPinyin?: string;
   partnerEnglish: string;
   userPrompt: string;
   hints: DialectText[];
   quickReplies: DialectText[];
   modelAnswer: DialectText;
-  modelPinyin?: string;
   modelEnglish: string;
   dialectNote?: string;
   dialectVariants?: DialectVariantMap;
@@ -394,8 +385,6 @@ export interface AppSettings {
   theme: 'system' | 'dark' | 'light';
   colorTheme?: ColorThemeSetting;
   dailyGoal: number;
-  showPinyin: boolean;
-  toneColors: boolean;
   audioSpeed: AudioSpeed;
   /** Review mode preference: Flip cards or Type-it active recall. */
   reviewMode?: 'flip' | 'type';

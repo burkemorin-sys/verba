@@ -17,7 +17,6 @@ interface Props {
   progress: LanguageProgress;
   audioSpeed: AudioSpeed;
   reviewMode: 'flip' | 'type';
-  showPinyin: boolean;
   onChangeAudioSpeed: (spd: AudioSpeed) => void;
   onChangeReviewMode: (mode: 'flip' | 'type') => void;
   onRecordWeakSpot?: (item: { target: string; english: string; source: WeakSpotSource }) => void;
@@ -34,7 +33,6 @@ export const ReviewView: React.FC<Props> = ({
   progress,
   audioSpeed,
   reviewMode,
-  showPinyin,
   onChangeAudioSpeed,
   onChangeReviewMode,
   onRecordWeakSpot,
@@ -277,18 +275,14 @@ export const ReviewView: React.FC<Props> = ({
 
                 <div
                   style={{
-                    fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)',
-                    fontSize: pack.meta.scriptType === 'hanzi' ? 25 : 23,
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: 23,
                     lineHeight: 1.55,
                     padding: '14px 0 6px'
                   }}
                 >
                   {renderClozeSentence(fullSentence, clozeText, revealed)}
                 </div>
-
-                {pack.meta.scriptType === 'hanzi' && showPinyin && current.pinyin && revealed && (
-                  <div style={{ fontSize: 15, color: 'var(--accent-text)', fontWeight: 600 }}>{current.pinyin}</div>
-                )}
 
                 <div style={{ fontSize: 15, color: 'var(--text-muted)' }}>{current.translation}</div>
 

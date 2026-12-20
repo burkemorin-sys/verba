@@ -1144,7 +1144,7 @@ export const WordInterceptGame: React.FC<Props> = ({
             const order = [...sim.missiles].sort((a, b) => a.y - b.y);
             for (const m of order) {
               const label = m.item.target;
-              const sub = pack.meta.scriptType === 'hanzi' && settings.showPinyin && m.item.pinyin ? m.item.pinyin : '';
+              const sub = '';
               ctx.font = '800 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
               const textW = ctx.measureText(label).width;
               const pillW = Math.max(66, Math.min(160, textW + 22));
@@ -1527,7 +1527,7 @@ export const WordInterceptGame: React.FC<Props> = ({
 
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [onRecordAnswer, onRecordScore, pack.meta.scriptType, settings.showPinyin, spawnMissile, syncOptions]);
+  }, [onRecordAnswer, onRecordScore, spawnMissile, syncOptions]);
 
   const handleOptionTap = (opt: VocabItem) => {
     if (paused || gameOver) return;

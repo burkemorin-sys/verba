@@ -374,7 +374,6 @@ export const App: React.FC = () => {
                   progress={progress}
                   audioSpeed={state.settings.audioSpeed}
                   reviewMode={state.settings.reviewMode || 'flip'}
-                  showPinyin={state.settings.showPinyin}
                   onChangeAudioSpeed={(audioSpeed) => updateSettings({ audioSpeed })}
                   onChangeReviewMode={(reviewMode) => updateSettings({ reviewMode })}
                   onRecordWeakSpot={(item) => updateLangProgress((cur) => recordWeakSpot(cur, item))}

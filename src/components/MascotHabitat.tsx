@@ -34,13 +34,6 @@ const PALS: Record<string, { light: Pal; dark: Pal; lonely: Partial<Pal>; sad: P
     lonely: { skyTop: '#B4BDCF', skyBot: '#E2E0E4', cloud: '#F0F0F2' },
     sad: { skyTop: '#838C9E', skyBot: '#B8B8C0', cloud: '#929AA8', far: '#7C7A92', mid: '#6A6882' },
     darkSad: { skyTop: '#1B1E30', skyBot: '#2E3040', cloud: '#3C4050' }
-  },
-  zh: {
-    light: { skyTop: '#BFE0D6', skyBot: '#F1F6E4', sun: '#FFF1B0', sunGlow: '#FFF8D6', cloud: '#FFFFFF', far: '#9CC4B4', mid: '#6FA890', near: '#4E8C5A', ground: '#7FA86A', path: '#B9B4A0', accent: '#3E7A3A', detail: '#8C3A2E', star: 0 },
-    dark: { skyTop: '#10242A', skyBot: '#233C3C', sun: '#F3E9C8', sunGlow: '#F3E9C8', cloud: '#36504E', far: '#234440', mid: '#1C3834', near: '#1E3E2C', ground: '#2A4432', path: '#4E5044', accent: '#2C5A30', detail: '#6A2E26', star: 1 },
-    lonely: { skyTop: '#B4C6C4', skyBot: '#E0E6E0', cloud: '#EEF2F0' },
-    sad: { skyTop: '#7E9090', skyBot: '#B2BEBA', cloud: '#8E9E9C', far: '#6A8C80', mid: '#527A68', near: '#3E6A48' },
-    darkSad: { skyTop: '#142226', skyBot: '#263634', cloud: '#364644' }
   }
 };
 
@@ -57,16 +50,6 @@ const Pine: React.FC<{ x: number; y: number; s: number; c: string }> = ({ x, y, 
   <g transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'}>
     <rect x="-1.2" y="-4" width="2.4" height="5" fill="#5A3A22" />
     <path d="M0 -22 L6 -12 L3 -12 L8 -3 L-8 -3 L-3 -12 L-6 -12 Z" fill={c} />
-  </g>
-);
-
-const Bamboo: React.FC<{ x: number; h: number; c: string; lean?: number }> = ({ x, h, c, lean = 0 }) => (
-  <g transform={'translate(' + x + ' 0) rotate(' + lean + ' 0 100)'}>
-    <rect x="-2" y={100 - h} width="4" height={h} rx="1.5" fill={c} />
-    {[0.25, 0.45, 0.65, 0.85].map((t) => <rect key={t} x="-2.6" y={100 - h * t} width="5.2" height="1.2" fill="#000" opacity="0.18" />)}
-    <path d={'M1 ' + (100 - h * 0.7) + ' q10 -8 18 -6 q-8 6 -18 8 Z'} fill={c} />
-    <path d={'M-1 ' + (100 - h * 0.85) + ' q-10 -8 -18 -5 q8 5 18 7 Z'} fill={c} />
-    <path d={'M1 ' + (100 - h * 0.5) + ' q12 -4 18 0 q-8 4 -18 2 Z'} fill={c} opacity="0.85" />
   </g>
 );
 
@@ -188,33 +171,6 @@ export const MascotHabitat: React.FC<{ lang: string; mood: MascotMood }> = ({ la
             ))}
           </>
         );
-      case 'zh':
-        return (
-          <>
-            {/* misty jade mountains */}
-            <path d={'M0 ' + horizon + ' Q30 36 60 50 Q80 30 110 ' + horizon + ' Z'} fill={p.far} opacity="0.8" />
-            <path d={'M90 ' + horizon + ' Q130 28 160 48 Q190 34 220 ' + horizon + ' Z'} fill={p.mid} opacity="0.75" />
-            <path d={'M230 ' + horizon + ' Q270 40 300 52 Q330 38 360 ' + horizon + ' Z'} fill={p.far} opacity="0.8" />
-            <rect x="0" y="56" width={W} height="20" fill={'url(#' + u + 'mist)'} />
-            {/* pagoda */}
-            <g fill={p.detail} opacity="0.8" transform="translate(238 2) scale(1.1)">
-              <rect x="8" y="44" width="14" height="26" />
-              <path d="M2 46 Q15 40 28 46 Q22 42 15 42 Q8 42 2 46 Z" />
-              <path d="M4 38 Q15 32 26 38 Q21 34 15 34 Q9 34 4 38 Z" />
-              <path d="M6 30 Q15 25 24 30 Q20 27 15 27 Q10 27 6 30 Z" />
-              <rect x="14" y="20" width="2" height="6" />
-            </g>
-            {/* ground */}
-            <path d={'M0 80 Q180 74 360 80 V' + H + ' H0 Z'} fill={p.near} />
-            <path d={'M0 96 Q180 90 360 96 V' + H + ' H0 Z'} fill={p.path} />
-            {[40, 120, 230, 320].map((x, i) => <ellipse key={x} cx={x} cy={100 + (i % 2) * 5} rx="9" ry="3" fill={p.near} opacity="0.7" />)}
-            {/* bamboo groves */}
-            <Bamboo x={14} h={92} c={p.accent} lean={-3} />
-            <Bamboo x={34} h={76} c={p.accent} lean={2} />
-            <Bamboo x={346} h={94} c={p.accent} lean={3} />
-            <Bamboo x={326} h={72} c={p.accent} lean={-2} />
-          </>
-        );
       default:
         // Spanish — Andean mountain meadow
         return (
@@ -262,11 +218,6 @@ export const MascotHabitat: React.FC<{ lang: string; mood: MascotMood }> = ({ la
         <linearGradient id={u + 'water'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.25" />
           <stop offset="1" stopColor="#0A4A5A" stopOpacity="0.15" />
-        </linearGradient>
-        <linearGradient id={u + 'mist'} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={p.cloud} stopOpacity="0" />
-          <stop offset="0.5" stopColor={p.cloud} stopOpacity="0.55" />
-          <stop offset="1" stopColor={p.cloud} stopOpacity="0" />
         </linearGradient>
         <clipPath id={u + 'clip'}>
           <rect x="0" y="0" width={W} height={H} rx="0" />

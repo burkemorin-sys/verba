@@ -55,7 +55,7 @@ const norm = (s: string) => (s || '').toLowerCase().replace(/_/g, '-');
 
 /**
  * Curated voice-name -> gender map for Apple (iOS/macOS), Google and Microsoft voices
- * in Spanish, German, Portuguese, French and Mandarin. Keys are accent-folded lowercase.
+ * in Spanish, German, Portuguese and French. Keys are accent-folded lowercase.
  */
 const MALE_NAMES = [
   // Spanish
@@ -67,8 +67,6 @@ const MALE_NAMES = [
   'felipe', 'joaquim', 'cristiano', 'antonio', 'duarte', 'ricardo', 'julio', 'thiago', 'fabio', 'nicolau',
   // French
   'thomas', 'nicolas', 'henri', 'mathieu', 'remy', 'paul', 'claude', 'guillaume', 'antoine', 'alain', 'maurice', 'jean',
-  // Mandarin
-  'li-mu', 'limu', 'li mu', 'yunxi', 'yunjian', 'yunyang', 'kangkang', 'binbin', 'yunfeng', 'yunhao',
   // shared names that are male in these languages
   'daniel', 'eddy-male'
 ];
@@ -83,9 +81,6 @@ const FEMALE_NAMES = [
   'luciana', 'joana', 'catarina', 'ines', 'fernanda', 'raquel', 'camila', 'vitoria', 'maria', 'francisca-pt',
   // French
   'amelie', 'audrey', 'aurelie', 'chantal', 'denise', 'celine', 'lea', 'julie', 'hortense', 'sylvie', 'marie', 'flo-female',
-  // Mandarin
-  'tingting', 'ting-ting', 'ting ting', 'meijia', 'mei-jia', 'mei jia', 'sinji', 'sin-ji', 'sin ji',
-  'xiaoxiao', 'xiaoyi', 'huihui', 'yaoyao', 'lili', 'zhiyu', 'xiaobei', 'xiaoni', 'hsiaochen'
 ];
 
 /**
@@ -114,10 +109,6 @@ export function classifyVoiceGender(v: { name: string; voiceURI?: string }): Voi
   const joined = toks.join(' ');
   const uriTail = fold(v.voiceURI || '').split('.').pop() || '';
   const candidates = [...toks, joined, uriTail, uriTail.replace(/-/g, ' ')];
-  // multi-word Mandarin names
-  for (const key of ['li-mu', 'li mu', 'ting-ting', 'ting ting', 'mei-jia', 'mei jia', 'sin-ji', 'sin ji']) {
-    if (fold(v.name).includes(key)) candidates.push(key);
-  }
   for (const c of candidates) {
     const base = c.replace(/-(es|de|pt|fr)$/, '');
     if (FEMALE_NAMES.includes(c) || FEMALE_NAMES.includes(base)) return 'female';
@@ -162,8 +153,7 @@ export const STUDIO_VOICES: Record<string, Record<StudentGender, { name: string;
   'pt-BR': { male: { name: 'Ant\u00f4nio', accent: 'Brazilian Portuguese' }, female: { name: 'Francisca', accent: 'Brazilian Portuguese' } },
   'pt-PT': { male: { name: 'Duarte', accent: 'European Portuguese' }, female: { name: 'Raquel', accent: 'European Portuguese' } },
   'fr-FR': { male: { name: 'Henri', accent: 'French (France)' }, female: { name: 'Denise', accent: 'French (France)' } },
-  'fr-CA': { male: { name: 'Antoine', accent: 'Qu\u00e9bec French' }, female: { name: 'Sylvie', accent: 'Qu\u00e9bec French' } },
-  'zh-CN': { male: { name: 'Yunxi', accent: 'Mandarin' }, female: { name: 'Xiaoxiao', accent: 'Mandarin' } }
+  'fr-CA': { male: { name: 'Antoine', accent: 'Qu\u00e9bec French' }, female: { name: 'Sylvie', accent: 'Qu\u00e9bec French' } }
 };
 
 /** e.g. "Jorge (Mexican Spanish \u00b7 Male)" */
@@ -464,11 +454,6 @@ export interface SpokenScoreResult {
 function splitSpeechUnits(str: string): { display: string[]; folded: string[] } {
   const cleaned = str.replace(/[¿¡?!.,;:"'()\[\]—–\-。，！？、]/g, ' ').trim();
   if (!cleaned) return { display: [], folded: [] };
-  const hasCjk = /[\u4e00-\u9fff]/.test(cleaned);
-  if (hasCjk) {
-    const chars = cleaned.replace(/\s+/g, '').split('');
-    return { display: chars, folded: chars.map((c) => c.toLowerCase()) };
-  }
   const display = cleaned.split(/\s+/).filter(Boolean);
   const folded = display.map((w) => stripAccents(w));
   return { display, folded };

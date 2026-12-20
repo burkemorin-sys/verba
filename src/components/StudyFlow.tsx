@@ -71,7 +71,7 @@ export const StudyFlowModal: React.FC<{
           </button>
         </div>
 
-        <p className="sf-intro">A simple routine that works for Spanish, German, Portuguese, French and Mandarin. About 15–20 minutes a day.</p>
+        <p className="sf-intro">A simple routine that works for Spanish, German, Portuguese and French. About 15–20 minutes a day.</p>
 
         <section className="sf-card" aria-labelledby="sf-setup">
           <div className="sf-card-head">

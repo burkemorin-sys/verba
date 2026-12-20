@@ -1,7 +1,7 @@
 {
   "name": "Verba — Language Studio",
   "short_name": "Verba",
-  "description": "Offline-first language studio for Spanish, German, Portuguese, French, and Mandarin.",
+  "description": "Offline-first language studio for Spanish, German, Portuguese, and French.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -368,25 +368,6 @@ export const SettingsModal: React.FC<{
           </div>
         )}
 
-        {pack.meta.scriptType === 'hanzi' && (
-          <div className="stack" style={{ gap: 8 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Mandarin Display</span>
-            <div className="row">
-              <button
-                className={`btn btn-sm ${settings.showPinyin ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => onUpdateSettings({ showPinyin: !settings.showPinyin })}
-              >
-                Pinyin Ruby: {settings.showPinyin ? 'On' : 'Off'}
-              </button>
-              <button
-                className={`btn btn-sm ${settings.toneColors ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => onUpdateSettings({ toneColors: !settings.toneColors })}
-              >
-                Tone Colors: {settings.toneColors ? 'On' : 'Off'}
-              </button>
-            </div>
-          </div>
-        )}
 
         <div className="stack" style={{ gap: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Sound</span>
@@ -552,6 +533,5 @@ function voiceSample(dialect: DialectOption): string {
   if (base === 'de') return 'Hallo, das ist deine Übungsstimme in Verba.';
   if (base === 'pt') return 'Olá! Muito obrigado/a, estou pronto/a para praticar no Verba.';
   if (base === 'fr') return 'Bonjour ! Je suis enchanté/e de pratiquer avec vous dans Verba.';
-  if (base === 'zh') return '你好，这是你在 Verba 的练习语音。';
   return 'Hello, this is your practice voice in Verba.';
 }

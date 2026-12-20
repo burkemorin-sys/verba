@@ -34,12 +34,6 @@ const LANDMARKS: Record<Landmark, React.ReactNode> = {
   lavender: <><path d="M12 38 Q14 26 12 18 M22 38 Q22 24 24 14 M32 38 V12 M42 38 Q42 24 40 14 M52 38 Q50 26 52 18" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="16" r="2.5" /><circle cx="24" cy="12" r="2.5" /><circle cx="32" cy="10" r="2.8" /><circle cx="40" cy="12" r="2.5" /><circle cx="52" cy="16" r="2.5" /></>,
   promenade: <><path d="M2 32 Q16 28 32 32 T62 32 V38 H2 Z" /><path d="M14 32 V16" stroke="currentColor" strokeWidth="2" /><path d="M14 16 Q6 14 4 20 Q10 16 14 18 Q18 16 24 20 Q22 14 14 16 Z" /><circle cx="50" cy="12" r="5" /></>,
   chateau: <><rect x="12" y="18" width="40" height="20" /><path d="M8 18 L16 6 L24 18 Z M40 18 L48 6 L56 18 Z" /><rect x="27" y="10" width="10" height="28" /><path d="M27 10 L32 3 L37 10 Z" /></>,
-  greatwall: <><path d="M2 38 L10 26 L22 30 L32 16 L44 24 L54 12 L62 20 V38 Z" /><path d="M4 30 H12 V26 H16 V30 H24 V27 H28 V24 H36 V27 H42 V22 H48 V18 H54 V16" fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.6" /><rect x="28" y="14" width="8" height="10" /></>,
-  pearl: <><rect x="30" y="2" width="3" height="36" /><circle cx="31.5" cy="16" r="9" /><circle cx="31.5" cy="30" r="6" /><path d="M22 38 H42" stroke="currentColor" strokeWidth="2" /><rect x="10" y="24" width="8" height="14" /><rect x="46" y="20" width="8" height="18" /></>,
-  pagoda: <><path d="M22 38 V32 H42 V38 Z M20 32 L32 27 L44 32 Z M23 27 V22 H41 V27 Z M19 22 L32 17 L45 22 Z M24 17 V12 H40 V17 Z M20 12 L32 7 L44 12 Z M31 7 V2 H33 V7 Z" /></>,
-  karst: <><path d="M4 38 Q8 18 14 16 Q20 18 22 38 Z M22 38 Q26 10 34 8 Q42 12 44 38 Z M42 38 Q46 20 52 18 Q58 22 60 38 Z" /><path d="M2 36 Q16 33 32 36 T62 36" fill="none" stroke="currentColor" strokeWidth="1.4" /></>,
-  taipei101: <><path d="M26 38 V30 H38 V38 Z" /><path d="M25 30 L27 24 H37 L39 30 Z M25 24 L27 18 H37 L39 24 Z M25 18 L27 12 H37 L39 18 Z M25 12 L27 6 H37 L39 12 Z" /><rect x="31" y="1" width="2" height="5" /></>,
-  panda: <><circle cx="32" cy="22" r="13" /><circle cx="21" cy="11" r="5" /><circle cx="43" cy="11" r="5" /><ellipse cx="27" cy="21" rx="3.5" ry="4.5" fill="#fff" opacity="0.8" /><ellipse cx="37" cy="21" rx="3.5" ry="4.5" fill="#fff" opacity="0.8" /><path d="M8 38 Q14 30 22 34 M56 38 Q50 30 42 34" fill="none" stroke="currentColor" strokeWidth="2" /></>
 };
 
 function borderFor(shape: StampShape, ink: string) {
@@ -100,8 +94,7 @@ const BANNER_PALETTES: Record<string, { a: string; b: string; c: string; gold: s
   es: { a: '#7A0F1E', b: '#B3212F', c: '#4A0712', gold: '#E9C46A', gold2: '#FFF1C1', motif: 'alhambra' },
   pt: { a: '#0E3A6B', b: '#1E5AA0', c: '#0B5D45', gold: '#E8BE55', gold2: '#FFF0B8', motif: 'azulejo' },
   de: { a: '#0F1E3D', b: '#1E3466', c: '#091226', gold: '#DDB85A', gold2: '#FCEFC0', motif: 'oak' },
-  fr: { a: '#142A63', b: '#23408F', c: '#0C1A40', gold: '#E6C77A', gold2: '#FFF3CC', motif: 'fleur' },
-  zh: { a: '#8E1410', b: '#C8271E', c: '#5A0B08', gold: '#F0C75E', gold2: '#FFF1B8', motif: 'cloud' }
+  fr: { a: '#142A63', b: '#23408F', c: '#0C1A40', gold: '#E6C77A', gold2: '#FFF3CC', motif: 'fleur' }
 };
 
 const Motif: React.FC<{ kind: string; gold: string; id: string }> = ({ kind, gold, id }) => {
@@ -236,7 +229,7 @@ export const MasteryBanner: React.FC<{
           <circle r="40" fill={'url(#' + uid + '-medal)'} stroke="#7A5A14" strokeWidth="1.5" />
           <circle r="33" fill="none" stroke="#7A5A14" strokeWidth="0.8" strokeDasharray="1.5 2.5" />
           <text y="12" textAnchor="middle" fontSize="40" fontWeight="700" fontFamily="Georgia, 'Iowan Old Style', serif" fill={pal.c}>
-            {lang === 'zh' ? '師' : native.charAt(0)}
+            {native.charAt(0)}
           </text>
         </g>
 
@@ -293,7 +286,7 @@ export const TravelPassport: React.FC<{ pack: LanguagePack; progress: LanguagePr
     <section className="passport" data-testid="travel-passport" aria-labelledby="passport-title">
       <div className="passport-head">
         <div>
-          <p className="passport-eyebrow">PASAPORTE · PASSPORT · 护照</p>
+          <p className="passport-eyebrow">PASAPORTE · PASSPORT</p>
           <h2 id="passport-title" className="passport-title">Travel Passport</h2>
           <p className="passport-sub">{pack.meta.name} · stamps earned through real milestones</p>
         </div>

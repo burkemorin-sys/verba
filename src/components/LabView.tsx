@@ -1020,10 +1020,9 @@ const ShadowingPanel: React.FC<{
             <SpeedPill speed={settings.audioSpeed} onChange={(spd) => onUpdateSettings({ audioSpeed: spd })} testIdPrefix="shadow-speed" />
           </div>
 
-          <div style={{ fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
+          <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
             {text}
           </div>
-          {item.pinyin && <div style={{ color: 'var(--accent-text)', fontSize: 14, fontWeight: 600 }}>{item.pinyin}</div>}
           <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>{item.english}</div>
           <div className="notice-bar">
             <strong style={{ color: 'var(--text)' }}>Focus: </strong>{item.focus}
@@ -1114,7 +1113,7 @@ const ShadowingPanel: React.FC<{
                 className="pill"
                 onClick={() => speech.speak(ex.word.split('/')[0].trim(), dialect, settings.audioSpeed)}
               >
-                <IconVolume size={12} /> <strong>{ex.word}</strong> {ex.pinyin ? `(${ex.pinyin})` : ''} · {ex.meaning}
+                <IconVolume size={12} /> <strong>{ex.word}</strong> · {ex.meaning}
               </button>
             ))}
           </div>
@@ -1269,7 +1268,6 @@ const RoleplayPanel: React.FC<{
               </button>
             </div>
             <div style={{ fontSize: 16.5, fontWeight: 600 }}>{partnerText}</div>
-            {turn.partnerPinyin && <div style={{ fontSize: 13, color: 'var(--accent-text)' }}>{turn.partnerPinyin}</div>}
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{turn.partnerEnglish}</div>
           </div>
 
@@ -1357,7 +1355,6 @@ const RoleplayPanel: React.FC<{
                   </button>
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{modelText}</div>
-                {turn.modelPinyin && <div style={{ fontSize: 13, color: 'var(--accent-text)' }}>{turn.modelPinyin}</div>}
                 <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{turn.modelEnglish}</div>
                 {turn.dialectNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Note: {turn.dialectNote}</div>}
                 <button
@@ -1372,7 +1369,6 @@ const RoleplayPanel: React.FC<{
                       clozeTarget: modelText.split(' ').slice(0, 2).join(' '),
                       translation: turn.modelEnglish,
                       grammarTag: 'Roleplay',
-                      pinyin: turn.modelPinyin,
                       custom: true
                     });
                     setSavedModel(true);
