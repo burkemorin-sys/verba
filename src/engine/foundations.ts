@@ -1232,8 +1232,515 @@ const DE_DAYS: FoundationsDay[] = [
   }
 ];
 
+
+/* ============================================================================
+ * FRENCH (fr-FR & fr-CA) — 7 Days · 142 core words + present-tense charts
+ * ============================================================================ */
+const FR_DAYS: FoundationsDay[] = [
+  {
+    day: 1,
+    shortTitle: 'Greetings',
+    title: 'Greetings, Pronouns & "To Be"',
+    subtitle: 'Essential French politeness, subject pronouns, and être (to be).',
+    words: [
+      { target: 'bonjour', english: 'hello / good day' },
+      { target: 'salut', english: 'hi / bye (informal)' },
+      { target: 'au revoir', english: 'goodbye' },
+      { target: 'bonsoir', english: 'good evening' },
+      { target: 'bonne nuit', english: 'good night' },
+      { target: "s'il vous plaît", english: 'please (formal)' },
+      { target: 'merci', english: 'thank you' },
+      { target: 'de rien', english: "you're welcome", targetByDialect: { 'fr-CA': 'bienvenue' }, noteByDialect: { 'fr-FR': 'standard in France', 'fr-CA': 'very common in Québec' } },
+      { target: 'oui', english: 'yes' },
+      { target: 'non', english: 'no' },
+      { target: 'excusez-moi', english: 'excuse me' },
+      { target: 'pardon', english: 'sorry / pardon me' },
+      { target: 'je', english: 'I', note: 'j’ before a vowel' },
+      { target: 'tu', english: 'you (informal)', note: 'singular' },
+      { target: 'il', english: 'he / it (masc.)', note: 'pronoun' },
+      { target: 'elle', english: 'she / it (fem.)', note: 'pronoun' },
+      { target: 'on', english: 'we / one (everyday)', note: 'very common for "we"' },
+      { target: 'nous', english: 'we', note: 'pronoun' },
+      { target: 'vous', english: 'you (formal / plural)', note: 'polite or plural' },
+      { target: 'ils / elles', english: 'they (m. / f.)', audio: 'ils' }
+    ],
+    chart: {
+      title: 'To Be — être (Present)',
+      subtitle: 'The #1 French verb: identity, professions, nationalities, and feelings.',
+      dialectNote: {
+        'fr-FR': 'In everyday speech, "on est" is used constantly instead of "nous sommes".',
+        'fr-CA': 'In Québec, "on est" is almost universal in casual conversation.'
+      },
+      columns: [{ label: 'être', model: 'to be' }],
+      rows: [
+        { person: 'je', forms: [f('', 'suis', 'je suis')] },
+        { person: 'tu', forms: [f('', 'es', 'tu es')] },
+        { person: 'il / elle / on', forms: [f('', 'est', 'il est')] },
+        { person: 'nous', forms: [f('', 'sommes', 'nous sommes')] },
+        { person: 'vous', forms: [f('', 'êtes', 'vous êtes')] },
+        { person: 'ils / elles', forms: [f('', 'sont', 'ils sont')] }
+      ]
+    },
+    verbCheck: [
+      {
+        prompt: 'je ___ prêt ("I am ready")',
+        options: ['suis', 'es', 'est', 'sommes'],
+        correctIndex: 0,
+        explanation: 'je suis = I am.'
+      },
+      {
+        prompt: 'vous ___ à Paris ? ("Are you in Paris?")',
+        options: ['es', 'est', 'êtes', 'sont'],
+        correctIndex: 2,
+        explanation: 'vous êtes = you are (formal or plural).'
+      },
+      {
+        prompt: 'nous ___ amis ("we are friends")',
+        options: ['sont', 'sommes', 'êtes', 'suis'],
+        correctIndex: 1,
+        explanation: 'nous sommes = we are (or casually: on est).'
+      },
+      {
+        prompt: 'ils ___ contents ("they are happy")',
+        options: ['est', 'sommes', 'êtes', 'sont'],
+        correctIndex: 3,
+        explanation: 'ils sont = they are.'
+      }
+    ]
+  },
+  {
+    day: 2,
+    shortTitle: 'Numbers',
+    title: 'Numbers & Core Connectors',
+    subtitle: 'Counting 0–100 (including 70, 80, 90) plus essential glue words.',
+    words: [
+      { target: 'zéro', english: '0 (zero)' },
+      { target: 'un', english: '1 (one)' },
+      { target: 'deux', english: '2 (two)' },
+      { target: 'trois', english: '3 (three)' },
+      { target: 'quatre', english: '4 (four)' },
+      { target: 'cinq', english: '5 (five)' },
+      { target: 'six', english: '6 (six)' },
+      { target: 'sept', english: '7 (seven)' },
+      { target: 'huit', english: '8 (eight)' },
+      { target: 'neuf', english: '9 (nine)' },
+      { target: 'dix', english: '10 (ten)' },
+      { target: 'vingt', english: '20 (twenty)' },
+      { target: 'cent', english: '100 (one hundred)' },
+      { target: 'et', english: 'and' },
+      { target: 'ou', english: 'or' },
+      { target: 'mais', english: 'but' },
+      { target: 'parce que', english: 'because' },
+      { target: 'avec', english: 'with' },
+      { target: 'sans', english: 'without' },
+      { target: 'ici', english: 'here' },
+      { target: 'là-bas', english: 'over there' },
+      { target: 'maintenant', english: 'now' },
+      { target: "aujourd'hui", english: 'today' },
+      { target: 'demain', english: 'tomorrow' },
+      { target: 'hier', english: 'yesterday' }
+    ],
+    extraStrip: {
+      label: 'More numbers (11–90) — tap to hear',
+      items: [
+        { target: 'onze', english: '11' },
+        { target: 'douze', english: '12' },
+        { target: 'treize', english: '13' },
+        { target: 'quatorze', english: '14' },
+        { target: 'quinze', english: '15' },
+        { target: 'seize', english: '16' },
+        { target: 'dix-sept', english: '17' },
+        { target: 'dix-huit', english: '18' },
+        { target: 'dix-neuf', english: '19' },
+        { target: 'trente', english: '30' },
+        { target: 'quarante', english: '40' },
+        { target: 'cinquante', english: '50' },
+        { target: 'soixante', english: '60' },
+        { target: 'soixante-dix', english: '70 (60+10)' },
+        { target: 'quatre-vingts', english: '80 (4×20)' },
+        { target: 'quatre-vingt-dix', english: '90 (4×20+10)' }
+      ]
+    },
+    chart: {
+      title: 'To Have — avoir (Present)',
+      subtitle: 'Used for possession, age (j’ai 30 ans), hunger (j’ai faim), and past tense.',
+      columns: [{ label: 'avoir', model: 'to have' }],
+      rows: [
+        { person: "j'", forms: [f('', 'ai', "j'ai")] },
+        { person: 'tu', forms: [f('', 'as', 'tu as')] },
+        { person: 'il / elle / on', forms: [f('', 'a', 'il a')] },
+        { person: 'nous', forms: [f('av', 'ons', 'nous avons')] },
+        { person: 'vous', forms: [f('av', 'ez', 'vous avez')] },
+        { person: 'ils / elles', forms: [f('', 'ont', 'ils ont')] }
+      ]
+    },
+    verbCheck: [
+      {
+        prompt: "j'___ deux billets (avoir)",
+        options: ['ai', 'as', 'a', 'avons'],
+        correctIndex: 0,
+        explanation: "j'ai = I have."
+      },
+      {
+        prompt: 'tu ___ faim ? ("Are you hungry?")',
+        options: ['ai', 'as', 'avez', 'ont'],
+        correctIndex: 1,
+        explanation: 'French uses avoir for hunger: tu as faim.'
+      },
+      {
+        prompt: 'nous ___ le temps (avoir)',
+        options: ['avez', 'ont', 'avons', 'as'],
+        correctIndex: 2,
+        explanation: 'nous avons = we have.'
+      },
+      {
+        prompt: 'How do you say 80 in standard French?',
+        options: ['soixante-dix', 'quatre-vingts', 'quatre-vingt-dix', 'cinquante'],
+        correctIndex: 1,
+        explanation: 'quatre-vingts literally means "four twenties" (80).'
+      }
+    ]
+  },
+  {
+    day: 3,
+    shortTitle: 'Time',
+    title: 'Days, Time & Question Words',
+    subtitle: 'Talk about when things happen and ask clear questions right away.',
+    words: [
+      { target: 'lundi', english: 'Monday' },
+      { target: 'mardi', english: 'Tuesday' },
+      { target: 'mercredi', english: 'Wednesday' },
+      { target: 'jeudi', english: 'Thursday' },
+      { target: 'vendredi', english: 'Friday' },
+      { target: 'samedi', english: 'Saturday' },
+      { target: 'dimanche', english: 'Sunday' },
+      { target: 'le matin', english: 'morning' },
+      { target: "l'après-midi", english: 'afternoon' },
+      { target: 'le soir', english: 'evening' },
+      { target: 'la nuit', english: 'night' },
+      { target: "l'heure", english: 'hour / time' },
+      { target: 'la semaine', english: 'week' },
+      { target: 'le mois', english: 'month' },
+      { target: 'qui', english: 'who' },
+      { target: 'que / quoi', english: 'what', audio: 'quoi' },
+      { target: 'où', english: 'where' },
+      { target: 'quand', english: 'when' },
+      { target: 'pourquoi', english: 'why' },
+      { target: 'comment', english: 'how' },
+      { target: 'combien', english: 'how much / how many' }
+    ],
+    chart: {
+      title: 'To Go & To Do — aller & faire',
+      subtitle: 'aller + infinitive makes the near future (je vais manger). faire covers weather and activities.',
+      columns: [
+        { label: 'aller', model: 'to go' },
+        { label: 'faire', model: 'to do / make' }
+      ],
+      rows: [
+        { person: 'je', forms: [f('', 'vais', 'je vais'), f('fai', 's', 'je fais')] },
+        { person: 'tu', forms: [f('', 'vas', 'tu vas'), f('fai', 's', 'tu fais')] },
+        { person: 'il / elle / on', forms: [f('', 'va', 'il va'), f('fai', 't', 'il fait')] },
+        { person: 'nous', forms: [f('all', 'ons', 'nous allons'), f('fais', 'ons', 'nous faisons')] },
+        { person: 'vous', forms: [f('all', 'ez', 'vous allez'), f('fai', 'tes', 'vous faites')] },
+        { person: 'ils / elles', forms: [f('', 'vont', 'ils vont'), f('', 'font', 'ils font')] }
+      ]
+    },
+    verbCheck: [
+      {
+        prompt: 'je ___ à la boulangerie (aller)',
+        options: ['vais', 'vas', 'va', 'allons'],
+        correctIndex: 0,
+        explanation: 'je vais = I go / I am going.'
+      },
+      {
+        prompt: 'vous ___ du sport ? (faire)',
+        options: ['fais', 'fait', 'faites', 'font'],
+        correctIndex: 2,
+        explanation: 'faire is irregular for vous: vous faites.'
+      },
+      {
+        prompt: '___ est la gare ? ("Where is the train station?")',
+        options: ['quand', 'où', 'qui', 'combien'],
+        correctIndex: 1,
+        explanation: 'où = where.'
+      },
+      {
+        prompt: 'ils ___ voyager demain (aller)',
+        options: ['va', 'allons', 'allez', 'vont'],
+        correctIndex: 3,
+        explanation: 'ils vont = they are going.'
+      }
+    ]
+  },
+  {
+    day: 4,
+    shortTitle: 'Verbs',
+    title: '20 Essential Action Verbs',
+    subtitle: 'The highest-frequency verbs plus the regular -er, -ir, and -re present pattern.',
+    words: [
+      { target: 'parler', english: 'to speak' },
+      { target: 'manger', english: 'to eat' },
+      { target: 'boire', english: 'to drink' },
+      { target: 'travailler', english: 'to work' },
+      { target: 'habiter', english: 'to live (reside)' },
+      { target: 'aimer', english: 'to like / love' },
+      { target: 'regarder', english: 'to watch / look at' },
+      { target: 'écouter', english: 'to listen' },
+      { target: 'acheter', english: 'to buy' },
+      { target: 'trouver', english: 'to find' },
+      { target: 'donner', english: 'to give' },
+      { target: 'finir', english: 'to finish' },
+      { target: 'choisir', english: 'to choose' },
+      { target: 'attendre', english: 'to wait' },
+      { target: 'vendre', english: 'to sell' },
+      { target: 'lire', english: 'to read' },
+      { target: 'écrire', english: 'to write' },
+      { target: 'voir', english: 'to see' },
+      { target: 'dormir', english: 'to sleep' },
+      { target: 'partir', english: 'to leave' }
+    ],
+    chart: {
+      title: 'Regular Present Tense (-er, -ir, -re)',
+      subtitle: 'Over 80% of French verbs follow the -er pattern (parler). Note that -e, -es, -e, -ent are all silent!',
+      columns: [
+        { label: '-er', model: 'parler' },
+        { label: '-ir', model: 'finir' },
+        { label: '-re', model: 'vendre' }
+      ],
+      rows: [
+        { person: 'je', forms: [f('parl', 'e', 'je parle'), f('fin', 'is', 'je finis'), f('vend', 's', 'je vends')] },
+        { person: 'tu', forms: [f('parl', 'es', 'tu parles'), f('fin', 'is', 'tu finis'), f('vend', 's', 'tu vends')] },
+        { person: 'il / elle / on', forms: [f('parl', 'e', 'il parle'), f('fin', 'it', 'il finit'), f('vend', '', 'il vend')] },
+        { person: 'nous', forms: [f('parl', 'ons', 'nous parlons'), f('fin', 'issons', 'nous finissons'), f('vend', 'ons', 'nous vendons')] },
+        { person: 'vous', forms: [f('parl', 'ez', 'vous parlez'), f('fin', 'issez', 'vous finissez'), f('vend', 'ez', 'vous vendez')] },
+        { person: 'ils / elles', forms: [f('parl', 'ent', 'ils parlent'), f('fin', 'issent', 'ils finissent'), f('vend', 'ent', 'ils vendent')] }
+      ]
+    },
+    verbCheck: [
+      {
+        prompt: 'nous ___ français (parler)',
+        options: ['parle', 'parles', 'parlons', 'parlez'],
+        correctIndex: 2,
+        explanation: 'nous always takes -ons in regular present verbs.'
+      },
+      {
+        prompt: 'elle ___ son travail (finir)',
+        options: ['finis', 'finit', 'finissons', 'finissent'],
+        correctIndex: 1,
+        explanation: 'Regular -ir verbs take -it for il/elle/on.'
+      },
+      {
+        prompt: 'vous ___ le train ? (attendre)',
+        options: ['attends', 'attend', 'attendons', 'attendez'],
+        correctIndex: 3,
+        explanation: 'vous takes -ez: vous attendez.'
+      },
+      {
+        prompt: 'ils ___ à Montréal (habiter)',
+        options: ['habite', 'habites', 'habitons', 'habitent'],
+        correctIndex: 3,
+        explanation: 'ils/elles takes silent -ent: ils habitent.'
+      }
+    ]
+  },
+  {
+    day: 5,
+    shortTitle: 'People',
+    title: 'People, Family & Places',
+    subtitle: 'Learn every French noun with its article (le, la, or l’) from Day 1.',
+    words: [
+      { target: "l'ami", english: 'friend (m.)', note: 'l’amie (f.)' },
+      { target: 'la famille', english: 'family' },
+      { target: 'la mère', english: 'mother' },
+      { target: 'le père', english: 'father' },
+      { target: 'le frère', english: 'brother' },
+      { target: 'la sœur', english: 'sister' },
+      { target: "l'enfant", english: 'child' },
+      { target: 'la femme', english: 'woman / wife' },
+      { target: "l'homme", english: 'man' },
+      { target: 'la maison', english: 'house / home' },
+      { target: 'la rue', english: 'street' },
+      { target: 'la ville', english: 'city' },
+      { target: 'le restaurant', english: 'restaurant' },
+      { target: 'la boulangerie', english: 'bakery' },
+      { target: 'le magasin', english: 'store / shop' },
+      { target: 'la gare', english: 'train station' },
+      { target: "l'aéroport", english: 'airport' },
+      { target: "l'hôtel", english: 'hotel' },
+      { target: 'le bureau', english: 'office' },
+      { target: "l'école", english: 'school' }
+    ],
+    chart: {
+      title: 'Want & Can — vouloir & pouvoir',
+      subtitle: 'Pair with any infinitive to order, ask permission, or express plans.',
+      columns: [
+        { label: 'vouloir', model: 'to want' },
+        { label: 'pouvoir', model: 'can / to be able' }
+      ],
+      rows: [
+        { person: 'je', forms: [f('veu', 'x', 'je veux'), f('peu', 'x', 'je peux')] },
+        { person: 'tu', forms: [f('veu', 'x', 'tu veux'), f('peu', 'x', 'tu peux')] },
+        { person: 'il / elle / on', forms: [f('veu', 't', 'il veut'), f('peu', 't', 'il peut')] },
+        { person: 'nous', forms: [f('voul', 'ons', 'nous voulons'), f('pouv', 'ons', 'nous pouvons')] },
+        { person: 'vous', forms: [f('voul', 'ez', 'vous voulez'), f('pouv', 'ez', 'vous pouvez')] },
+        { person: 'ils / elles', forms: [f('veul', 'ent', 'ils veulent'), f('peuv', 'ent', 'ils peuvent')] }
+      ]
+    },
+    verbCheck: [
+      {
+        prompt: 'je ___ apprendre le français (vouloir)',
+        options: ['veux', 'veut', 'voulons', 'voulez'],
+        correctIndex: 0,
+        explanation: 'je veux = I want (polite: je voudrais).'
+      },
+      {
+        prompt: '___-vous parler plus lentement ? (pouvoir)',
+        options: ['peux', 'peut', 'pouvons', 'pouvez'],
+        correctIndex: 3,
+        explanation: 'Pouvez-vous... ? = Can you... ?'
+      },
+      {
+        prompt: 'elle ___ venir ce soir (pouvoir)',
+        options: ['peux', 'peut', 'pouvons', 'peuvent'],
+        correctIndex: 1,
+        explanation: 'il/elle peut = he/she can.'
+      },
+      {
+        prompt: 'Which article goes before "hôtel" (silent h)?',
+        options: ['le', 'la', "l'", 'des'],
+        correctIndex: 2,
+        explanation: "Before a vowel or silent h, le and la shorten to l': l'hôtel."
+      }
+    ]
+  },
+  {
+    day: 6,
+    shortTitle: 'Things',
+    title: 'Everyday Objects, Food & Essentials',
+    subtitle: '20 practical nouns you will use in cafés, transit, and daily life.',
+    words: [
+      { target: "l'eau", english: 'water' },
+      { target: 'le café', english: 'coffee / café' },
+      { target: 'le thé', english: 'tea' },
+      { target: 'le pain', english: 'bread' },
+      { target: 'le fromage', english: 'cheese' },
+      { target: 'la nourriture', english: 'food' },
+      { target: 'la table', english: 'table' },
+      { target: "l'addition", english: 'the bill / check', targetByDialect: { 'fr-CA': 'la facture' }, noteByDialect: { 'fr-FR': 'used in restaurants in France', 'fr-CA': 'common in Québec' } },
+      { target: "l'argent", english: 'money' },
+      { target: 'la carte', english: 'card / menu' },
+      { target: 'le billet', english: 'ticket' },
+      { target: 'le passeport', english: 'passport' },
+      { target: 'le téléphone', english: 'phone', targetByDialect: { 'fr-CA': 'le cellulaire' }, noteByDialect: { 'fr-FR': 'or le portable', 'fr-CA': 'Québec everyday word' } },
+      { target: 'le livre', english: 'book' },
+      { target: 'la clé', english: 'key' },
+      { target: 'le sac', english: 'bag' },
+      { target: 'la voiture', english: 'car', targetByDialect: { 'fr-CA': 'le char' }, noteByDialect: { 'fr-FR': 'standard French', 'fr-CA': 'informal Québec French' } },
+      { target: 'le train', english: 'train' },
+      { target: 'le temps', english: 'time / weather' },
+      { target: 'le travail', english: 'work / job' }
+    ],
+    chart: {
+      title: 'Come & Take — venir & prendre',
+      subtitle: 'prendre is also used for ordering food/drinks (je prends un café) and taking transit.',
+      columns: [
+        { label: 'venir', model: 'to come' },
+        { label: 'prendre', model: 'to take / order' }
+      ],
+      rows: [
+        { person: 'je', forms: [f('vien', 's', 'je viens'), f('prend', 's', 'je prends')] },
+        { person: 'tu', forms: [f('vien', 's', 'tu viens'), f('prend', 's', 'tu prends')] },
+        { person: 'il / elle / on', forms: [f('vien', 't', 'il vient'), f('prend', '', 'il prend')] },
+        { person: 'nous', forms: [f('ven', 'ons', 'nous venons'), f('pren', 'ons', 'nous prenons')] },
+        { person: 'vous', forms: [f('ven', 'ez', 'vous venez'), f('pren', 'ez', 'vous prenez')] },
+        { person: 'ils / elles', forms: [f('vienn', 'ent', 'ils viennent'), f('prenn', 'ent', 'ils prennent')] }
+      ]
+    },
+    verbCheck: [
+      {
+        prompt: 'je ___ un croissant et un café (prendre)',
+        options: ['prends', 'prend', 'prenons', 'prenez'],
+        correctIndex: 0,
+        explanation: 'je prends = I take / I will have.'
+      },
+      {
+        prompt: 'ils ___ de Lyon (venir)',
+        options: ['vient', 'venons', 'venez', 'viennent'],
+        correctIndex: 3,
+        explanation: 'venir doubles the n for ils/elles: ils viennent.'
+      },
+      {
+        prompt: 'nous ___ le métro (prendre)',
+        options: ['prends', 'prend', 'prenons', 'prennent'],
+        correctIndex: 2,
+        explanation: 'nous prenons = we take.'
+      },
+      {
+        prompt: 'tu ___ avec nous ? (venir)',
+        options: ['viens', 'vient', 'venons', 'viennent'],
+        correctIndex: 0,
+        explanation: 'tu viens = you come.'
+      }
+    ]
+  },
+  {
+    day: 7,
+    shortTitle: 'Describe',
+    title: 'Core Adjectives & Week 1 Graduation',
+    subtitle: 'Describe people, places, and things — then review all four anchor verbs.',
+    words: [
+      { target: 'bon / bonne', english: 'good', audio: 'bon' },
+      { target: 'mauvais / mauvaise', english: 'bad', audio: 'mauvais' },
+      { target: 'grand / grande', english: 'big / tall', audio: 'grand' },
+      { target: 'petit / petite', english: 'small', audio: 'petit' },
+      { target: 'nouveau / nouvelle', english: 'new', audio: 'nouveau' },
+      { target: 'vieux / vieille', english: 'old', audio: 'vieux' },
+      { target: 'chaud / chaude', english: 'hot / warm', audio: 'chaud' },
+      { target: 'froid / froide', english: 'cold', audio: 'froid' },
+      { target: 'rapide', english: 'fast' },
+      { target: 'lent / lente', english: 'slow', audio: 'lent' },
+      { target: 'facile', english: 'easy' },
+      { target: 'difficile', english: 'difficult' },
+      { target: 'ouvert / ouverte', english: 'open', audio: 'ouvert' },
+      { target: 'fermé / fermée', english: 'closed', audio: 'fermé' },
+      { target: 'cher / chère', english: 'expensive / dear', audio: 'cher' },
+      { target: 'pas cher', english: 'inexpensive / cheap' },
+      { target: 'très', english: 'very' },
+      { target: 'beaucoup', english: 'a lot / much' },
+      { target: 'un peu', english: 'a little' },
+      { target: 'toujours', english: 'always / still' }
+    ],
+    chart: {
+      title: 'Week 1 Anchor Verbs — Recap',
+      subtitle: 'être, avoir, aller, and faire power the vast majority of French sentences.',
+      columns: [
+        { label: 'être', model: 'be' },
+        { label: 'avoir', model: 'have' },
+        { label: 'aller', model: 'go' },
+        { label: 'faire', model: 'do' }
+      ],
+      rows: [
+        { person: 'je / j’', forms: [f('', 'suis', 'je suis'), f('', 'ai', "j'ai"), f('', 'vais', 'je vais'), f('fai', 's', 'je fais')] },
+        { person: 'tu', forms: [f('', 'es', 'tu es'), f('', 'as', 'tu as'), f('', 'vas', 'tu vas'), f('fai', 's', 'tu fais')] },
+        { person: 'il / elle / on', forms: [f('', 'est', 'il est'), f('', 'a', 'il a'), f('', 'va', 'il va'), f('fai', 't', 'il fait')] },
+        { person: 'nous', forms: [f('', 'sommes', 'nous sommes'), f('av', 'ons', 'nous avons'), f('all', 'ons', 'nous allons'), f('fais', 'ons', 'nous faisons')] },
+        { person: 'vous', forms: [f('', 'êtes', 'vous êtes'), f('av', 'ez', 'vous avez'), f('all', 'ez', 'vous allez'), f('fai', 'tes', 'vous faites')] }
+      ]
+    },
+    verbCheck: [
+      { prompt: 'Day 1 recap — je ___ ici (être)', options: ['suis', 'ai', 'vais', 'fais'], correctIndex: 0, explanation: 'je suis = I am.' },
+      { prompt: 'Day 2 recap — tu ___ dix minutes (avoir)', options: ['es', 'vas', 'as', 'fais'], correctIndex: 2, explanation: 'tu as = you have.' },
+      { prompt: 'Day 3 recap — ___ est le restaurant ? ("Where")', options: ['quand', 'où', 'qui', 'comment'], correctIndex: 1, explanation: 'où = where.' },
+      { prompt: 'Day 4 recap — il ___ ici (habiter)', options: ['habite', 'habites', 'habitons', 'habitez'], correctIndex: 0, explanation: 'il/elle ends in silent -e.' },
+      { prompt: 'Day 5 recap — je ___ un café (vouloir)', options: ['veux', 'peux', 'fais', 'vais'], correctIndex: 0, explanation: 'je veux = I want.' },
+      { prompt: 'Day 6–7 recap — le café est ___ ("hot")', options: ['froid', 'lent', 'fermé', 'chaud'], correctIndex: 3, explanation: 'chaud = hot.' }
+    ]
+  }
+];
+
 export const FOUNDATIONS_CURRICULUM: Partial<Record<LanguageId, FoundationsDay[]>> = {
   es: ES_DAYS,
   pt: PT_DAYS,
-  de: DE_DAYS
+  de: DE_DAYS,
+  fr: FR_DAYS
 };

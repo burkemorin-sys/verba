@@ -221,7 +221,7 @@ export function parseImportedState(raw: string): PersistedState | null {
 }
 
 
-const FOUNDATIONS_LANGS: LanguageId[] = ['es', 'pt', 'de'];
+const FOUNDATIONS_LANGS: LanguageId[] = ['es', 'pt', 'de', 'fr'];
 
 export function supportsFoundations(langId: LanguageId): boolean {
   return FOUNDATIONS_LANGS.includes(langId);
@@ -266,9 +266,8 @@ export function hasExistingLanguageProgress(progress: LanguageProgress): boolean
 
 /**
  * Resolves the effective Foundations state for a language.
- * - FR: returns null (stays on regular 4 daily tasks).
- * - ES / PT / DE with saved entry: returns saved entry.
- * - ES / PT / DE without saved entry:
+ * - ES / PT / DE / FR with saved entry: returns saved entry.
+ * - ES / PT / DE / FR without saved entry:
  *     - Existing user with prior progress -> defaults to 'completed' (never forces backward).
  *     - Fresh language -> defaults to 'active' on Day 1.
  */

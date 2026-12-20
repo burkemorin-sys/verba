@@ -49,7 +49,7 @@ export interface RuleCard {
 }
 
 export interface VerbRulesPack {
-  lang: 'es' | 'pt' | 'de';
+  lang: 'es' | 'pt' | 'de' | 'fr';
   title: string;
   tenses: TenseChart[];
   rules: RuleCard[];
@@ -749,4 +749,240 @@ const de: VerbRulesPack = {
   ]
 };
 
-export const VERB_RULES: Record<string, VerbRulesPack> = { es, pt, de };
+
+/* ------------------------------------------------------------------ */
+/* French                                                              */
+/* ------------------------------------------------------------------ */
+
+const FR_COLS = [
+  { label: '-er', model: 'parler' },
+  { label: '-ir', model: 'finir' },
+  { label: '-re', model: 'vendre' }
+];
+
+const fr: VerbRulesPack = {
+  lang: 'fr',
+  title: 'French Verb Rules & Charts',
+  dialectSummary: {
+    'fr-FR': 'France French: everyday spoken “we” is usually on + 3rd-person singular (on parle).',
+    'fr-CA': 'Québec French: on is nearly universal for “we” in speech, and tu is used more broadly.'
+  },
+  tenses: [
+    {
+      id: 'present',
+      label: 'Présent (Present)',
+      pill: 'Présent',
+      columns: FR_COLS,
+      intro: { all: 'Drop -er / -ir / -re and add the highlighted endings. In -er verbs, -e, -es, -e, and -ent are all silent.' },
+      rows: [
+        { person: 'je', forms: [f('parl|e', 'je parle'), f('fin|is', 'je finis'), f('vend|s', 'je vends')] },
+        { person: 'tu', forms: [f('parl|es', 'tu parles'), f('fin|is', 'tu finis'), f('vend|s', 'tu vends')] },
+        { person: 'il / elle / on', forms: [f('parl|e', 'il parle'), f('fin|it', 'il finit'), f('vend|', 'il vend')] },
+        { person: 'nous', forms: [f('parl|ons', 'nous parlons'), f('fin|issons', 'nous finissons'), f('vend|ons', 'nous vendons')] },
+        { person: 'vous', forms: [f('parl|ez', 'vous parlez'), f('fin|issez', 'vous finissez'), f('vend|ez', 'vous vendez')] },
+        { person: 'ils / elles', forms: [f('parl|ent', 'ils parlent'), f('fin|issent', 'ils finissent'), f('vend|ent', 'ils vendent')] }
+      ],
+      notes: [
+        { all: 'Notice the -iss- infix in plural regular -ir verbs: finissons, finissez, finissent.' }
+      ]
+    },
+    {
+      id: 'passeCompose',
+      label: 'Passé composé (Completed past)',
+      pill: 'Passé comp.',
+      columns: [
+        { label: 'avoir + -é', model: 'parler' },
+        { label: 'avoir + -i / -u', model: 'finir' },
+        { label: 'être + accord', model: 'aller' }
+      ],
+      intro: { all: 'The everyday spoken past: present of avoir (most verbs) or être (motion/reflexive verbs) + past participle.' },
+      rows: [
+        { person: "j' / je", forms: [f('ai parl|é', "j'ai parlé"), f('ai fin|i', "j'ai fini"), f('suis all|é', 'je suis allé')] },
+        { person: 'tu', forms: [f('as parl|é', 'tu as parlé'), f('as fin|i', 'tu as fini'), f('es all|é', 'tu es allé')] },
+        { person: 'il / elle / on', forms: [f('a parl|é', 'il a parlé'), f('a fin|i', 'il a fini'), f('est all|é', 'il est allé')] },
+        { person: 'nous', forms: [f('avons parl|é', 'nous avons parlé'), f('avons fin|i', 'nous avons fini'), f('sommes all|és', 'nous sommes allés')] },
+        { person: 'vous', forms: [f('avez parl|é', 'vous avez parlé'), f('avez fin|i', 'vous avez fini'), f('êtes all|és', 'vous êtes allés')] },
+        { person: 'ils / elles', forms: [f('ont parl|é', 'ils ont parlé'), f('ont fin|i', 'ils ont fini'), f('sont all|és', 'ils sont allés')] }
+      ],
+      notes: [
+        { all: 'With être, the past participle agrees with the subject in gender and number (elle est allée, nous sommes partis).' }
+      ]
+    },
+    {
+      id: 'imparfait',
+      label: 'Imparfait (Habitual / ongoing past)',
+      pill: 'Imparfait',
+      columns: FR_COLS,
+      intro: { all: 'Take the nous present stem (drop -ons) and add -ais, -ais, -ait, -ions, -iez, -aient. Only être has an irregular stem (ét-).' },
+      rows: [
+        { person: 'je', forms: [f('parl|ais', 'je parlais'), f('finiss|ais', 'je finissais'), f('vend|ais', 'je vendais')] },
+        { person: 'tu', forms: [f('parl|ais', 'tu parlais'), f('finiss|ais', 'tu finissais'), f('vend|ais', 'tu vendais')] },
+        { person: 'il / elle / on', forms: [f('parl|ait', 'il parlait'), f('finiss|ait', 'il finissait'), f('vend|ait', 'il vendait')] },
+        { person: 'nous', forms: [f('parl|ions', 'nous parlions'), f('finiss|ions', 'nous finissions'), f('vend|ions', 'nous vendions')] },
+        { person: 'vous', forms: [f('parl|iez', 'vous parliez'), f('finiss|iez', 'vous finissiez'), f('vend|iez', 'vous vendiez')] },
+        { person: 'ils / elles', forms: [f('parl|aient', 'ils parlaient'), f('finiss|aient', 'ils finissaient'), f('vend|aient', 'ils vendaient')] }
+      ],
+      notes: [
+        { all: 'Use imparfait for background, weather, age, and habits (“used to / was doing”); use passé composé for completed events.' }
+      ]
+    },
+    {
+      id: 'futurSimple',
+      label: 'Futur simple (Will)',
+      pill: 'Futur',
+      columns: FR_COLS,
+      intro: { all: 'Keep the full infinitive (drop final -e on -re verbs) and add the avoir present endings: -ai, -as, -a, -ons, -ez, -ont.' },
+      rows: [
+        { person: 'je', forms: [f('parler|ai', 'je parlerai'), f('finir|ai', 'je finirai'), f('vendr|ai', 'je vendrai')] },
+        { person: 'tu', forms: [f('parler|as', 'tu parleras'), f('finir|as', 'tu finiras'), f('vendr|as', 'tu vendras')] },
+        { person: 'il / elle / on', forms: [f('parler|a', 'il parlera'), f('finir|a', 'il finira'), f('vendr|a', 'il vendra')] },
+        { person: 'nous', forms: [f('parler|ons', 'nous parlerons'), f('finir|ons', 'nous finirons'), f('vendr|ons', 'nous vendrons')] },
+        { person: 'vous', forms: [f('parler|ez', 'vous parlerez'), f('finir|ez', 'vous finirez'), f('vendr|ez', 'vous vendrez')] },
+        { person: 'ils / elles', forms: [f('parler|ont', 'ils parleront'), f('finir|ont', 'ils finiront'), f('vendr|ont', 'ils vendront')] }
+      ],
+      notes: [
+        { all: 'Key irregular future stems: être → ser-, avoir → aur-, aller → ir-, faire → fer-, pouvoir → pourr-, vouloir → voudr-, venir → viendr-.' }
+      ]
+    },
+    {
+      id: 'conditionnel',
+      label: 'Conditionnel présent (Would / polite)',
+      pill: 'Conditionnel',
+      columns: FR_COLS,
+      intro: { all: 'Future stem + imparfait endings (-ais, -ais, -ait, -ions, -iez, -aient). Essential for polite requests (je voudrais, pourriez-vous).' },
+      rows: [
+        { person: 'je', forms: [f('parler|ais', 'je parlerais'), f('finir|ais', 'je finirais'), f('vendr|ais', 'je vendrais')] },
+        { person: 'tu', forms: [f('parler|ais', 'tu parlerais'), f('finir|ais', 'tu finirais'), f('vendr|ais', 'tu vendrais')] },
+        { person: 'il / elle / on', forms: [f('parler|ait', 'il parlerait'), f('finir|ait', 'il finirait'), f('vendr|ait', 'il vendrait')] },
+        { person: 'nous', forms: [f('parler|ions', 'nous parlerions'), f('finir|ions', 'nous finirions'), f('vendr|ions', 'nous vendrions')] },
+        { person: 'vous', forms: [f('parler|iez', 'vous parleriez'), f('finir|iez', 'vous finiriez'), f('vendr|iez', 'vous vendriez')] },
+        { person: 'ils / elles', forms: [f('parler|aient', 'ils parleraient'), f('finir|aient', 'ils finiraient'), f('vendr|aient', 'ils vendraient')] }
+      ],
+      notes: [
+        { all: 'Pair with si + imparfait for hypotheticals: Si j’avais le temps, je voyagerais davantage.' }
+      ]
+    },
+    {
+      id: 'plusQueParfait',
+      label: 'Plus-que-parfait (Had done)',
+      pill: 'Plus-que-p.',
+      columns: [
+        { label: 'avoir (imp.)', model: 'parler' },
+        { label: 'avoir (imp.)', model: 'finir' },
+        { label: 'être (imp.)', model: 'aller' }
+      ],
+      intro: { all: 'Imparfait of avoir or être + past participle. Describes an action completed before another past event.' },
+      rows: [
+        { person: "j' / je", forms: [f('avais parl|é', "j'avais parlé"), f('avais fin|i', "j'avais fini"), f('étais all|é', "j'étais allé")] },
+        { person: 'tu', forms: [f('avais parl|é', 'tu avais parlé'), f('avais fin|i', 'tu avais fini'), f('étais all|é', 'tu étais allé')] },
+        { person: 'il / elle / on', forms: [f('avait parl|é', 'il avait parlé'), f('avait fin|i', 'il avait fini'), f('était all|é', 'il était allé')] },
+        { person: 'nous', forms: [f('avions parl|é', 'nous avions parlé'), f('avions fin|i', 'nous avions fini'), f('étions all|és', 'nous étions allés')] },
+        { person: 'vous', forms: [f('aviez parl|é', 'vous aviez parlé'), f('aviez fin|i', 'vous aviez fini'), f('étiez all|és', 'vous étiez allés')] },
+        { person: 'ils / elles', forms: [f('avaient parl|é', 'ils avaient parlé'), f('avaient fin|i', 'ils avaient fini'), f('étaient all|és', 'ils étaient allés')] }
+      ]
+    },
+    {
+      id: 'subjonctif',
+      label: 'Subjonctif présent (Wish, doubt, necessity)',
+      pill: 'Subjonctif',
+      columns: FR_COLS,
+      intro: { all: 'Take the ils present stem (drop -ent) and add -e, -es, -e, -ions, -iez, -ent. Triggered after il faut que, vouloir que, bien que.' },
+      rows: [
+        { person: 'que je', forms: [f('parl|e', 'que je parle'), f('finiss|e', 'que je finisse'), f('vend|e', 'que je vende')] },
+        { person: 'que tu', forms: [f('parl|es', 'que tu parles'), f('finiss|es', 'que tu finisses'), f('vend|es', 'que tu vendes')] },
+        { person: "qu'il / elle", forms: [f('parl|e', "qu'il parle"), f('finiss|e', "qu'il finisse"), f('vend|e', "qu'il vende")] },
+        { person: 'que nous', forms: [f('parl|ions', 'que nous parlions'), f('finiss|ions', 'que nous finissions'), f('vend|ions', 'que nous vendions')] },
+        { person: 'que vous', forms: [f('parl|iez', 'que vous parliez'), f('finiss|iez', 'que vous finissiez'), f('vend|iez', 'que vous vendiez')] },
+        { person: "qu'ils / elles", forms: [f('parl|ent', "qu'ils parlent"), f('finiss|ent', "qu'ils finissent"), f('vend|ent', "qu'ils vendent")] }
+      ],
+      notes: [
+        { all: 'High-frequency irregular subjunctives: être → sois/soit, avoir → aie/ait, aller → aille, faire → fasse, pouvoir → puisse, savoir → sache.' }
+      ]
+    },
+    {
+      id: 'imperatif',
+      label: 'Impératif (Commands)',
+      pill: 'Impératif',
+      columns: FR_COLS,
+      intro: { all: 'Drop the subject pronoun for tu, nous, and vous. Crucially, -er verbs drop the final -s in the tu command (Parle !).' },
+      rows: [
+        { person: '(tu)', forms: [f('parl|e !', 'parle'), f('fin|is !', 'finis'), f('vend|s !', 'vends')] },
+        { person: '(nous)', forms: [f('parl|ons !', 'parlons'), f('fin|issons !', 'finissons'), f('vend|ons !', 'vendons')] },
+        { person: '(vous)', forms: [f('parl|ez !', 'parlez'), f('fin|issez !', 'finissez'), f('vend|ez !', 'vendez')] }
+      ],
+      notes: [
+        { all: 'Irregular imperatives: être → sois / soyons / soyez · avoir → aie / ayons / ayez · savoir → sache / sachons / sachez.' }
+      ]
+    }
+  ],
+  rules: [
+    {
+      title: 'Three regular groups (-er, -ir, -re)',
+      body: [
+        'Over 80% of French verbs end in -er (parler, manger, habiter) and follow one super-clean pattern. Regular -ir verbs (finir, choisir) insert -iss- in plural forms.',
+        'Pronunciation shortcut: in -er verbs, je parle, tu parles, il parle, and ils parlent all sound identical!'
+      ],
+      examples: [
+        { text: 'Je parle français et nous parlons ensemble.', note: 'parle / parlons' },
+        { text: 'Nous finissons le projet ce soir.', note: '-iss- plural infix' }
+      ]
+    },
+    {
+      title: 'Passé composé: avoir vs. être',
+      body: [
+        'Most verbs use avoir (j’ai mangé, elle a fini). A closed list of 16 motion/change verbs (DR MRS VANDERTRAMP: devenir, revenir, monter, rester, sortir, venir, aller, naître, descendre, entrer, rentrer, tomber, retourner, arriver, mourir, partir) plus ALL reflexive verbs use être.',
+        'With être, the past participle agrees with the subject: il est parti, elle est partie, ils sont partis.'
+      ],
+      examples: [
+        { text: "J'ai visité Montréal l'été dernier.", note: 'avoir (no subject agreement)' },
+        { text: 'Elle est arrivée à huit heures.', note: 'être (+ feminine -e)' }
+      ]
+    },
+    {
+      title: 'Reflexive verbs (se lever, s’appeler)',
+      body: [
+        'Reflexive pronouns sit right before the verb: me, te, se, nous, vous, se (je me lève, nous nous promenons).',
+        'In the passé composé, every reflexive verb takes être: je me suis levé(e), elle s’est dépêchée.'
+      ],
+      examples: [
+        { text: 'Je me lève tôt et je me prépare un café.', note: 'present reflexive' },
+        { text: 'Nous nous sommes rencontrés à Lyon.', note: 'past with être' }
+      ]
+    },
+    {
+      title: 'Stem-changing -er verbs',
+      body: [
+        'A few common -er verbs tweak spelling in the “boot” (je, tu, il, ils) to preserve sound:',
+        '• e → è: acheter → j’achète, nous achetons · préférer → je préfère, nous préférons.',
+        '• Double consonant: appeler → j’appelle, nous appelons · jeter → je jette.',
+        '• -ger / -cer keep soft sounds before -ons: nous mangeons, nous commençons.'
+      ],
+      examples: [
+        { text: "J'achète du pain frais chaque matin.", note: 'e → è in the boot' },
+        { text: 'Nous mangeons ensemble ce soir.', note: '-geons keeps soft g' }
+      ]
+    },
+    {
+      title: 'Core irregulars to memorize first',
+      body: [
+        'Nine irregular verbs account for a huge share of everyday French speech. Master their present stems and past participles early.'
+      ],
+      table: {
+        headers: ['Verb', 'je', 'il / elle', 'nous', 'ils / elles', 'Participle'],
+        rows: [
+          ['être', 'suis', 'est', 'sommes', 'sont', 'été'],
+          ['avoir', 'ai', 'a', 'avons', 'ont', 'eu'],
+          ['aller', 'vais', 'va', 'allons', 'vont', 'allé'],
+          ['faire', 'fais', 'fait', 'faisons', 'font', 'fait'],
+          ['pouvoir', 'peux', 'peut', 'pouvons', 'peuvent', 'pu'],
+          ['vouloir', 'veux', 'veut', 'voulons', 'veulent', 'voulu'],
+          ['devoir', 'dois', 'doit', 'devons', 'doivent', 'dû'],
+          ['venir', 'viens', 'vient', 'venons', 'viennent', 'venu'],
+          ['prendre', 'prends', 'prend', 'prenons', 'prennent', 'pris']
+        ]
+      }
+    }
+  ]
+};
+
+export const VERB_RULES: Record<string, VerbRulesPack> = { es, pt, de, fr };

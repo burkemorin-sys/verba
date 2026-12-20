@@ -34,6 +34,8 @@ const LANDMARKS: Record<Landmark, React.ReactNode> = {
   lavender: <><path d="M12 38 Q14 26 12 18 M22 38 Q22 24 24 14 M32 38 V12 M42 38 Q42 24 40 14 M52 38 Q50 26 52 18" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="16" r="2.5" /><circle cx="24" cy="12" r="2.5" /><circle cx="32" cy="10" r="2.8" /><circle cx="40" cy="12" r="2.5" /><circle cx="52" cy="16" r="2.5" /></>,
   promenade: <><path d="M2 32 Q16 28 32 32 T62 32 V38 H2 Z" /><path d="M14 32 V16" stroke="currentColor" strokeWidth="2" /><path d="M14 16 Q6 14 4 20 Q10 16 14 18 Q18 16 24 20 Q22 14 14 16 Z" /><circle cx="50" cy="12" r="5" /></>,
   chateau: <><rect x="12" y="18" width="40" height="20" /><path d="M8 18 L16 6 L24 18 Z M40 18 L48 6 L56 18 Z" /><rect x="27" y="10" width="10" height="28" /><path d="M27 10 L32 3 L37 10 Z" /></>,
+  montsaintmichel: <><path d="M8 38 L22 22 H42 L56 38 Z" /><rect x="24" y="14" width="16" height="10" /><path d="M28 14 L32 2 L36 14 Z" /><path d="M4 38 Q18 35 32 38 T60 38" fill="none" stroke="currentColor" strokeWidth="1.5" /></>,
+  bordeaux: <><rect x="10" y="16" width="44" height="16" /><path d="M10 16 L32 8 L54 16 Z" /><rect x="18" y="22" width="5" height="10" fill="#fff" opacity="0.55" /><rect x="30" y="22" width="5" height="10" fill="#fff" opacity="0.55" /><rect x="42" y="22" width="5" height="10" fill="#fff" opacity="0.55" /><path d="M6 36 H58" stroke="currentColor" strokeWidth="2" /></>,
 };
 
 function borderFor(shape: StampShape, ink: string) {

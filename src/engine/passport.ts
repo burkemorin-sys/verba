@@ -5,7 +5,7 @@ export type Landmark =
   | 'angel' | 'alcala' | 'machu' | 'obelisco' | 'sagrada' | 'plazaespana' | 'walls' | 'pyramid'
   | 'cristo' | 'belem' | 'bridge' | 'pelourinho' | 'skyline' | 'coast' | 'sintra' | 'amazon'
   | 'brandenburg' | 'frauenkirche' | 'stephansdom' | 'alps' | 'castle' | 'harbour' | 'dom' | 'dresden'
-  | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau';
+  | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau' | 'montsaintmichel' | 'bordeaux';
 
 export type StampShape = 'circle' | 'octagon' | 'rounded' | 'shield' | 'scallop';
 
@@ -65,12 +65,14 @@ const DE: StampDef[] = [
 ];
 
 const FR: StampDef[] = [
-  { id: 'fr-paris', city: 'Paris', landmarkName: 'Tour Eiffel', landmark: 'eiffel', ink: '#1F3F8C', shape: 'circle', angle: -5, note: 'Built for the 1889 Exposition Universelle, the Eiffel Tower is Paris\'s iron icon.', kind: 'lessons', target: 1 },
-  { id: 'fr-montreal', city: 'Montreal', landmarkName: 'Vieux-Port', landmark: 'oldport', ink: '#2B6CB0', shape: 'octagon', angle: 6, note: 'Montreal\'s Old Port lines the St. Lawrence with cobbled quays and lively terraces.', kind: 'level', level: 'A1' },
-  { id: 'fr-lyon', city: 'Lyon', landmarkName: 'Fourvière', landmark: 'lyon', ink: '#8E2A3C', shape: 'shield', angle: -3, note: 'Lyon, France\'s gastronomic capital, is watched over by the basilica of Fourvière.', kind: 'words', target: 10 },
-  { id: 'fr-provence', city: 'Provence', landmarkName: 'Lavender Fields', landmark: 'lavender', ink: '#6B3FA0', shape: 'scallop', angle: 4, note: 'Summer turns the Valensole plateau into waves of violet lavender.', kind: 'stories', target: 1 },
-  { id: 'fr-nice', city: 'Nice', landmarkName: 'Promenade des Anglais', landmark: 'promenade', ink: '#1F7A8C', shape: 'rounded', angle: -7, note: 'Nice\'s seafront promenade curves along the Baie des Anges on the Côte d\'Azur.', kind: 'lessons', target: 2 },
-  { id: 'fr-quebec', city: 'Quebec City', landmarkName: 'Château Frontenac', landmark: 'chateau', ink: '#2F6B4F', shape: 'circle', angle: 5, note: 'The turreted Château Frontenac towers over Old Quebec and the St. Lawrence.', kind: 'streak', target: 7 }
+  { id: 'fr-paris', city: 'Paris', landmarkName: 'Tour Eiffel', landmark: 'eiffel', ink: '#1F3F8C', shape: 'circle', angle: -5, note: 'Built for the 1889 Exposition Universelle, the Eiffel Tower is Paris\'s iron icon.', kind: 'level', level: 'A1' },
+  { id: 'fr-montreal', city: 'Montreal', landmarkName: 'Vieux-Port', landmark: 'oldport', ink: '#2B6CB0', shape: 'octagon', angle: 6, note: 'Montreal\'s Old Port lines the St. Lawrence with cobbled quays and lively terraces.', kind: 'level', level: 'A2' },
+  { id: 'fr-lyon', city: 'Lyon', landmarkName: 'Fourvière', landmark: 'lyon', ink: '#8E2A3C', shape: 'shield', angle: -3, note: 'Lyon, France\'s gastronomic capital, is watched over by the basilica of Fourvière.', kind: 'level', level: 'B1' },
+  { id: 'fr-provence', city: 'Provence', landmarkName: 'Lavender Fields', landmark: 'lavender', ink: '#6B3FA0', shape: 'scallop', angle: 4, note: 'Summer turns the Valensole plateau into waves of violet lavender.', kind: 'level', level: 'B2' },
+  { id: 'fr-nice', city: 'Nice', landmarkName: 'Promenade des Anglais', landmark: 'promenade', ink: '#1F7A8C', shape: 'rounded', angle: -7, note: 'Nice\'s seafront promenade curves along the Baie des Anges on the Côte d\'Azur.', kind: 'level', level: 'C1' },
+  { id: 'fr-msm', city: 'Normandy', landmarkName: 'Mont-Saint-Michel', landmark: 'montsaintmichel', ink: '#B8860B', shape: 'circle', angle: 4, note: 'The medieval island abbey of Mont-Saint-Michel rises dramatically above Normandy\'s tidal flats.', kind: 'level', level: 'C2' },
+  { id: 'fr-bordeaux', city: 'Bordeaux', landmarkName: 'Place de la Bourse', landmark: 'bordeaux', ink: '#9E3039', shape: 'octagon', angle: -6, note: 'Bordeaux\'s 18th-century neoclassical façades shimmer across the Miroir d\'eau along the Garonne.', kind: 'words', target: 100 },
+  { id: 'fr-quebec', city: 'Quebec City', landmarkName: 'Château Frontenac', landmark: 'chateau', ink: '#2F6B4F', shape: 'rounded', angle: 5, note: 'The turreted Château Frontenac towers over Old Quebec and the St. Lawrence.', kind: 'streak', target: 7 }
 ];
 
 
