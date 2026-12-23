@@ -98,7 +98,7 @@ export const frenchPlacement: PlacementQuestion[] = [
     id: 'fr-p2',
     level: 'A1',
     prompt: 'Choose the correct article for "hôtel" (silent h):',
-    options: ['le hôtel', 'la hôtel', "l'hôtel", 'les hôtel'],
+    options: ['le', 'la', "l'", 'les'],
     correctIndex: 2,
     explanation: "Before a vowel or silent h, le and la elide to l': l'hôtel."
   },

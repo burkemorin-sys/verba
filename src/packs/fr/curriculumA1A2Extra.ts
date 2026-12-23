@@ -339,7 +339,7 @@ export const frCurriculumA2: Lesson[] = [
       { target: { 'fr-FR': 'Bon week-end ! On se voit lundi.', 'fr-CA': 'Bonne fin de semaine ! On se voit lundi.' }, english: 'Have a good weekend! See you Monday.' },
       { target: { 'fr-FR': 'J’ai oublié mon portable dans la voiture.', 'fr-CA': 'J’ai oublié mon cellulaire dans le char.' }, english: 'I forgot my cell phone in the car.' }
     ],
-    choice: { prompt: 'In Québec, what meal is "le déjeuner"?', options: ['Lunch', 'Breakfast', 'Dinner', 'A late-night snack'], correctIndex: 1, explanation: 'In Québec (and Belgium/Switzerland), déjeuner = breakfast, dîner = lunch, souper = dinner.' },
+    choice: { prompt: 'In Québec, what meal is "le déjeuner"?', options: ['Lunch', 'Breakfast', 'Dinner', 'Midnight snack'], correctIndex: 1, explanation: 'In Québec (and Belgium/Switzerland), déjeuner = breakfast, dîner = lunch, souper = dinner.' },
     cloze: { sentence: 'Au Québec, on dit souvent "bonne fin de ___" pour "bon week-end".', translation: 'In Quebec, people often say "bonne fin de semaine" for "have a good weekend".', answer: 'semaine', hint: 'week', explanation: 'Fin de semaine = weekend.' },
     build: { english: 'Welcome to Montreal!', tokens: ['Bienvenue', 'à', 'Montréal !'], answer: 'Bienvenue à Montréal !', explanation: 'Bienvenue also means "you’re welcome" in Québec.' },
     speak: { target: 'Passez une très belle fin de semaine !', english: 'Have a wonderful weekend!', explanation: 'Keep the vowel in belle open and crisp.' }

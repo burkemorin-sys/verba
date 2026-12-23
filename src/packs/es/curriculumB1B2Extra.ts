@@ -217,8 +217,8 @@ export const spanishB1ExtraLessons: Lesson[] = [
         "options": [
           "Lo que",
           "Qué",
-          "Quien",
-          "Donde"
+          "El que",
+          "La cual"
         ],
         "correctIndex": 0,
         "explanation": "\"Lo que\" means \"what / that which\" when referring to an unspecified thing or idea."
@@ -303,9 +303,9 @@ export const spanishB1ExtraLessons: Lesson[] = [
         "prompt": "Which is the most polite way to ask a receptionist for a quiet room?",
         "options": [
           "¿Podría darme una habitación tranquila, por favor?",
-          "Dame una habitación tranquila.",
-          "Quiero que das una habitación.",
-          "Daría una habitación tranquila."
+          "¿Me das una habitación tranquila?",
+          "¿Quieres que das una habitación?",
+          "¿Darías tú una habitación tranquila?"
         ],
         "correctIndex": 0,
         "explanation": "\"¿Podría + infinitive?\" is the gold-standard polite request in Spanish."
@@ -410,7 +410,7 @@ export const spanishB1ExtraLessons: Lesson[] = [
           "había perdido",
           "perdí",
           "pierdo",
-          "perdería"
+          "habría perdido"
         ],
         "correctIndex": 0,
         "explanation": "\"Me di cuenta de que había perdido las llaves\" = I realized I had lost the keys."
@@ -474,7 +474,7 @@ export const spanishB1ExtraLessons: Lesson[] = [
         "type": "choice",
         "prompt": "What does \"plazo\" mean in \"el plazo vence mañana\"?",
         "options": [
-          "deadline / time limit",
+          "deadline",
           "town square",
           "salary raise",
           "invoice"
@@ -1012,7 +1012,7 @@ export const spanishB2ExtraLessons: Lesson[] = [
         "type": "choice",
         "prompt": "What does \"estar al tanto\" mean?",
         "options": [
-          "to be up to date / informed",
+          "to be up to date",
           "to be exhausted",
           "to be in a hurry",
           "to be mistaken"

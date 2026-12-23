@@ -24,7 +24,7 @@ export const frenchStoriesMastery: Story[] = [
       ['Il nota quelques lignes brèves, conscient que la mémoire trahit vite ce que l’on néglige de nommer avec exactitude.', 'He jotted down a few brief lines, aware that memory soon betrays whatever one neglects to name with exactitude.'],
       ['Puis il referma le carnet et reprit sa descente avant que la nuit ne gagnât les hameaux.', 'Then he closed the notebook and resumed his descent before nightfall overtook the hamlets.']
     ],
-    questions: [{ prompt: 'Why does the geographer take brief notes on the ridge?', options: ['To sell the notebook', 'Because memory soon betrays what is not named accurately', 'To pass a test', 'To draw a highway'], correctIndex: 1, explanation: '“la mémoire trahit vite ce que l’on néglige de nommer avec exactitude.”' }]
+    questions: [{ prompt: 'Why does the geographer take brief notes on the ridge?', options: ['To sell the notebook to a local publisher', 'Because memory soon betrays what is not named accurately', 'To pass a test on regional geography', 'To draw a highway across the valley'], correctIndex: 1, explanation: '“la mémoire trahit vite ce que l’on néglige de nommer avec exactitude.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c2-3', level: 'C2', title: 'Traduire, c’est écouter deux musiques',
@@ -60,7 +60,7 @@ export const frenchStoriesMastery: Story[] = [
       ['Communiquer la science avec intégrité implique donc d’expliquer les marges d’erreur sans pour autant nourrir le relativisme.', 'Communicating science with integrity thus entails explaining margins of error without thereby fueling relativism.'],
       ['La vérité scientifique n’est pas un dogme figé : c’est un édifice collectif sans cesse consolidé.', 'Scientific truth is not a frozen dogma: it is a collective edifice continually reinforced.']
     ],
-    questions: [{ prompt: 'What gives a scientific hypothesis its true value?', options: ['Its popularity', 'Its ability to withstand honest attempts at refutation', 'Its simplicity alone', 'Its age'], correctIndex: 1, explanation: '“sa capacité à résister aux tentatives honnêtes de la réfuter.”' }]
+    questions: [{ prompt: 'What gives a scientific hypothesis its true value?', options: ['Its popularity among leading scientists', 'Its ability to withstand honest attempts at refutation', 'Its simplicity alone, regardless of evidence', 'Its age and long history of acceptance'], correctIndex: 1, explanation: '“sa capacité à résister aux tentatives honnêtes de la réfuter.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c2-6', level: 'C2', title: 'Le silence des cathédrales',
@@ -72,7 +72,7 @@ export const frenchStoriesMastery: Story[] = [
       ['Chaque pilier, chaque voûte prolonge la voix humaine et transforme le moindre chant en une architecture sonore.', 'Each pillar, each vault prolongs the human voice and transforms the slightest chant into sonic architecture.'],
       ['Rares sont les œuvres qui parviennent ainsi à unir mathématique rigoureuse et émotion immédiate.', 'Rare are the works that thus succeed in uniting rigorous mathematics with immediate emotion.']
     ],
-    questions: [{ prompt: 'Which architectural innovations allowed immense stained-glass windows?', options: ['Steel beams', 'Ribbed vaults and flying buttresses', 'Concrete domes', 'Wooden trusses'], correctIndex: 1, explanation: '“Grâce à la croisée d’ogives et aux arcs-boutants.”' }]
+    questions: [{ prompt: 'Which architectural innovations allowed immense stained-glass windows?', options: ['Steel beams and reinforced concrete frames', 'Ribbed vaults and flying buttresses', 'Concrete domes built over the nave', 'Wooden trusses and heavy timber roofs'], correctIndex: 1, explanation: '“Grâce à la croisée d’ogives et aux arcs-boutants.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c2-7', level: 'C2', title: 'L’humour et l’art de la litote',
@@ -84,7 +84,7 @@ export const frenchStoriesMastery: Story[] = [
       ['Mal maîtrisée, l’ironie risque certes de paraître distante ; dosée avec bienveillance, elle allège les situations les plus tendues.', 'Poorly handled, irony admittedly risks seeming aloof; dosed with warmth, it lightens the tensest situations.'],
       ['Maîtriser une langue jusqu’à ses demi-teintes, c’est enfin pouvoir plaisanter sans avoir besoin d’expliquer sa blague.', 'Mastering a language down to its half-tones means finally being able to joke without needing to explain the punchline.']
     ],
-    questions: [{ prompt: 'How does litotes (understatement) engage the listener?', options: ['By shouting', 'By inviting the listener to bridge the gap themselves', 'By using slang', 'By repeating words'], correctIndex: 1, explanation: '“invite l’interlocuteur à combler lui-même l’écart.”' }]
+    questions: [{ prompt: 'How does litotes (understatement) engage the listener?', options: ['By shouting the main point repeatedly', 'By inviting the listener to bridge the gap themselves', 'By using slang that only locals know', 'By repeating the same words for emphasis'], correctIndex: 1, explanation: '“invite l’interlocuteur à combler lui-même l’écart.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c2-8', level: 'C2', title: 'Habiter une seconde langue',

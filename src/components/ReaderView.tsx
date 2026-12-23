@@ -85,6 +85,27 @@ export const ReaderView: React.FC<Props> = ({
     setCustomMeaning(token.en || '');
   };
 
+  // Per-paragraph speaker: read only this one paragraph/sentence, then stop cleanly.
+  // (Listen All above keeps reading the whole story sequentially via playFrom.)
+  const playOne = (story: Story, idx: number) => {
+    if (speakingIdx === idx) {
+      // Tapping the active paragraph's speaker again stops playback.
+      stopReading();
+      return;
+    }
+    stopReading();
+    const sent = story.sentences[idx];
+    if (!sent) return;
+    playingRef.current = true;
+    setSpeakingIdx(idx);
+    const text = resolveDialect(sent.text, dialect.id);
+    const res = speech.speak(text, dialect, settings.audioSpeed, () => {
+      playingRef.current = false;
+      setSpeakingIdx((cur) => (cur === idx ? null : cur));
+    });
+    if (res.notice) setSpeechNotice(res.notice);
+  };
+
   const playFrom = (story: Story, startIdx: number) => {
     stopReading();
     playingRef.current = true;
@@ -411,8 +432,8 @@ export const ReaderView: React.FC<Props> = ({
                   <button
                     className="icon-btn"
                     style={{ width: 34, height: 34, flexShrink: 0 }}
-                    onClick={() => playFrom(activeStory, sIdx)}
-                    aria-label="Play sentence"
+                    onClick={() => playOne(activeStory, sIdx)}
+                    aria-label={active ? 'Stop paragraph' : 'Play paragraph'}
                   >
                     <IconVolume size={15} />
                   </button>

@@ -304,7 +304,7 @@ export const germanB1ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Meiner Meinung ___ ist diese Lösung am nachhaltigsten.', translation: 'In my opinion this solution is the most sustainable.', answer: 'nach', hint: 'postposition meaning "according to"', explanation: 'Meiner Meinung nach uses nach after the dative phrase.' },
-      { type: 'choice', prompt: 'How do you politely close a formal German business email?', options: ['Mach’s gut,', 'Mit freundlichen Grüßen,', 'Bis dann,', 'Tschüss,'], correctIndex: 1, explanation: 'Mit freundlichen Grüßen (no comma after it in standard German!) is the universal formal closing.' },
+      { type: 'choice', prompt: 'How do you politely close a formal German business email?', options: ['Mach’s gut und bis bald,', 'Mit freundlichen Grüßen,', 'Bis zum nächsten Mal,', 'Viele liebe Grüße,'], correctIndex: 1, explanation: 'Mit freundlichen Grüßen (no comma after it in standard German!) is the universal formal closing.' },
       { type: 'build', english: 'I agree with you on this point.', tokens: ['In', 'diesem', 'Punkt', 'stimme', 'ich', 'dir', 'zu.'], answer: 'In diesem Punkt stimme ich dir zu.', explanation: 'zustimmen (+ dative) is separable → stimme ... zu.' }
     ]
   }
@@ -484,8 +484,8 @@ export const germanB2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Komm ___ kurz vorbei, wenn du in der Nähe bist!', translation: 'Just drop by briefly when you are nearby!', answer: 'doch', hint: 'warm inviting particle', explanation: 'Unstressed doch turns an imperative into a friendly invitation.' },
-      { type: 'choice', prompt: 'What nuance does "denn" add in "Woher kennst du ihn denn?"', options: ['Anger', 'Warm curiosity / engagement', 'Resignation', 'Disbelief'], correctIndex: 1, explanation: 'denn makes questions sound genuinely interested and conversational.' },
-      { type: 'choice', prompt: 'Which particle expresses pragmatic acceptance ("that’s just how it is")?', options: ['halt / eben', 'etwa', 'denn', 'bloß'], correctIndex: 0, explanation: 'halt (southern/colloquial) and eben signal matter-of-fact acceptance.' }
+      { type: 'choice', prompt: 'What nuance does "denn" add in "Woher kennst du ihn denn?"', options: ['Anger', 'Curiosity', 'Resignation', 'Disbelief'], correctIndex: 1, explanation: 'denn makes questions sound genuinely interested and conversational.' },
+      { type: 'choice', prompt: 'Which particle expresses pragmatic acceptance ("that’s just how it is")?', options: ['halt', 'etwa', 'denn', 'bloß'], correctIndex: 0, explanation: 'halt (southern/colloquial) and eben signal matter-of-fact acceptance.' }
     ]
   },
   {

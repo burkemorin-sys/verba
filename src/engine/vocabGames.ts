@@ -2,6 +2,7 @@ import { CEFRLevel, DeckCard, GameHighScores, LanguagePack, LanguageProgress } f
 import { isMastered } from './fsrs';
 import { isFoundationsCardId } from './foundationsCards';
 import { resolveDialect, todayKey } from './text';
+import { optionShape, shapeDistance } from './distractors';
 
 export const MASTERY_STREAK_TARGET = 5;
 
@@ -341,6 +342,48 @@ export function pickDistinctVocab(
   if (out.length < count && copy.length > 0) {
     const enKey = normalizeVocabKey(copy[0].english);
     if (!usedEn.has(enKey)) out.push(copy[0]);
+  }
+  return out;
+}
+
+/**
+ * Pick distinct distractor items whose English translations match the shape of the answers
+ * currently on screen (word count, length, punctuation/notes), so no button stands out as the
+ * obvious answer or the obvious decoy. Falls back to any distinct item when needed.
+ */
+export function pickShapeMatchedVocab(
+  pool: VocabItem[],
+  count: number,
+  anchors: VocabItem[],
+  excludeIds: Set<string> = new Set(),
+  excludeEnglish: Set<string> = new Set()
+): VocabItem[] {
+  if (count <= 0) return [];
+  const candidates = pool.filter(
+    (w) => !excludeIds.has(w.id) && !excludeEnglish.has(normalizeVocabKey(w.english))
+  );
+  if (anchors.length === 0) return pickDistinctVocab(pool, count, excludeIds, excludeEnglish);
+  // Give every falling answer its own share of decoys that match ITS shape, so a phrase among
+  // single words (or a single word among phrases) never stands out on the board.
+  const anchorShapes = anchors.map((a) => optionShape(a.english));
+  const scored = candidates.map((w) => ({ w, shape: optionShape(w.english), jitter: Math.random() * 6 }));
+  const out: VocabItem[] = [];
+  const usedEn = new Set(excludeEnglish);
+  const usedIds = new Set<VocabItem>();
+  for (let slot = 0; slot < count; slot++) {
+    const anchor = anchorShapes[slot % anchorShapes.length];
+    let best: { w: VocabItem; score: number } | null = null;
+    for (const c of scored) {
+      if (usedIds.has(c.w)) continue;
+      const enKey = normalizeVocabKey(c.w.english);
+      if (usedEn.has(enKey)) continue;
+      const score = shapeDistance(anchor, c.shape) + c.jitter;
+      if (!best || score < best.score) best = { w: c.w, score };
+    }
+    if (!best) break;
+    usedIds.add(best.w);
+    usedEn.add(normalizeVocabKey(best.w.english));
+    out.push(best.w);
   }
   return out;
 }

@@ -93,7 +93,7 @@ const frCurriculumCoreA1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'Choose the right definite article for "hôtel" (silent h):',
-        options: ['le hôtel', 'la hôtel', "l'hôtel", 'les hôtel'],
+        options: ['le', 'la', "l'", 'les'],
         correctIndex: 2,
         explanation: "Before a vowel or silent h, le/la elides to l': l'hôtel."
       },

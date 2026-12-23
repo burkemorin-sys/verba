@@ -9,7 +9,8 @@ import {
   countGameMasteredWords,
   getWordStreak,
   normalizeVocabKey,
-  pickDistinctVocab
+  pickDistinctVocab,
+  pickShapeMatchedVocab
 } from '../engine/vocabGames';
 import {
   playFortHit,
@@ -261,7 +262,8 @@ export const WordInterceptGame: React.FC<Props> = ({
     }
 
     if (chosen.length < 6) {
-      const extra = pickDistinctVocab(poolRef.current, 6 - chosen.length, usedIds, usedEn);
+      // Decoys match the shape of the translations that are actually falling.
+      const extra = pickShapeMatchedVocab(poolRef.current, 6 - chosen.length, chosen, usedIds, usedEn);
       chosen.push(...extra);
     }
 

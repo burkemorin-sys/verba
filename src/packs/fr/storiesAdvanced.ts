@@ -24,7 +24,7 @@ export const frenchStoriesAdvanced: Story[] = [
       ['Les équipes qui ont su formaliser des règles claires — écrits synthétiques, réunions brèves, droit à la déconnexion — observent une nette baisse de la fatigue cognitive.', 'Teams that managed to formalize clear rules — concise memos, brief meetings, right to disconnect — observe a marked drop in cognitive fatigue.'],
       ['Il conviendrait dès lors de mesurer la performance moins au volume d’échanges qu’à la clarté des résultats.', 'It would therefore be advisable to measure performance less by message volume than by clarity of outcomes.']
     ],
-    questions: [{ prompt: 'What trap does the essay warn against?', options: ['Using email at all', 'Confusing response speed with analytical quality', 'Writing short memos', 'Taking lunch breaks'], correctIndex: 1, explanation: '“confondre vitesse de réponse et qualité d’analyse constitue un piège coûteux.”' }]
+    questions: [{ prompt: 'What trap does the essay warn against?', options: ['Using email for any kind of communication', 'Confusing response speed with analytical quality', 'Writing memos that are too short', 'Taking too many lunch breaks at work'], correctIndex: 1, explanation: '“confondre vitesse de réponse et qualité d’analyse constitue un piège coûteux.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c1-3', level: 'C1', title: 'Le fleuve Saint-Laurent, artère d’un continent',
@@ -36,7 +36,7 @@ export const frenchStoriesAdvanced: Story[] = [
       ['En dépit des tensions d’usage, la réduction volontaire de la vitesse des navires dans certains couloirs a déjà produit des effets mesurables sur le bruit sous-marin.', 'Despite competing uses, voluntary ship speed reductions in certain corridors have already produced measurable effects on underwater noise.'],
       ['Le fleuve rappelle ainsi que la prospérité durable suppose d’écouter les rythmes du vivant.', 'The river thus reminds us that sustainable prosperity entails listening to the rhythms of living ecosystems.']
     ],
-    questions: [{ prompt: 'What measure helped reduce underwater noise for belugas?', options: ['Closing all ports', 'Voluntary ship speed reductions in key corridors', 'Building dams', 'Banning ferries'], correctIndex: 1, explanation: '“la réduction volontaire de la vitesse des navires dans certains couloirs.”' }]
+    questions: [{ prompt: 'What measure helped reduce underwater noise for belugas?', options: ['Closing all ports to commercial shipping traffic', 'Voluntary ship speed reductions in key corridors', 'Building underwater dams near the shore', 'Banning ferries from the river entirely'], correctIndex: 1, explanation: '“la réduction volontaire de la vitesse des navires dans certains couloirs.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c1-4', level: 'C1', title: 'La médecine préventive et la longévité en bonne santé',
@@ -48,7 +48,7 @@ export const frenchStoriesAdvanced: Story[] = [
       ['Réorienter une fraction des ressources vers l’éducation thérapeutique permettrait non seulement d’alléger la charge hospitalière, mais aussi de préserver l’autonomie des patients.', 'Redirecting a fraction of resources toward patient education would not only ease hospital burden, but also preserve patient autonomy.'],
       ['Tout bien considéré, la meilleure médecine reste celle qui accompagne les habitudes quotidiennes bien avant l’apparition des symptômes.', 'All things considered, the best medicine remains the one that guides daily habits long before symptoms appear.']
     ],
-    questions: [{ prompt: 'What distinction does the essay emphasize?', options: ['Rural vs. urban clinics', 'Total lifespan vs. disability-free life expectancy', 'Surgery vs. pharmacy', 'Private vs. public labs'], correctIndex: 1, explanation: '“l’enjeu contemporain réside désormais dans l’espérance de vie sans incapacité.”' }]
+    questions: [{ prompt: 'What distinction does the essay emphasize?', options: ['Rural clinics vs. urban hospital clinics', 'Total lifespan vs. disability-free life expectancy', 'Surgery vs. pharmacy-based treatment', 'Private labs vs. public research labs'], correctIndex: 1, explanation: '“l’enjeu contemporain réside désormais dans l’espérance de vie sans incapacité.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c1-5', level: 'C1', title: 'La Nouvelle Vague et la liberté de la caméra',
@@ -72,7 +72,7 @@ export const frenchStoriesAdvanced: Story[] = [
       ['Loin d’être figée dans la nostalgie, la tradition viticole française s’appuie sur une observation patiente de la nature.', 'Far from being frozen in nostalgia, French winemaking tradition rests on patient observation of nature.'],
       ['Savoir innover pour rester fidèle à l’esprit d’un terroir : tel est le paradoxe fécond de cette génération.', 'Knowing how to innovate in order to stay faithful to the spirit of a terroir: such is the fruitful paradox of this generation.']
     ],
-    questions: [{ prompt: 'What strategy are estates using to preserve wine freshness?', options: ['Harvesting in winter', 'Testing drought-resistant heritage grapes and higher slopes', 'Eliminating oak barrels', 'Importing water'], correctIndex: 1, explanation: '“des cépages anciens plus résistants à la sécheresse ou déplacent des parcelles vers des coteaux plus élevés.”' }]
+    questions: [{ prompt: 'What strategy are estates using to preserve wine freshness?', options: ['Harvesting the grapes in the middle of winter', 'Testing drought-resistant heritage grapes and higher slopes', 'Eliminating oak barrels from the cellars', 'Importing water from cooler regions'], correctIndex: 1, explanation: '“des cépages anciens plus résistants à la sécheresse ou déplacent des parcelles vers des coteaux plus élevés.”' }]
   }),
   makeFrStory({
     id: 'fr-st-c1-7', level: 'C1', title: 'La francophonie créative au XXIe siècle',
@@ -96,6 +96,6 @@ export const frenchStoriesAdvanced: Story[] = [
       ['Quitte à accomplir moins de tâches en une journée, on gagne une profondeur de présence que nul algorithme ne saurait simuler.', 'Even if it means accomplishing fewer tasks in a day, one gains a depth of presence that no algorithm could simulate.'],
       ['Car au fond, ce n’est pas le temps qui nous manque le plus, mais la qualité de notre attention.', 'For deep down, it is not time we lack most, but the quality of our attention.']
     ],
-    questions: [{ prompt: 'Does the author argue for rejecting technology?', options: ['Yes, completely', 'No — consciously choosing when slowness is fruitful', 'Only on weekends', 'Only for young people'], correctIndex: 1, explanation: '“Il ne s’agit nullement de rejeter le progrès technique, mais de choisir consciemment...”' }]
+    questions: [{ prompt: 'Does the author argue for rejecting technology?', options: ['Yes, by completely rejecting every new technology', 'No — consciously choosing when slowness is fruitful', 'Only on weekends and public holidays', 'Only for young people who grew up online'], correctIndex: 1, explanation: '“Il ne s’agit nullement de rejeter le progrès technique, mais de choisir consciemment...”' }]
   })
 ];

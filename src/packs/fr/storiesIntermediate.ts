@@ -61,7 +61,7 @@ export const frenchStoriesIntermediate: Story[] = [
       ['Au refuge, nous avons partagé du comté, du pain de campagne et du thé brûlant avec d’autres marcheurs.', 'At the refuge, we shared Comté cheese, country bread, and piping hot tea with other hikers.'],
       ['Malgré la fatigue dans les jambes, la descente nous a paru beaucoup plus courte que la montée.', 'Despite the fatigue in our legs, the descent felt much shorter than the climb.']
     ],
-    questions: [{ prompt: 'What did the hikers eat at the mountain refuge?', options: ['Soup and pasta', 'Comté cheese, country bread, and hot tea', 'Sandwiches and soda', 'Crêpes and cider'], correctIndex: 1, explanation: '“du comté, du pain de campagne et du thé brûlant.”' }]
+    questions: [{ prompt: 'What did the hikers eat at the mountain refuge?', options: ['Vegetable soup and pasta', 'Comté cheese, country bread, and hot tea', 'Ham sandwiches and soda', 'Sweet crêpes and cider'], correctIndex: 1, explanation: '“du comté, du pain de campagne et du thé brûlant.”' }]
   }),
   makeFrStory({
     id: 'fr-st-b1-6', level: 'B1', title: 'Le festival de jazz de Montréal',
@@ -73,7 +73,7 @@ export const frenchStoriesIntermediate: Story[] = [
       ['Hier soir, un jeune trompettiste québécois a improvisé un solo que la foule a applaudi debout.', 'Last night, a young Quebecois trumpeter improvised a solo that the crowd gave a standing ovation.'],
       ['Si vous visitez le Québec en juillet, ne manquez surtout pas cette ambiance unique.', 'If you visit Quebec in July, do not miss this unique atmosphere.']
     ],
-    questions: [{ prompt: 'What does the narrator appreciate most about the festival?', options: ['Indoor seating', 'Hundreds of free outdoor concerts', 'Winter fireworks', 'Cheap souvenirs'], correctIndex: 1, explanation: '“des centaines de concerts extérieurs sont entièrement gratuits.”' }]
+    questions: [{ prompt: 'What does the narrator appreciate most about the festival?', options: ['The comfortable indoor seating', 'Hundreds of free outdoor concerts', 'The winter fireworks display', 'The cheap souvenirs for sale'], correctIndex: 1, explanation: '“des centaines de concerts extérieurs sont entièrement gratuits.”' }]
   }),
   makeFrStory({
     id: 'fr-st-b1-7', level: 'B1', title: 'Apprendre par l’immersion',
@@ -147,7 +147,7 @@ export const frenchStoriesIntermediate: Story[] = [
       ['À l’heure où les repas pris devant un écran se multiplient, ce modèle défend la convivialité comme un art de vivre.', 'At a time when meals eaten in front of a screen are multiplying, this model defends conviviality as an art of living.'],
       ['Prendre place autour d’une table devient ainsi une parenthèse où l’on ralentit ensemble.', 'Taking a seat around a table thus becomes an interlude where people slow down together.']
     ],
-    questions: [{ prompt: 'What aspect of the French meal did UNESCO primarily celebrate?', options: ['Expensive restaurants', 'The ritual of sharing, seasonal produce, and conversation', 'Fast service', 'Single-course dining'], correctIndex: 1, explanation: '“le rituel du partage : choisir des produits de saison, accorder les saveurs et prendre le temps de converser.”' }]
+    questions: [{ prompt: 'What aspect of the French meal did UNESCO primarily celebrate?', options: ['The rise of expensive restaurants', 'The ritual of sharing, seasonal produce, and conversation', 'The fast service in busy bistros', 'The tradition of single-course dining'], correctIndex: 1, explanation: '“le rituel du partage : choisir des produits de saison, accorder les saveurs et prendre le temps de converser.”' }]
   }),
   makeFrStory({
     id: 'fr-st-b2-5', level: 'B2', title: 'Les cabanes à sucre du Québec',
@@ -159,7 +159,7 @@ export const frenchStoriesIntermediate: Story[] = [
       ['Quoique les méthodes modernes utilisent souvent des tubulures sous vide, l’esprit festif du temps des sucres demeure intact.', 'Although modern methods often use vacuum tubing, the festive spirit of sugaring-off season remains intact.'],
       ['Pour beaucoup de Québécois, cette sortie marque véritablement la fin du long hiver.', 'For many Quebecers, this outing truly marks the end of the long winter.']
     ],
-    questions: [{ prompt: 'What weather triggers maple sap to flow?', options: ['Hot summer nights', 'Warm March days with freezing nights', 'Heavy autumn rain', 'January blizzards'], correctIndex: 1, explanation: '“les journées se réchauffent en mars alors que les nuits restent glaciales.”' }]
+    questions: [{ prompt: 'What weather triggers maple sap to flow?', options: ['Hot summer nights after dry days', 'Warm March days with freezing nights', 'Heavy autumn rain and strong winds', 'January blizzards and deep snow'], correctIndex: 1, explanation: '“les journées se réchauffent en mars alors que les nuits restent glaciales.”' }]
   }),
   makeFrStory({
     id: 'fr-st-b2-6', level: 'B2', title: 'Bordeaux et le Miroir d’eau',

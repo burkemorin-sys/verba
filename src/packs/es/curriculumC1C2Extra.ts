@@ -159,7 +159,7 @@ export const spanishC1ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "dar con una solución" mean?',
-        options: ['to find / hit upon a solution', 'to give up on a solution', 'to take a solution for granted', 'to postpone a solution'],
+        options: ['to hit upon a solution', 'to give up on a solution', 'to take a solution for granted', 'to postpone a solution'],
         correctIndex: 0,
         explanation: '"Dar con" = to find / come across.'
       },
@@ -201,7 +201,7 @@ export const spanishC1ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does the conditional signal in "El comité habría aprobado la reforma anoche"?',
-        options: ['Reported / unconfirmed claim ("reportedly approved")', 'A future plan', 'A polite request', 'A past regret'],
+        options: ['An unconfirmed claim', 'A future plan for later', 'A polite request to someone', 'A past regret about it'],
         correctIndex: 0,
         explanation: 'The "condicional de rumor" attributes unverified news claims without vouching for them.'
       },
@@ -216,7 +216,7 @@ export const spanishC1ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "repunte" mean in financial or health news?',
-        options: ['uptick / rebound / surge', 'sharp decline', 'final deadline', 'official denial'],
+        options: ['a sudden uptick', 'sharp decline', 'final deadline', 'official denial'],
         correctIndex: 0,
         explanation: '"Repunte" = uptick / rebound (e.g., un repunte en la demanda).'
       },
@@ -258,7 +258,7 @@ export const spanishC1ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "matizar una afirmación" mean?',
-        options: ['to qualify / add nuance to a statement', 'to retract a statement completely', 'to repeat a statement louder', 'to translate a statement'],
+        options: ['to add nuance to a statement', 'to retract a statement completely', 'to repeat a statement louder', 'to translate a statement'],
         correctIndex: 0,
         explanation: '"Matizar" = to nuance / qualify an assertion.'
       },
@@ -315,7 +315,7 @@ export const spanishC1ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "conllevar" mean in "Esta intervención conlleva ciertos riesgos"?',
-        options: ['to entail / involve', 'to eliminate', 'to cure', 'to postpone'],
+        options: ['to involve', 'to eliminate', 'to cure', 'to postpone'],
         correctIndex: 0,
         explanation: '"Conllevar" = to entail / carry with it.'
       },
@@ -372,7 +372,7 @@ export const spanishC1ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "¡Faltaría más!" mean in response to a polite thank-you or favor?',
-        options: ['Of course! / Don’t even mention it!', 'Something is missing.', 'That is completely impossible.', 'We need much more time.'],
+        options: ['Don’t even mention it!', 'Something is missing.', 'That is completely impossible.', 'We need much more time.'],
         correctIndex: 0,
         explanation: '"¡Faltaría más!" is a warm, idiomatic "of course / my pleasure".'
       },
@@ -489,7 +489,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'In "la blanca nieve de enero", why is "blanca" placed before "nieve"?',
-        options: ['It highlights an inherent, poetic quality rather than contrasting it with non-white snow.', 'It is grammatically mandatory for colors.', 'It makes the noun plural.', 'It signals irony.'],
+        options: ['It highlights an inherent, poetic quality rather than contrasting it with non-white snow.', 'It is grammatically mandatory whenever a color adjective is used.', 'It makes the noun plural and changes its gender.', 'It signals irony or sarcasm on the part of the speaker.'],
         correctIndex: 0,
         explanation: 'Preposed epithet adjectives emphasize an inherent or evocative trait.'
       },
@@ -504,7 +504,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'In journalistic/literary prose, what tense does "la obra que escribiera en 1990" represent?',
-        options: ['Pluperfect indicative (= había escrito)', 'Future subjunctive', 'Present progressive', 'Imperative'],
+        options: ['Pluperfect indicative', 'Future subjunctive', 'Present progressive', 'Imperative'],
         correctIndex: 0,
         explanation: 'The archaic/literary -ra indicative survives in essays and journalism as a sleek pluperfect.'
       },
@@ -546,7 +546,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "me estás tomando el pelo" mean across the Spanish-speaking world?',
-        options: ['You are pulling my leg / teasing me.', 'You are helping me out.', 'You are paying me a compliment.', 'You are ignoring me.'],
+        options: ['You are pulling my leg.', 'You are helping me out.', 'You are paying me a compliment.', 'You are ignoring me.'],
         correctIndex: 0,
         explanation: '"Tomar el pelo" = to pull someone’s leg.'
       },
@@ -561,7 +561,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'In Colombia and Mexico, what does "¿Me regala un café?" mean at a café counter?',
-        options: ['A polite way to order ("May I please have a coffee?"), not asking for it free.', 'Asking the barista to give it away for free.', 'Complaining about the price.', 'Ordering two coffees.'],
+        options: ['A polite way to order a coffee, not asking for it free.', 'Asking the barista to give it away for free.', 'Complaining about the price.', 'Ordering two coffees.'],
         correctIndex: 0,
         explanation: '"Regalar" in service encounters is a courteous pragmatic softener meaning "Could I have...".'
       },
@@ -603,7 +603,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "rescindir un contrato" mean?',
-        options: ['to terminate / rescind a contract', 'to renew a contract', 'to translate a contract', 'to witness a contract'],
+        options: ['to rescind a contract', 'to renew a contract', 'to translate a contract', 'to witness a contract'],
         correctIndex: 0,
         explanation: '"Rescindir" = to rescind / legally terminate an agreement.'
       },
@@ -618,7 +618,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "sin perjuicio de" mean in regulatory prose?',
-        options: ['without prejudice to / without affecting', 'because of a mistake in', 'despite the cancellation of', 'in place of'],
+        options: ['without affecting', 'because of a mistake in', 'despite the cancellation of', 'in place of'],
         correctIndex: 0,
         explanation: '"Sin perjuicio de" preserves another rule or right alongside the current one.'
       },
@@ -846,7 +846,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What nuance does "No te me canses" carry?',
-        options: ['Affectionate personal concern ("Don’t tire yourself out on me").', 'Strict formal distance.', 'Passive voice.', 'Past regret.'],
+        options: ['Affectionate personal concern for the other person.', 'Strict and formal social distance.', 'A passive voice construction.', 'Regret about a past action.'],
         correctIndex: 0,
         explanation: 'The ethical dative "me" expresses warm emotional involvement from the speaker.'
       },
@@ -888,7 +888,7 @@ export const spanishC2ExtraLessons: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "al respecto" mean at the end of a sentence?',
-        options: ['on that matter / regarding that', 'with great respect', 'in the opposite direction', 'from now on'],
+        options: ['regarding that matter', 'with great respect', 'in the opposite direction', 'from now on'],
         correctIndex: 0,
         explanation: '"Al respecto" refers back cleanly to the topic just mentioned.'
       },

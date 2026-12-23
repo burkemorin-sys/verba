@@ -21,7 +21,7 @@ const frenchStoriesA2: Story[] = [
       ['Nous avons tellement aimé ce séjour que nous y retournerons l’été prochain.', 'We loved this trip so much that we will go back there next summer.']
     ],
     questions: [
-      { prompt: 'What did they eat for lunch in Saint-Malo?', options: ['Croissants', 'Buckwheat galettes', 'Pizza', 'Soup'], correctIndex: 1, explanation: '“manger des galettes au sarrasin.”' }
+      { prompt: 'What did they eat for lunch in Saint-Malo?', options: ['Butter croissants', 'Buckwheat galettes', 'Cheese pizza', 'Onion soup'], correctIndex: 1, explanation: '“manger des galettes au sarrasin.”' }
     ]
   }),
   makeFrStory({
@@ -111,7 +111,7 @@ const frenchStoriesA2: Story[] = [
       ['Deux jours plus tard, j’allais déjà beaucoup mieux et j’ai pu visiter la cathédrale.', 'Two days later I was already feeling much better and was able to visit the cathedral.']
     ],
     questions: [
-      { prompt: 'What did the pharmacist recommend?', options: ['Antibiotics', 'Honey lozenges and hot herbal tea', 'Cold showers', 'Hospital stay'], correctIndex: 1, explanation: '“des pastilles au miel et une tisane chaude.”' }
+      { prompt: 'What did the pharmacist recommend?', options: ['A course of antibiotics', 'Honey lozenges and hot herbal tea', 'Daily cold showers', 'A short hospital stay'], correctIndex: 1, explanation: '“des pastilles au miel et une tisane chaude.”' }
     ]
   }),
   makeFrStory({

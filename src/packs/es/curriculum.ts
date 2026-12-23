@@ -1039,10 +1039,10 @@ export const spanishCurriculum: Lesson[] = [
         type: 'choice',
         prompt: 'Why is "lo" required in "Ese libro, ya lo leí"?',
         options: [
-          'It is optional emphasis.',
+          'It is just optional emphasis added for style.',
           'When a direct object moves before the verb as topic, Spanish requires a matching object pronoun.',
-          'It makes the sentence passive.',
-          'It is only used in Spain.'
+          'It turns the sentence into a passive construction.',
+          'It is a regional form used only in Spain.'
         ],
         correctIndex: 1,
         explanation: 'Fronted direct objects MUST be echoed by a clitic pronoun (lo/la/los/las): "Ese libro, ya lo leí."'

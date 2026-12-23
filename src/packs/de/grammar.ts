@@ -402,7 +402,7 @@ export const germanGrammarDrills: GrammarDrillModule[] = expandGermanGrammarDril
       { id: 'dq-pa1', prompt: 'Das historische Rathaus ___ gerade renoviert.', options: ['ist', 'wird', 'hat', 'wurde'], correctIndex: 1, explanation: '"gerade" signals an ongoing process → present Vorgangspassiv: wird renoviert.' },
       { id: 'dq-pa2', prompt: 'Die neue U-Bahn-Linie ist letztes Jahr eröffnet ___.', options: ['geworden', 'worden', 'werden', 'wurde'], correctIndex: 1, explanation: 'In the Perfekt passive, the participle of werden drops ge- → worden.' },
       { id: 'dq-pa3', prompt: 'Komm herein, die Tür ___ schon geöffnet!', options: ['wird', 'ist', 'hat', 'wurde'], correctIndex: 1, explanation: 'Describes the resulting state (already open) → Zustandspassiv: ist geöffnet.' },
-      { id: 'dq-pa4', prompt: 'Das Gesetz wurde ___ Parlament verabschiedet.', options: ['vom', 'durch das', 'mit dem', 'bei dem'], correctIndex: 0, explanation: 'An institution acting as agent takes von + dative → vom Parlament.' },
+      { id: 'dq-pa4', prompt: 'Das Gesetz wurde ___ Parlament verabschiedet.', options: ['vom', 'beim', 'durch das', 'mit dem'], correctIndex: 0, explanation: 'An institution acting as agent takes von + dative → vom Parlament.' },
       { id: 'dq-pa5', prompt: 'Hier ___ nicht geraucht werden.', options: ['darf', 'wird', 'ist', 'hat'], correctIndex: 0, explanation: 'Modal passive: modal verb in V2 + Partizip II + werden at the end.' },
       { id: 'dq-pa6', prompt: 'Der Stromausfall wurde ___ einen Blitzschlag verursacht.', options: ['von', 'durch', 'mit', 'aus'], correctIndex: 1, explanation: 'A natural cause or instrument takes durch + accusative.' }
     ]

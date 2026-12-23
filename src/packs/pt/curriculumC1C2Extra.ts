@@ -190,7 +190,7 @@ export const ptCurriculumC1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What is a "laudo" in Brazilian medical Portuguese?',
-        options: ['A prescription', 'A formal diagnostic/imaging report', 'A waiting room', 'A surgical consent'],
+        options: ['A prescription', 'A formal diagnostic report', 'A waiting room', 'A surgical consent'],
         correctIndex: 1,
         explanation: 'Laudo is the formal diagnostic report (e.g., laudo radiológico).'
       },
@@ -274,7 +274,7 @@ export const ptCurriculumC1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'In "Ele leu o bilhete que ela deixara sobre a mesa", what tense is "deixara"?',
-        options: ['Future', 'Pretérito mais-que-perfeito simples', 'Present subjunctive', 'Conditional'],
+        options: ['Futuro do presente', 'Pretérito mais-que-perfeito simples', 'Presente do subjuntivo', 'Futuro do pretérito'],
         correctIndex: 1,
         explanation: 'Deixara = tinha deixado (had left).'
       },
@@ -324,7 +324,7 @@ export const ptCurriculumC1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "Convenhamos que..." invite the listener to do?',
-        options: ['Disagree sharply', 'Admit/agree to an evident point', 'Change the topic', 'Leave the room'],
+        options: ['Disagree sharply', 'Agree to an evident point', 'Change the topic', 'Leave the room'],
         correctIndex: 1,
         explanation: 'Convenhamos (1pl subjunctive of convir) = "let\'s admit / let\'s agree".'
       },
@@ -400,7 +400,7 @@ export const ptCurriculumC1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'In Portugal, what does "fixe" mean?',
-        options: ['Fixed / broken', 'Cool / great', 'Strict', 'Expensive'],
+        options: ['Fixed / broken', 'Cool / great', 'Strict / harsh', 'Costly / pricey'],
         correctIndex: 1,
         explanation: 'Fixe (pronounced "feesh") means cool/awesome in Portugal.'
       },
@@ -490,7 +490,7 @@ export const ptCurriculumC1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "vanguarda" denote in cultural criticism?',
-        options: ['Outdated tradition', 'Avant-garde / pioneering movement', 'Box-office failure', 'Censorship'],
+        options: ['Outdated tradition', 'A pioneering movement', 'Box-office failure', 'Strict censorship'],
         correctIndex: 1,
         explanation: 'Vanguarda = avant-garde.'
       },
@@ -576,7 +576,7 @@ export const ptCurriculumC2: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "Faz-se mister" mean?',
-        options: ['It is a mystery', 'It is necessary / indispensable', 'It is forbidden', 'It is optional'],
+        options: ['It is a mystery', 'It is necessary', 'It is forbidden', 'It is optional'],
         correctIndex: 1,
         explanation: 'Mister = necessity; faz-se mister = it is necessary.'
       },
@@ -732,7 +732,7 @@ export const ptCurriculumC2: Lesson[] = [
       {
         type: 'choice',
         prompt: 'What does "Água mole em pedra dura tanto bate até que fura" celebrate?',
-        options: ['Speed over care', 'Steady persistence overcoming obstacles', 'Avoiding hard work', 'Weather forecasting'],
+        options: ['Choosing speed over patient care', 'Steady persistence overcoming obstacles', 'Avoiding hard work whenever possible', 'Predicting the weather from the clouds'],
         correctIndex: 1,
         explanation: 'Literally: soft water on hard stone strikes so often that it pierces through.'
       },
@@ -855,7 +855,7 @@ export const ptCurriculumC2: Lesson[] = [
       {
         type: 'choice',
         prompt: 'Which is the formal C2 equivalent of "faltou dinheiro para terminar"?',
-        options: ['Não sobrou trocado', 'Houve insuficiência orçamentária para a conclusão', 'A grana secou', 'Ficou caro demais'],
+        options: ['Não sobrou trocado algum no caixa', 'Houve insuficiência orçamentária para a conclusão', 'A grana secou antes do final', 'Ficou caro demais para continuar'],
         correctIndex: 1,
         explanation: 'Insuficiência orçamentária para a conclusão is crisp institutional register.'
       },

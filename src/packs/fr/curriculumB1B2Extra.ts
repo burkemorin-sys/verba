@@ -90,7 +90,7 @@ export const frCurriculumB1: Lesson[] = [
       { target: 'À mon avis, le télétravail offre plus de souplesse.', english: 'In my opinion, remote work offers more flexibility.' },
       { target: 'C’est une bonne idée ; pourtant, elle demande du temps.', english: 'It is a good idea; however, it takes time.' }
     ],
-    choice: { prompt: 'Which phrase means "actually / in fact" in everyday French?', options: ['actuellement', 'en fait', 'finalement', 'éventuellement'], correctIndex: 1, explanation: 'False friend alert! Actuellement means "currently"; "actually" is en fait.' },
+    choice: { prompt: 'Which phrase means "actually / in fact" in everyday French?', options: ['actuellement', 'en fait', 'au fait', 'éventuellement'], correctIndex: 1, explanation: 'False friend alert! Actuellement means "currently"; "actually" is en fait.' },
     cloze: { sentence: '___ moi, cette solution est la plus efficace.', translation: 'In my view, this solution is the most effective.', answer: 'Selon', hint: 'according to', explanation: 'Selon moi = according to me / in my view.' },
     build: { english: 'I think this film is remarkable.', tokens: ['Je', 'trouve', 'que', 'ce', 'film', 'est', 'remarquable.'], answer: 'Je trouve que ce film est remarquable.', explanation: 'Je trouve que + indicative states a clear opinion.' },
     speak: { target: 'À mon avis, il vaut mieux prendre le train.', english: 'In my opinion, it is better to take the train.', explanation: 'Il vaut mieux = it is better.' }
@@ -365,7 +365,7 @@ export const frCurriculumB2: Lesson[] = [
       { target: 'La transition énergétique représente un enjeu majeur.', english: 'The energy transition represents a major challenge.' },
       { target: 'L’hôpital a mis en œuvre un nouveau protocole d’imagerie.', english: 'The hospital implemented a new imaging protocol.' }
     ],
-    choice: { prompt: 'What does "mettre en œuvre" mean?', options: ['To cancel a plan', 'To implement / put into action', 'To criticize publicly', 'To postpone indefinitely'], correctIndex: 1, explanation: 'Mettre en œuvre = to implement / carry out.' },
+    choice: { prompt: 'What does "mettre en œuvre" mean?', options: ['To cancel a plan', 'To put into action', 'To criticize publicly', 'To postpone indefinitely'], correctIndex: 1, explanation: 'Mettre en œuvre = to implement / carry out.' },
     cloze: { sentence: 'Ce rapport dresse un ___ très clair de la situation.', translation: 'This report draws up a very clear assessment of the situation.', answer: 'bilan', hint: 'assessment / summary', explanation: 'Dresser un bilan = to take stock / draw up an assessment.' },
     build: { english: 'That is a promising avenue to explore.', tokens: ["C'est", 'une', 'piste', 'prometteuse', 'à', 'explorer.'], answer: "C'est une piste prometteuse à explorer.", explanation: 'Une piste = a lead / avenue.' },
     speak: { target: 'Cet enjeu mérite une réflexion approfondie.', english: 'This issue deserves thorough reflection.', explanation: 'Pronounce enjeu with nasal -an and rounded -eu.' }
@@ -381,7 +381,7 @@ export const frCurriculumB2: Lesson[] = [
       { target: 'J’ai beau chercher, je ne retrouve pas mes lunettes.', english: 'No matter how hard I look, I cannot find my glasses.' },
       { target: 'Tu passes par Lyon ? Ça tombe bien, j’y suis aussi !', english: 'You’re passing through Lyon? Great timing, I’m there too!' }
     ],
-    choice: { prompt: 'What does "avoir beau essayer" mean?', options: ['To try gracefully', 'To try in vain / no matter how hard one tries', 'To refuse to try', 'To succeed immediately'], correctIndex: 1, explanation: 'Avoir beau + infinitive = to do something in vain.' },
+    choice: { prompt: 'What does "avoir beau essayer" mean?', options: ['To try gracefully', 'To try in vain', 'To refuse to try', 'To succeed immediately'], correctIndex: 1, explanation: 'Avoir beau + infinitive = to do something in vain.' },
     cloze: { sentence: 'Il pleuvait fort, mais nous sommes ___ même sortis.', translation: 'It was raining hard, yet we went out anyway.', answer: 'quand', hint: 'quand même', explanation: 'Quand même = anyway / still / even so.' },
     build: { english: 'That’s great timing, I am free!', tokens: ['Ça', 'tombe', 'bien,', 'je', 'suis', 'libre !'], answer: 'Ça tombe bien, je suis libre !', explanation: 'Ça tombe bien = good timing!' },
     speak: { target: 'Il fait frais, mais la promenade en vaut quand même la peine.', english: 'It’s chilly, but the walk is still worth it.', explanation: 'Valoir la peine = to be worth the effort.' }

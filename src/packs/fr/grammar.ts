@@ -331,7 +331,7 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
       },
       {
         prompt: 'Tu as ___ patience pour expliquer tout cela !',
-        options: ['du', 'de la', 'de', 'la'],
+        options: ['du', 'de la', 'de', 'à la'],
         correctIndex: 1,
         explanation: 'Abstract uncountable feminine nouns take de la (de la patience).'
       }
@@ -441,7 +441,7 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
       },
       {
         prompt: 'Je lisais tranquillement quand le téléphone ___ .',
-        options: ['sonnait', 'a sonné', 'sonne', 'sonnerait'],
+        options: ['sonnait', 'a sonné', 'sonne', 'avait sonné'],
         correctIndex: 1,
         explanation: 'A sudden interrupting event uses the passé composé (a sonné).'
       },
@@ -453,7 +453,7 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
       },
       {
         prompt: 'Soudain, la porte ___ et le directeur est entré.',
-        options: ['s’ouvrait', 's’est ouverte', 's’ouvre', 's’ouvrira'],
+        options: ['s’ouvrait', 's’est ouverte', 's’ouvre', 's’était ouverte'],
         correctIndex: 1,
         explanation: 'Soudain marks a single completed action → passé composé.'
       },
@@ -465,7 +465,7 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
       },
       {
         prompt: 'L’année dernière, ils ___ en Suisse pour un mois.',
-        options: ['partaient', 'sont partis', 'partent', 'partiront'],
+        options: ['partaient', 'sont partis', 'partent', 'étaient partis'],
         correctIndex: 1,
         explanation: 'A bounded, completed trip last year takes the passé composé.'
       }

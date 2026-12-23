@@ -25,7 +25,7 @@ export const frenchStoriesFoundations: Story[] = [
     },
     questions: [
       { prompt: 'Where does the narrator go this morning?', options: ['A museum', 'A small bakery near the Seine', 'A train station', 'A hotel'], correctIndex: 1, explanation: '“dans une petite boulangerie près de la Seine.”' },
-      { prompt: 'What does the narrator order?', options: ['Tea and bread', 'A croissant and a café crème', 'Orange juice', 'A sandwich'], correctIndex: 1, explanation: '“un croissant et un café crème.”' }
+      { prompt: 'What does the narrator order?', options: ['Tea and bread', 'A croissant and a café crème', 'A glass of orange juice', 'A ham and cheese sandwich'], correctIndex: 1, explanation: '“un croissant et un café crème.”' }
     ]
   }),
   makeFrStory({
@@ -133,7 +133,7 @@ export const frenchStoriesFoundations: Story[] = [
       ['On rit, on parle fort et on reste à table pendant trois heures.', 'People laugh, talk loudly, and stay at the table for three hours.']
     ],
     questions: [
-      { prompt: 'Where does Sophie’s older sister live?', options: ['Paris', 'Toulouse', 'Quebec City', 'Lyon'], correctIndex: 2, explanation: '“une sœur aînée qui vit à Québec.”' }
+      { prompt: 'Where does Sophie’s older sister live?', options: ['Paris', 'Toulouse', 'Québec', 'Lyon'], correctIndex: 2, explanation: '“une sœur aînée qui vit à Québec.”' }
     ]
   }),
   makeFrStory({

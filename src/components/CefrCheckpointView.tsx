@@ -5,6 +5,7 @@ import { speech } from '../engine/speech';
 import { applyStudentGender } from '../engine/gender';
 import { playCorrect, playFanfare, playWrong } from '../engine/sfx';
 import { IconCheck, IconChevronLeft, IconVolume } from './Icons';
+import { pickDistractors, DistractorCandidate } from '../engine/distractors';
 import { SpeedPill } from './SpeechControls';
 
 const LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -56,17 +57,23 @@ function buildCheckpointExam(pack: LanguagePack, level: CEFRLevel, dialectId: st
   const levelStories = pack.stories.filter((s) => s.level === level);
 
   // Pool of English meanings for distractors
-  const enPool = Array.from(new Set(fallbackDeck.map((c) => c.translation).filter(Boolean)));
+  // Broader, level-tagged pool of English meanings (whole deck + lesson examples) so distractors
+  // can match the correct answer's shape even when one level's deck is uniform.
+  const shapePool: DistractorCandidate[] = [
+    ...pack.deck.filter((c) => Boolean(c.translation)).map((c) => ({ text: c.translation, level: c.level })),
+    ...pack.curriculum.flatMap((l) =>
+      l.concepts.flatMap((con) => con.examples.filter((ex) => Boolean(ex.english)).map((ex) => ({ text: ex.english, level: l.level })))
+    )
+  ];
 
   // 1. 3 Audio-Only Listening Questions
   const listenCards = deterministicPick(fallbackDeck, 3, seedBase + 1);
   const listenQs: CheckpointQuestion[] = listenCards.map((c, i) => {
     const spoken = applyStudentGender(resolveDialect(c.sentence, dialectId), gender, langId);
-    const distractors = deterministicPick(
-      enPool.filter((e) => e.toLowerCase() !== c.translation.toLowerCase()),
-      3,
-      seedBase + 10 + i
-    );
+    const distractors = pickDistractors(c.translation, shapePool, 3, {
+      seed: seedBase + 10 + i,
+      level: c.level
+    });
     const opts = [c.translation, ...distractors];
     const correctIndex = (seedBase + i) % opts.length;
     [opts[0], opts[correctIndex]] = [opts[correctIndex], opts[0]];
@@ -115,11 +122,10 @@ function buildCheckpointExam(pack: LanguagePack, level: CEFRLevel, dialectId: st
   for (const st of levelStories) {
     for (const s of st.sentences.slice(0, 2)) {
       const text = applyStudentGender(resolveDialect(s.text, dialectId), gender, langId);
-      const distractors = deterministicPick(
-        enPool.filter((e) => e.toLowerCase() !== s.english.toLowerCase()),
-        3,
-        seedBase + 50 + readCandidates.length
-      );
+      const distractors = pickDistractors(s.english, shapePool, 3, {
+        seed: seedBase + 50 + readCandidates.length,
+        level: st.level
+      });
       if (distractors.length === 3) {
         const opts = [s.english, ...distractors];
         const ci = (seedBase + readCandidates.length) % opts.length;
@@ -141,11 +147,10 @@ function buildCheckpointExam(pack: LanguagePack, level: CEFRLevel, dialectId: st
     const extraCards = deterministicPick(fallbackDeck, 4 - readCandidates.length, seedBase + 77);
     extraCards.forEach((c, i) => {
       const text = applyStudentGender(resolveDialect(c.sentence, dialectId), gender, langId);
-      const distractors = deterministicPick(
-        enPool.filter((e) => e.toLowerCase() !== c.translation.toLowerCase()),
-        3,
-        seedBase + 90 + i
-      );
+      const distractors = pickDistractors(c.translation, shapePool, 3, {
+        seed: seedBase + 90 + i,
+        level: c.level
+      });
       const opts = [c.translation, ...distractors];
       const ci = (seedBase + i + 2) % opts.length;
       [opts[0], opts[ci]] = [opts[ci], opts[0]];

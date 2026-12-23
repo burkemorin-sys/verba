@@ -74,7 +74,7 @@ export const germanC1ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Lass dir ___ Zeit, es eilt überhaupt nicht.', translation: 'Feel free to take your time, there is no rush at all.', answer: 'ruhig', hint: 'reassuring permission particle', explanation: 'Unstressed ruhig gives warm permission ("feel free to").' },
-      { type: 'choice', prompt: 'What does "wohl" convey in "Sie wird den Zug wohl noch erreicht haben"?', options: ['Certainty', 'Reasonable assumption / probably', 'Anger', 'Regret'], correctIndex: 1, explanation: 'Epistemic wohl expresses a plausible assumption.' },
+      { type: 'choice', prompt: 'What does "wohl" convey in "Sie wird den Zug wohl noch erreicht haben"?', options: ['Certainty', 'Probably', 'Anger', 'Regret'], correctIndex: 1, explanation: 'Epistemic wohl expresses a plausible assumption.' },
       { type: 'choice', prompt: 'Which particle adds urgent emphasis to "Pass ___ auf der glatten Treppe auf!"?', options: ['bloß', 'etwa', 'denn', 'halt'], correctIndex: 0, explanation: 'bloß (or ja) intensifies a warning in an imperative.' }
     ]
   },
@@ -124,7 +124,7 @@ export const germanC1ExtraLessons: Lesson[] = [
       }
     ],
     exercises: [
-      { type: 'choice', prompt: 'Which relative clause matches "die seit langem geplante Erweiterung"?', options: ['die Erweiterung, die seit langem plant', 'die Erweiterung, die seit langem geplant wird/ist', 'die Erweiterung, die bald planen wird', 'die Erweiterung, die niemand plant'], correctIndex: 1, explanation: 'Partizip II geplante corresponds to a passive relative clause.' },
+      { type: 'choice', prompt: 'Which relative clause matches "die seit langem geplante Erweiterung"?', options: ['die Erweiterung, die seit langem plant', 'die Erweiterung, die seit langem geplant wurde', 'die Erweiterung, die bald planen wird', 'die Erweiterung, die niemand plant'], correctIndex: 1, explanation: 'Partizip II geplante corresponds to a passive relative clause.' },
       { type: 'cloze', sentence: 'Das ist ein nicht zu ___ Risiko. (unterschätzen, Gerundivum)', translation: 'That is a risk not to be underestimated.', answer: 'unterschätzendes', hint: 'Partizip I + neuter -es', explanation: 'Gerundivum (zu + Partizip I) before neuter ein Risiko → unterschätzendes.' },
       { type: 'choice', prompt: 'In "der von der Jury einstimmig ausgezeichnete Film", who gave the award?', options: ['The film', 'The jury', 'The audience', 'The director'], correctIndex: 1, explanation: 'von der Jury is the passive agent inside the participial attribute.' }
     ]
@@ -176,7 +176,7 @@ export const germanC1ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Diese Annahme ist ___ belegt. (by no means)', translation: 'This assumption is by no means proven.', answer: 'keineswegs', hint: 'emphatic "by no means"', explanation: 'keineswegs is the crisp C1 equivalent of "by no means".' },
-      { type: 'choice', prompt: 'What does "Es liegt nahe, dass..." mean?', options: ['It is impossible that...', 'It stands to reason / is plausible that...', 'It was disproven that...', 'It is forbidden that...'], correctIndex: 1, explanation: 'naheliegen = to be obvious / plausible / stand to reason.' },
+      { type: 'choice', prompt: 'What does "Es liegt nahe, dass..." mean?', options: ['It is impossible that...', 'It stands to reason that...', 'It was disproven that...', 'It is forbidden that...'], correctIndex: 1, explanation: 'naheliegen = to be obvious / plausible / stand to reason.' },
       { type: 'choice', prompt: 'Which phrase means "only to a limited extent"?', options: ['nur bedingt', 'ohne Weiteres', 'durchaus', 'zwangsläufig'], correctIndex: 0, explanation: 'nur bedingt qualifies a claim ("only conditionally / to a limited extent").' }
     ]
   },
@@ -253,7 +253,7 @@ export const germanC1ExtraLessons: Lesson[] = [
     exercises: [
       { type: 'choice', prompt: 'A colleague calls your draft "noch etwas ausbaufähig". What do they diplomatically mean?', options: ['It is already finished.', 'It needs significant improvement.', 'It is too long.', 'It is brilliantly argued.'], correctIndex: 1, explanation: 'ausbaufähig ("capable of being expanded") is classic polite German understatement for "needs work".' },
       { type: 'cloze', sentence: 'Die Resonanz war, vorsichtig ___, eher zurückhaltend.', translation: 'The response was, to put it cautiously, rather reserved.', answer: 'formuliert', hint: 'phrased / formulated', explanation: '"vorsichtig formuliert" is a staple diplomatic hedge.' },
-      { type: 'choice', prompt: 'What does "durchaus überzeugend" mean?', options: ['Not convincing at all', 'Quite / thoroughly convincing', 'Barely convincing', 'Accidentally convincing'], correctIndex: 1, explanation: 'durchaus means "thoroughly / quite / certainly".' }
+      { type: 'choice', prompt: 'What does "durchaus überzeugend" mean?', options: ['Not convincing at all', 'Thoroughly convincing', 'Barely convincing', 'Accidentally convincing'], correctIndex: 1, explanation: 'durchaus means "thoroughly / quite / certainly".' }
     ]
   },
   {
@@ -277,7 +277,7 @@ export const germanC1ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Für eine ___ Studie braucht man eine repräsentative Stichprobe. (meaningful/robust)', translation: 'For a robust study one needs a representative sample.', answer: 'aussagekräftige', hint: 'aussagekräftig + -e', explanation: 'aussagekräftig means statistically or argumentatively meaningful.' },
-      { type: 'choice', prompt: 'What does "die Wechselwirkung" mean in science and medicine?', options: ['Side effect', 'Interaction / reciprocal effect', 'Measurement error', 'Control group'], correctIndex: 1, explanation: 'Wechselwirkung literally means mutual/reciprocal effect (interaction).' },
+      { type: 'choice', prompt: 'What does "die Wechselwirkung" mean in science and medicine?', options: ['Side effect', 'Reciprocal effect', 'Measurement error', 'Control group'], correctIndex: 1, explanation: 'Wechselwirkung literally means mutual/reciprocal effect (interaction).' },
       { type: 'build', english: 'Data privacy is strictly regulated in Europe.', tokens: ['Der', 'Datenschutz', 'ist', 'in', 'Europa', 'streng', 'geregelt.'], answer: 'Der Datenschutz ist in Europa streng geregelt.', explanation: 'Zustandspassiv ist streng geregelt.' }
     ]
   },
@@ -330,7 +330,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Was auf den ersten Blick schlicht ___, birgt bei näherem Hinsehen große Tiefe. (anmuten, Prät.)', translation: 'What at first glance seemed simple holds great depth upon closer inspection.', answer: 'anmutete', hint: 'anmuten = seem/appear (literary)', explanation: 'anmuten is a classic literary verb for "seem / strike one as".' },
-      { type: 'choice', prompt: 'What does "die volle Tragweite einer Entscheidung" mean?', options: ['The financial cost', 'The full scope / far-reaching implications', 'The legal signature', 'The initial draft'], correctIndex: 1, explanation: 'Tragweite = reach, scope, far-reaching significance.' },
+      { type: 'choice', prompt: 'What does "die volle Tragweite einer Entscheidung" mean?', options: ['The financial cost', 'The full implications', 'The legal signature', 'The initial draft'], correctIndex: 1, explanation: 'Tragweite = reach, scope, far-reaching significance.' },
       { type: 'choice', prompt: 'Which opener creates crisp literary inversion: "___ hatte er den Raum betreten, da verstummten alle."', options: ['Kaum', 'Weil', 'Obwohl', 'Während'], correctIndex: 0, explanation: 'Kaum + verb-first + da... = Scarcely had ... when ...' },
       { type: 'cloze', sentence: 'Erst im Rückblick erschließt sich die volle ___ jener Entscheidung.', translation: 'Only in hindsight does the full scope of that decision reveal itself.', answer: 'Tragweite', hint: 'scope / implications', explanation: 'die Tragweite = far-reaching scope.' }
     ]
@@ -356,7 +356,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Die Hürden sind beträchtlich; ___ lohnt sich das Vorhaben. (nevertheless, elevated)', translation: 'The hurdles are considerable; nevertheless the undertaking is worthwhile.', answer: 'gleichwohl', hint: 'elevated synonym of dennoch', explanation: 'gleichwohl is an elevated concessive adverb.' },
-      { type: 'choice', prompt: 'What does "an etwas führt kein Weg vorbei" express?', options: ['Something is completely optional', 'Something is unavoidable / indispensable', 'Something is lost', 'Something is outdated'], correctIndex: 1, explanation: 'Literally "no path leads past it" → unavoidable.' },
+      { type: 'choice', prompt: 'What does "an etwas führt kein Weg vorbei" express?', options: ['Something is completely optional', 'Something is unavoidable', 'Something is lost', 'Something is outdated'], correctIndex: 1, explanation: 'Literally "no path leads past it" → unavoidable.' },
       { type: 'build', english: 'Whoever wants trust must speak openly.', tokens: ['Wer', 'Vertrauen', 'will,', 'muss', 'offen', 'sprechen.'], answer: 'Wer Vertrauen will, muss offen sprechen.', explanation: 'Generalizing wer-clauses give aphoristic rhetorical force.' }
     ]
   },
@@ -381,8 +381,8 @@ export const germanC2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Der Vertrag tritt ___ der behördlichen Genehmigung in Kraft. (subject to)', translation: 'The contract enters into force subject to regulatory approval.', answer: 'vorbehaltlich', hint: 'subject to (+ genitive)', explanation: 'vorbehaltlich + genitive marks a legal condition/reservation.' },
-      { type: 'choice', prompt: 'What does "unbeschadet + Genitiv" mean in a contract?', options: ['Canceled by', 'Without prejudice to / unaffected by', 'In violation of', 'After expiration of'], correctIndex: 1, explanation: 'unbeschadet means "without prejudice to".' },
-      { type: 'choice', prompt: 'What is the precise legal meaning of "unverzüglich"?', options: ['Within 30 days', 'Without culpable/undue delay', 'At the end of the quarter', 'Optionally'], correctIndex: 1, explanation: 'German legal terminology defines unverzüglich as "ohne schuldhaftes Zögern".' }
+      { type: 'choice', prompt: 'What does "unbeschadet + Genitiv" mean in a contract?', options: ['Canceled by', 'Without prejudice to', 'In violation of', 'After expiration of'], correctIndex: 1, explanation: 'unbeschadet means "without prejudice to".' },
+      { type: 'choice', prompt: 'What is the precise legal meaning of "unverzüglich"?', options: ['Within 30 days', 'Without undue delay', 'At the end of the quarter', 'Only when convenient'], correctIndex: 1, explanation: 'German legal terminology defines unverzüglich as "ohne schuldhaftes Zögern".' }
     ]
   },
   {
@@ -407,7 +407,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     exercises: [
       { type: 'choice', prompt: 'Which sentence means "He drove around the traffic jam" (NOT ran over it)?', options: ['Er hat den Stau umgefahren.', 'Er hat den Stau umfahren.', 'Er ist den Stau umgefahren.', 'Er fuhr den Stau um.'], correctIndex: 1, explanation: 'Inseparable umFAHREN (no ge-) means "drive around".' },
       { type: 'cloze', sentence: 'Sie hat das gesamte Gedicht ins Deutsche ___. (übersetzen, inseparable)', translation: 'She translated the entire poem into German.', answer: 'übersetzt', hint: 'no -ge- for translate', explanation: 'Inseparable überSETZEN (translate) takes no ge- → übersetzt.' },
-      { type: 'choice', prompt: 'What does "einen Plan durchkreuzen" mean?', options: ['To cross out a line', 'To thwart / foil a plan', 'To cruise across', 'To approve a plan'], correctIndex: 1, explanation: 'Inseparable durchKREUZEN means to thwart or foil.' },
+      { type: 'choice', prompt: 'What does "einen Plan durchkreuzen" mean?', options: ['To cross out a line', 'To thwart a plan', 'To cruise across', 'To approve a plan'], correctIndex: 1, explanation: 'Inseparable durchKREUZEN means to thwart or foil.' },
       { type: 'cloze', sentence: 'Zum Glück konnte er das Hindernis rechtzeitig ___. (drive around)', translation: 'Fortunately he could drive around the obstacle in time.', answer: 'umfahren', hint: 'inseparable umFAHREN', explanation: 'Inseparable umFAHREN means drive around.' }
     ]
   },
@@ -433,7 +433,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     exercises: [
       { type: 'choice', prompt: '"böte" is the elevated Konjunktiv II of which verb?', options: ['bitten', 'bieten', 'beten', 'bauen'], correctIndex: 1, explanation: 'bieten → bot → böte ("would offer").' },
       { type: 'cloze', sentence: 'Das ___ nahe, wenn man die Zahlen genau vergleicht. (liegen, Konj. II)', translation: 'That would be plausible if one compares the figures closely.', answer: 'läge', hint: 'liegen → lag → ...', explanation: 'liegen forms direct Konjunktiv II läge.' },
-      { type: 'choice', prompt: 'What does "Es stünde ihm gut zu Gesicht" idiomatically mean?', options: ['It would look good on his face literally', 'It would do him credit / become him well', 'He would stand up', 'He would refuse'], correctIndex: 1, explanation: 'jemandem gut zu Gesicht stehen = to reflect well on someone.' }
+      { type: 'choice', prompt: 'What does "Es stünde ihm gut zu Gesicht" idiomatically mean?', options: ['It would look good on his face literally', 'It would do him credit', 'He would stand up', 'He would refuse'], correctIndex: 1, explanation: 'jemandem gut zu Gesicht stehen = to reflect well on someone.' }
     ]
   },
   {
@@ -457,7 +457,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Die Reform steht im ___ zwischen Effizienz und sozialer Gerechtigkeit.', translation: 'The reform stands in the field of tension between efficiency and social justice.', answer: 'Spannungsfeld', hint: 'field of tension', explanation: 'Spannungsfeld captures competing values in tension.' },
-      { type: 'choice', prompt: 'What does "die Deutungshoheit" mean?', options: ['Freedom of speech', 'Interpretive authority / control over the narrative', 'Language barrier', 'Translation accuracy'], correctIndex: 1, explanation: 'Deutung (interpretation) + Hoheit (sovereignty/authority).' },
+      { type: 'choice', prompt: 'What does "die Deutungshoheit" mean?', options: ['Freedom of speech', 'Control over the narrative', 'Language barrier', 'Translation accuracy'], correctIndex: 1, explanation: 'Deutung (interpretation) + Hoheit (sovereignty/authority).' },
       { type: 'choice', prompt: 'Which phrase means "with regard to / concerning"?', options: ['im Hinblick auf', 'im Gegensatz zu', 'an Stelle von', 'in Ermangelung'], correctIndex: 0, explanation: 'im Hinblick auf + accusative = with regard to.' }
     ]
   },
@@ -481,7 +481,7 @@ export const germanC2ExtraLessons: Lesson[] = [
       }
     ],
     exercises: [
-      { type: 'choice', prompt: 'What does "des Pudels Kern" (from Goethe’s Faust) mean?', options: ['A stubborn dog', 'The hidden core / heart of the matter', 'A lucky coincidence', 'An empty promise'], correctIndex: 1, explanation: 'In Faust, Mephistopheles emerges from a poodle; "des Pudels Kern" means the true essence.' },
+      { type: 'choice', prompt: 'What does "des Pudels Kern" (from Goethe’s Faust) mean?', options: ['A stubborn dog', 'The heart of the matter', 'A lucky coincidence', 'An empty promise'], correctIndex: 1, explanation: 'In Faust, Mephistopheles emerges from a poodle; "des Pudels Kern" means the true essence.' },
       { type: 'cloze', sentence: 'In der ___ liegt die Würze.', translation: 'Brevity is the soul of wit.', answer: 'Kürze', hint: 'brevity', explanation: 'In der Kürze liegt die Würze praises concise expression.' },
       { type: 'choice', prompt: 'Which proverb warns against celebrating too early?', options: ['Man soll den Tag nicht vor dem Abend loben.', 'Morgenstund hat Gold im Mund.', 'Viele Köche verderben den Brei.', 'Wer A sagt, muss auch B sagen.'], correctIndex: 0, explanation: 'Don’t praise the day before evening = don’t celebrate prematurely.' }
     ]
@@ -507,7 +507,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'choice', prompt: 'In spoken German, what is "’nen" short for in "Ich brauch ’nen Kaffee"?', options: ['ein', 'eine', 'einen', 'einem'], correctIndex: 2, explanation: '’nen is the colloquial contraction of masculine accusative einen.' },
-      { type: 'choice', prompt: 'What does "Schwamm drüber!" mean?', options: ['Clean the table!', 'Let bygones be bygones / forget about it!', 'Watch out!', 'Wait a second!'], correctIndex: 1, explanation: 'Literally "sponge over it" → wipe the slate clean / water under the bridge.' },
+      { type: 'choice', prompt: 'What does "Schwamm drüber!" mean?', options: ['Clean the table!', 'Let bygones be bygones!', 'Watch out!', 'Wait a second!'], correctIndex: 1, explanation: 'Literally "sponge over it" → wipe the slate clean / water under the bridge.' },
       { type: 'cloze', sentence: 'In Bayern und Österreich hört man am Satzende oft das freundliche „___?“ (right?)', translation: 'In Bavaria and Austria one often hears the friendly "gell?" at the end of a sentence.', answer: 'gell', hint: 'southern German/Austrian tag question', explanation: 'gell? is the warm southern tag question equivalent to "right? / isn’t it?".' }
     ]
   },
@@ -556,9 +556,9 @@ export const germanC2ExtraLessons: Lesson[] = [
       }
     ],
     exercises: [
-      { type: 'choice', prompt: 'How do you translate "actually" (as in "in fact") into German?', options: ['aktuell', 'tatsächlich / eigentlich', 'eventuell', 'eigentümlich'], correctIndex: 1, explanation: 'aktuell means "current / up-to-date"; "actually" is tatsächlich or eigentlich.' },
+      { type: 'choice', prompt: 'How do you translate "actually" (as in "in fact") into German?', options: ['aktuell', 'tatsächlich', 'eventuell', 'eigentümlich'], correctIndex: 1, explanation: 'aktuell means "current / up-to-date"; "actually" is tatsächlich or eigentlich.' },
       { type: 'cloze', sentence: 'Eine ___ Lösung berücksichtigt alle Fakten. (sensible — NOT sensibel!)', translation: 'A sensible solution takes all facts into account.', answer: 'vernünftige', hint: 'vernünftig + -e', explanation: 'sensible = vernünftig; sensibel = sensitive.' },
-      { type: 'choice', prompt: 'What does "eventuell" mean in "Ich komme eventuell etwas später"?', options: ['Eventually', 'Possibly / perhaps', 'Definitely', 'Never'], correctIndex: 1, explanation: 'eventuell means "possibly / perhaps" (eventually = schließlich).' }
+      { type: 'choice', prompt: 'What does "eventuell" mean in "Ich komme eventuell etwas später"?', options: ['Eventually', 'Perhaps', 'Definitely', 'Never'], correctIndex: 1, explanation: 'eventuell means "possibly / perhaps" (eventually = schließlich).' }
     ]
   },
   {
@@ -582,7 +582,7 @@ export const germanC2ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'In diesem Punkt sind wir bereit, Ihnen ___. (meet halfway)', translation: 'On this point we are ready to meet you halfway.', answer: 'entgegenzukommen', hint: 'entgegenkommen + zu', explanation: 'Separable entgegenkommen takes zu in the middle → entgegenzukommen.' },
-      { type: 'choice', prompt: 'What does "einen Kompromiss ausloten" mean?', options: ['To reject a compromise', 'To sound out / explore a compromise', 'To delay a compromise', 'To sign blindly'], correctIndex: 1, explanation: 'ausloten (originally taking depth soundings at sea) = to sound out carefully.' },
+      { type: 'choice', prompt: 'What does "einen Kompromiss ausloten" mean?', options: ['To reject a compromise', 'To explore a compromise', 'To delay a compromise', 'To sign blindly'], correctIndex: 1, explanation: 'ausloten (originally taking depth soundings at sea) = to sound out carefully.' },
       { type: 'choice', prompt: 'Which verb pairs formally with "einen Vorschlag ___" (submit a proposal)?', options: ['unterbreiten', 'werfen', 'kaufen', 'schlagen'], correctIndex: 0, explanation: 'einen Vorschlag unterbreiten = to put forward / submit a proposal.' },
       { type: 'cloze', sentence: 'Lassen Sie uns gemeinsam ___, wo ein tragfähiger Kompromiss liegt. (explore/sound out)', translation: 'Let us explore together where a viable compromise lies.', answer: 'ausloten', hint: 'sound out carefully', explanation: 'einen Kompromiss ausloten = sound out a compromise.' }
     ]

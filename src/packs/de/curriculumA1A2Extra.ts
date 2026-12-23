@@ -99,7 +99,7 @@ export const germanA1ExtraLessons: Lesson[] = [
     ],
     exercises: [
       { type: 'cloze', sentence: 'Ich ___ gern eine Suppe und ein stilles Wasser.', translation: 'I would like a soup and a still water.', answer: 'hätte', hint: 'polite form of haben', explanation: 'Ich hätte gern... is the most natural polite ordering phrase.' },
-      { type: 'choice', prompt: 'The server asks "Zusammen oder getrennt?" What are they asking?', options: ['Hot or cold?', 'For here or to go?', 'Together or separate (check)?', 'Cash or card?'], correctIndex: 2, explanation: 'Zusammen oder getrennt asks whether you are paying together or separately.' },
+      { type: 'choice', prompt: 'The server asks "Zusammen oder getrennt?" What are they asking?', options: ['Hot or cold?', 'For here or to go?', 'Together or separate?', 'Cash or card?'], correctIndex: 2, explanation: 'Zusammen oder getrennt asks whether you are paying together or separately.' },
       { type: 'build', english: 'Could we please have the check?', tokens: ['Könnten', 'wir', 'bitte', 'die', 'Rechnung', 'haben?'], answer: 'Könnten wir bitte die Rechnung haben?', explanation: 'Polite question with modal Könnten + haben at the end.' }
     ]
   },

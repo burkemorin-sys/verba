@@ -288,7 +288,7 @@ export const ptCurriculumB1: Lesson[] = [
       {
         type: 'choice',
         prompt: 'Complete: "É um filme ___ trilha sonora ganhou o prêmio."',
-        options: ['cuja a', 'cuja', 'que a', 'onde a'],
+        options: ['cuja a', 'cuja', 'que a', 'cujo'],
         correctIndex: 1,
         explanation: 'Cujo/cuja agrees with trilha (fem.) and never takes an article.'
       },
@@ -599,7 +599,7 @@ export const ptCurriculumB2: Lesson[] = [
       {
         type: 'choice',
         prompt: 'Complete: "Se você tivesse me avisado, eu ___ te buscar."',
-        options: ['irei', 'teria ido', 'fui', 'vá'],
+        options: ['irei', 'teria ido', 'fui', 'tinha ido'],
         correctIndex: 1,
         explanation: 'Unreal past condition pairs tivesse + pp with teria + pp.'
       },
@@ -888,7 +888,7 @@ export const ptCurriculumB2: Lesson[] = [
       {
         type: 'choice',
         prompt: 'In Portugal, what is "pequeno-almoço"?',
-        options: ['A small lunch', 'Breakfast', 'An afternoon snack', 'Dinner'],
+        options: ['Small lunch', 'Breakfast', 'Afternoon snack', 'Dinner'],
         correctIndex: 1,
         explanation: 'Pequeno-almoço is European Portuguese for breakfast.'
       },

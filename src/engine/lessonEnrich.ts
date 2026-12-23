@@ -1,4 +1,6 @@
 import { DeckCard, DialectText, Lesson, LessonExample, LessonExercise } from '../types';
+import { buildChoiceOptions, DistractorCandidate, stripGlossNote } from './distractors';
+import { FOUNDATIONS_CURRICULUM } from './foundations';
 
 function resolvePrimary(v: DialectText | undefined, defaultDialect: string): string {
   if (!v) return '';
@@ -12,14 +14,13 @@ function allDialectValues(v: DialectText | undefined): string[] {
   return Array.from(new Set(Object.values(v).filter(Boolean)));
 }
 
-function hashSeed(str: string): number {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
-  return h;
-}
-
 function cleanTranslateAnswer(s: string): string {
   return s.replace(/^—s*/, '').trim();
+}
+
+/** Deck translations tagged with CEFR level, used as shape-matched listening distractors. */
+function translationCandidates(deck: DeckCard[]): DistractorCandidate[] {
+  return deck.filter((c) => Boolean(c.translation)).map((c) => ({ text: stripGlossNote(c.translation), level: c.level }));
 }
 
 /**
@@ -33,6 +34,14 @@ export function enrichCurriculumExercises(
   deck: DeckCard[],
   defaultDialect: string
 ): Lesson[] {
+  // Short English glosses from lesson examples across the course (e.g. "the speed limit"), so a
+  // listening question about a single word or short phrase gets distractors of the same shape.
+  const langKey = (lessons[0]?.id ?? deck[0]?.id ?? '').split('-')[0] as keyof typeof FOUNDATIONS_CURRICULUM;
+  const foundationsGlosses: DistractorCandidate[] = (FOUNDATIONS_CURRICULUM[langKey] ?? [])
+    .flatMap((day) => day.words.map((w) => ({ text: stripGlossNote(w.english), level: 'A1' })));
+  const glossCandidates: DistractorCandidate[] = [...foundationsGlosses, ...lessons.flatMap((l) =>
+    l.concepts.flatMap((c) => c.examples.filter((ex) => Boolean(ex.english)).map((ex) => ({ text: stripGlossNote(ex.english), level: l.level })))
+  )];
   return lessons.map((lesson, lessonIdx) => {
     const base = [...lesson.exercises];
     const hasListen = base.some((e) => e.type === 'listen');
@@ -62,29 +71,15 @@ export function enrichCurriculumExercises(
     if (!hasListen) {
       const ex0 = getEx(0);
       const t0 = resolvePrimary(ex0.target, defaultDialect);
-      const distractors: string[] = [];
-      for (const other of examples) {
-        if (other.english.toLowerCase() !== ex0.english.toLowerCase() && !distractors.includes(other.english)) {
-          distractors.push(other.english);
-        }
-        if (distractors.length >= 3) break;
-      }
-      const levelCards = deck.filter((c) => c.level === lesson.level);
-      const pool = levelCards.length >= 8 ? levelCards : deck;
-      const offset = (hashSeed(lesson.id) + lessonIdx * 7) % Math.max(1, pool.length);
-      for (let i = 0; i < pool.length && distractors.length < 3; i++) {
-        const cand = pool[(offset + i) % pool.length];
-        if (
-          cand.translation &&
-          cand.translation.toLowerCase() !== ex0.english.toLowerCase() &&
-          !distractors.includes(cand.translation)
-        ) {
-          distractors.push(cand.translation);
-        }
-      }
-      const opts = [ex0.english, ...distractors.slice(0, 3)];
-      const correctIndex = hashSeed(lesson.id + ':listen') % opts.length;
-      [opts[0], opts[correctIndex]] = [opts[correctIndex], opts[0]];
+      const exampleCands: DistractorCandidate[] = examples
+        .filter((other) => other !== ex0)
+        .map((other) => ({ text: stripGlossNote(other.english), level: lesson.level }));
+      const { options: opts, correctIndex } = buildChoiceOptions(
+        stripGlossNote(ex0.english),
+        [...exampleCands, ...translationCandidates(deck), ...glossCandidates],
+        3,
+        { seed: lesson.id + ':listen:' + lessonIdx, level: lesson.level }
+      );
 
       added.push({
         type: 'listen',
@@ -159,19 +154,15 @@ export function enrichCurriculumExercises(
     if (base.length + added.length < 5) {
       const exExtra = getEx(examples.length > 2 ? 2 : 0);
       const tExtra = resolvePrimary(exExtra.target, defaultDialect);
-      const levelCards = deck.filter((c) => c.level === lesson.level);
-      const pool = levelCards.length >= 6 ? levelCards : deck;
-      const distractors: string[] = [];
-      const offset = (hashSeed(lesson.id + ':extra') + 13) % Math.max(1, pool.length);
-      for (let i = 0; i < pool.length && distractors.length < 3; i++) {
-        const cand = pool[(offset + i) % pool.length];
-        if (cand.translation && cand.translation.toLowerCase() !== exExtra.english.toLowerCase() && !distractors.includes(cand.translation)) {
-          distractors.push(cand.translation);
-        }
-      }
-      const opts = [exExtra.english, ...distractors.slice(0, 3)];
-      const correctIndex = hashSeed(lesson.id + ':listen2') % opts.length;
-      [opts[0], opts[correctIndex]] = [opts[correctIndex], opts[0]];
+      const exampleCands2: DistractorCandidate[] = examples
+        .filter((other) => other !== exExtra)
+        .map((other) => ({ text: stripGlossNote(other.english), level: lesson.level }));
+      const { options: opts, correctIndex } = buildChoiceOptions(
+        stripGlossNote(exExtra.english),
+        [...exampleCands2, ...translationCandidates(deck), ...glossCandidates],
+        3,
+        { seed: lesson.id + ':listen2', level: lesson.level }
+      );
       added.push({
         type: 'listen',
         audioText: exExtra.target,

@@ -13,6 +13,7 @@ import {
   wordsForDialect
 } from '../engine/foundations';
 import { speech } from '../engine/speech';
+import { buildChoiceOptions, stripGlossNote } from '../engine/distractors';
 import { playCorrect, playFanfare } from '../engine/sfx';
 import { IconCheck, IconChevronRight, IconPlay, IconVolume } from './Icons';
 import { IconCompass } from './StudyFlow';
@@ -38,7 +39,12 @@ interface VocabQuizItem {
   options: string[];
 }
 
-function buildVocabQuiz(words: FoundationsWord[], dialectId: string, count = 8): VocabQuizItem[] {
+function buildVocabQuiz(
+  words: FoundationsWord[],
+  dialectId: string,
+  count = 8,
+  distractorWords: FoundationsWord[] = words
+): VocabQuizItem[] {
   const n = Math.min(count, words.length);
   if (n === 0) return [];
   const picked: FoundationsWord[] = [];
@@ -47,17 +53,17 @@ function buildVocabQuiz(words: FoundationsWord[], dialectId: string, count = 8):
     const idx = Math.min(words.length - 1, Math.floor(i * step));
     picked.push(words[idx]);
   }
-  const allEnglish = words.map((w) => w.english);
+  // Distractors come from the whole Foundations vocabulary and are matched to the correct
+  // answer's shape (single word vs phrase, length, parentheses/slash notes) so the answer
+  // never stands out by appearance alone.
+  // Number glosses like "2 (two)" drop the parenthetical so they don't stand out next to plain words.
+  const quizGloss = (en: string) => (/^\d+\s*\(/.test(en.trim()) ? stripGlossNote(en) : en);
+  const allEnglish = (distractorWords.length >= 12 ? distractorWords : words).map((w) => quizGloss(w.english));
   return picked.map((w, qIdx) => {
-    const correct = w.english;
-    const distractors: string[] = [];
-    for (let offset = 1; offset < words.length && distractors.length < 3; offset++) {
-      const cand = allEnglish[(qIdx * 3 + offset * 2) % allEnglish.length];
-      if (cand !== correct && !distractors.includes(cand)) distractors.push(cand);
-    }
-    const options = [...distractors, correct];
-    const rot = (qIdx * 3 + 1) % options.length;
-    const rotated = [...options.slice(rot), ...options.slice(0, rot)];
+    const correct = quizGloss(w.english);
+    const { options: rotated } = buildChoiceOptions(correct, allEnglish, 3, {
+      seed: `foundations:${dialectId}:${qIdx}:${resolveWordTarget(w, dialectId)}`
+    });
     return {
       target: resolveWordTarget(w, dialectId),
       audio: resolveWordAudio(w, dialectId),
@@ -244,7 +250,8 @@ export const FoundationsView: React.FC<Props> = ({
   }
 
   const words = wordsForDialect(day, dialectId);
-  const vocabQuiz = buildVocabQuiz(words, dialectId, 8);
+  const allFoundationsWords = (days ?? []).flatMap((d) => wordsForDialect(d, dialectId));
+  const vocabQuiz = buildVocabQuiz(words, dialectId, 8, allFoundationsWords);
   const completedSet = new Set(foundations.completedDays);
   const dayAlreadyDone = completedSet.has(day.day);
   const vocabDone = dayAlreadyDone || Boolean(vocabPassedDays[day.day]);

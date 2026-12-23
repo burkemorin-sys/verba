@@ -154,7 +154,7 @@ export const frCurriculumC1: Lesson[] = [
       { target: 'Un dépistage précoce améliore nettement le pronostic.', english: 'Early screening markedly improves the prognosis.' },
       { target: 'Ces données confirment la fiabilité de la nouvelle méthode.', english: 'These data confirm the reliability of the new method.' }
     ],
-    choice: { prompt: 'What does "la prise en charge" mean in healthcare?', options: ['Hospital billing only', 'Patient care / clinical management', 'A surgical incision', 'A waiting room'], correctIndex: 1, explanation: 'La prise en charge covers comprehensive care and management of a patient.' },
+    choice: { prompt: 'What does "la prise en charge" mean in healthcare?', options: ['Hospital billing only', 'Patient care management', 'A surgical incision', 'A waiting room'], correctIndex: 1, explanation: 'La prise en charge covers comprehensive care and management of a patient.' },
     cloze: { sentence: 'L’examen d’imagerie n’a révélé aucune ___ significative.', translation: 'The imaging study revealed no significant abnormality.', answer: 'anomalie', hint: 'abnormality', explanation: 'Aucune anomalie = no abnormality.' },
     build: { english: 'This threshold requires close monitoring.', tokens: ['Ce', 'seuil', 'exige', 'une', 'surveillance', 'étroite.'], answer: 'Ce seuil exige une surveillance étroite.', explanation: 'Un seuil = a threshold.' },
     speak: { target: 'Les résultats de l’examen sont tout à fait rassurants.', english: 'The results of the exam are completely reassuring.', explanation: 'Link tout_à_fait smoothly.' }
@@ -237,7 +237,7 @@ export const frCurriculumC2: Lesson[] = [
       { target: 'Aussi convient-il de vérifier chaque hypothèse avec rigueur.', english: 'Therefore it is advisable to verify each hypothesis rigorously.' },
       { target: 'Sans doute mesure-t-on mieux aujourd’hui la portée de ce choix.', english: 'No doubt we better gauge the impact of that choice today.' }
     ],
-    choice: { prompt: 'What does sentence-initial "Aussi" + inversion mean in C2 French?', options: ['Also', 'Therefore / Consequently', 'Never', 'Unless'], correctIndex: 1, explanation: 'At the start of a sentence with inversion, aussi means "therefore / consequently".' },
+    choice: { prompt: 'What does sentence-initial "Aussi" + inversion mean in C2 French?', options: ['Also', 'Consequently', 'Never', 'Unless'], correctIndex: 1, explanation: 'At the start of a sentence with inversion, aussi means "therefore / consequently".' },
     cloze: { sentence: 'Encore ___ -il disposer de données fiables.', translation: 'Still, one must have reliable data available.', answer: 'faut', hint: 'falloir (présent)', explanation: 'Encore faut-il = Still, one must...' },
     build: { english: 'Perhaps he changed his mind.', tokens: ['Peut-être', 'a-t-il', 'changé', "d'avis."], answer: "Peut-être a-t-il changé d'avis.", explanation: 'Peut-être + inversion (a-t-il).' },
     speak: { target: 'Aussi faut-il aborder la question sans idée préconçue.', english: 'Therefore we must approach the question without preconceptions.', explanation: 'Link faut-il cleanly with a clear t.' }
@@ -333,7 +333,7 @@ export const frCurriculumC2: Lesson[] = [
       { target: 'Son intervention n’est pas passée inaperçue, c’est le moins qu’on puisse dire.', english: 'His speech did not go unnoticed, to say the least.' },
       { target: 'Ce vin n’est pas tout à fait désagréable !', english: 'This wine is not altogether unpleasant! (= delicious)' }
     ],
-    choice: { prompt: 'What does "Il n’est pas dénué d’humour" really convey?', options: ['He has zero sense of humor', 'He is quite witty / genuinely funny', 'He is angry', 'He never speaks'], correctIndex: 1, explanation: 'Classic French litotes: "not devoid of humor" = notably witty.' },
+    choice: { prompt: 'What does "Il n’est pas dénué d’humour" really convey?', options: ['He has zero sense of humor', 'He is genuinely funny', 'He is angry', 'He never speaks'], correctIndex: 1, explanation: 'Classic French litotes: "not devoid of humor" = notably witty.' },
     cloze: { sentence: 'Le débat a été animé, c’est le ___ qu’on puisse dire.', translation: 'The debate was lively, to say the least.', answer: 'moins', hint: 'least', explanation: 'C’est le moins qu’on puisse dire = to say the least.' },
     build: { english: 'We have seen worse!', tokens: ['On', 'a', 'connu', 'pire !'], answer: 'On a connu pire !', explanation: 'Wry French understatement for something enjoyable.' },
     speak: { target: 'Cette proposition ne manque assurément pas d’audace.', english: 'This proposal certainly does not lack boldness.', explanation: 'Deliver with a light, understated tone.' }
@@ -365,7 +365,7 @@ export const frCurriculumC2: Lesson[] = [
       { target: 'Le cinéaste choisit une mise en scène d’une grande sobriété.', english: 'The filmmaker chooses staging of great restraint.' },
       { target: 'On devine en filigrane une critique tendre de la vie moderne.', english: 'One senses beneath the surface a tender critique of modern life.' }
     ],
-    choice: { prompt: 'What does "en filigrane" mean metaphorically?', options: ['In bright neon letters', 'Subtly / implicitly woven between the lines', 'Completely absent', 'Spoken loudly'], correctIndex: 1, explanation: 'En filigrane ("as a watermark") means subtly present beneath the surface.' },
+    choice: { prompt: 'What does "en filigrane" mean metaphorically?', options: ['In bright neon letters', 'Implicitly woven between the lines', 'Completely absent', 'Spoken loudly'], correctIndex: 1, explanation: 'En filigrane ("as a watermark") means subtly present beneath the surface.' },
     cloze: { sentence: 'C’est un ___ pris esthétique audacieux qui fonctionne à merveille.', translation: 'It is a bold aesthetic stance that works wonderfully.', answer: 'parti', hint: 'parti pris', explanation: 'Un parti pris = a deliberate artistic choice/stance.' },
     build: { english: 'The staging is remarkably restrained.', tokens: ['La', 'mise', 'en', 'scène', 'est', "d'une", 'grande', 'sobriété.'], answer: "La mise en scène est d'une grande sobriété.", explanation: 'D’une grande sobriété = of great restraint.' },
     speak: { target: 'Ce film captive par la justesse de ses silences.', english: 'This film captivates through the rightness of its silences.', explanation: 'La justesse = exactness / emotional truth.' }

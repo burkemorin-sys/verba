@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AudioSpeed, DialectOption, LanguagePack, LanguageProgress } from '../types';
 import { getActiveWeakSpots, WeakSpotEntry } from '../engine/weakSpots';
+import { buildChoiceOptions, DistractorCandidate } from '../engine/distractors';
+import { FOUNDATIONS_CURRICULUM, wordsForDialect } from '../engine/foundations';
+import { extractVocabPool } from '../engine/vocabGames';
 import { GradeResult, gradeTypedAnswer, resolveDialect } from '../engine/text';
 import { speech } from '../engine/speech';
 import { applyStudentGender } from '../engine/gender';
@@ -52,20 +55,27 @@ export const WeakSpotsDrill: React.FC<Props> = ({
   const [correctCount, setCorrectCount] = useState(0);
   const [done, setDone] = useState(false);
 
+  // English meanings from the whole course (sentences, lesson examples, vocabulary and
+  // Foundations words) so every weak spot, whether a single word or a full sentence, can be
+  // paired with wrong answers of the same shape.
   const distractorPool = useMemo(() => {
-    const out: string[] = [];
-    for (const c of pack.deck.slice(0, 80)) {
-      if (c.translation && !out.includes(c.translation)) out.push(c.translation);
+    const out: DistractorCandidate[] = [];
+    for (const c of pack.deck) {
+      if (c.translation) out.push({ text: c.translation, level: c.level });
     }
-    for (const l of pack.curriculum.slice(0, 12)) {
+    for (const l of pack.curriculum) {
       for (const concept of l.concepts) {
         for (const ex of concept.examples) {
-          if (ex.english && !out.includes(ex.english)) out.push(ex.english);
+          if (ex.english) out.push({ text: ex.english, level: l.level });
         }
       }
     }
+    for (const w of extractVocabPool(pack, dialect.id)) out.push({ text: w.english, level: w.level });
+    for (const day of FOUNDATIONS_CURRICULUM[pack.meta.id] ?? []) {
+      for (const w of wordsForDialect(day, dialect.id)) out.push({ text: w.english, level: 'A1' });
+    }
     return out;
-  }, [pack]);
+  }, [pack, dialect.id]);
 
   const current = queue[qIdx];
   const currentMode: DrillMode = current ? modeFor(qIdx, current) : 'choice';
@@ -73,19 +83,11 @@ export const WeakSpotsDrill: React.FC<Props> = ({
   const options = useMemo(() => {
     if (!current || currentMode === 'type') return [];
     const correctEn = current.english;
-    const pool = distractorPool.filter((d) => d.toLowerCase() !== correctEn.toLowerCase());
-    // Deterministic shuffle per item
-    const seed = current.key.split('').reduce((a, ch) => a + ch.charCodeAt(0), qIdx * 17);
-    const picked: string[] = [];
-    for (let i = 0; i < pool.length && picked.length < 3; i++) {
-      const candidate = pool[(seed + i * 7) % pool.length];
-      if (!picked.includes(candidate)) picked.push(candidate);
-    }
-    const all = [correctEn, ...picked];
-    // Deterministic placement of correct answer
-    const swapIdx = seed % all.length;
-    [all[0], all[swapIdx]] = [all[swapIdx], all[0]];
-    return all;
+    // Shape-matched distractors: same word-count bucket, similar length, same punctuation style.
+    const { options } = buildChoiceOptions(correctEn, distractorPool, 3, {
+      seed: `${current.key}:${qIdx}`
+    });
+    return options;
   }, [current, currentMode, distractorPool, qIdx]);
 
   useEffect(() => {

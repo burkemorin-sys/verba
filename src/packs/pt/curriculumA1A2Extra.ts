@@ -138,7 +138,7 @@ export const ptCurriculumA1Extra: Lesson[] = [
       {
         type: 'choice',
         prompt: 'Which is the most polite way to order at a café?',
-        options: ['Dá-me café.', 'Eu queria um café com leite, por favor.', 'Café agora.', 'Quero logo café.'],
+        options: ['Dá-me um café logo.', 'Eu queria um café com leite, por favor.', 'Café agora mesmo, anda.', 'Quero logo um café aqui.'],
         correctIndex: 1,
         explanation: 'Eu queria... + por favor is polite and natural.'
       },

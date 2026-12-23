@@ -1,4 +1,6 @@
 import { applyStudentGender } from '../engine/gender';
+import { buildChoiceOptions, DistractorCandidate, stripGlossNote } from '../engine/distractors';
+import { FOUNDATIONS_CURRICULUM } from '../engine/foundations';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AudioSpeed, DialectOption, LanguagePack, Lesson, LessonExercise, WeakSpotSource } from '../types';
 import { GradeResult, gradeTypedAnswer, resolveDialect, resolveDialectText } from '../engine/text';
@@ -38,26 +40,31 @@ function buildLessonExercises(lesson: Lesson, pack: LanguagePack, dialectId: str
 
   const primary = examples[0];
   const primaryText = resolveDialectText(primary.target, dialectId, primary.dialectVariants, 'target');
-  const distractorPool: string[] = [];
+  const candidates: DistractorCandidate[] = [];
   for (const ex of examples.slice(1)) {
-    if (ex.english && ex.english.toLowerCase() !== primary.english.toLowerCase() && !distractorPool.includes(ex.english)) {
-      distractorPool.push(ex.english);
-    }
+    if (ex.english) candidates.push({ text: stripGlossNote(ex.english), level: lesson.level });
   }
-  const sameLevelDeck = pack.deck.filter((c) => c.level === lesson.level);
-  const deckPool = sameLevelDeck.length >= 6 ? sameLevelDeck : pack.deck;
-  for (const c of deckPool) {
-    if (distractorPool.length >= 3) break;
-    if (c.translation && c.translation.toLowerCase() !== primary.english.toLowerCase() && !distractorPool.includes(c.translation)) {
-      distractorPool.push(c.translation);
+  for (const c of pack.deck) {
+    if (c.translation) candidates.push({ text: stripGlossNote(c.translation), level: c.level });
+  }
+  for (const day of FOUNDATIONS_CURRICULUM[pack.meta.id] ?? []) {
+    for (const w of day.words) candidates.push({ text: stripGlossNote(w.english), level: 'A1' });
+  }
+  // Short glosses from lesson examples across the course, so word/phrase prompts get
+  // word/phrase distractors instead of full sentences.
+  for (const l of pack.curriculum) {
+    for (const con of l.concepts) {
+      for (const ex of con.examples) {
+        if (ex.english) candidates.push({ text: stripGlossNote(ex.english), level: l.level });
+      }
     }
   }
 
-  const opts = [primary.english, ...distractorPool.slice(0, 3)];
+  const { options: opts, correctIndex } = buildChoiceOptions(stripGlossNote(primary.english), candidates, 3, {
+    seed: lesson.id + ':synth-listen',
+    level: lesson.level
+  });
   if (opts.length < 2) return base;
-  const seed = lesson.id.split('').reduce((a, ch) => a + ch.charCodeAt(0), 0);
-  const correctIndex = seed % opts.length;
-  [opts[0], opts[correctIndex]] = [opts[correctIndex], opts[0]];
 
   const synthListen: LessonExercise = {
     type: 'listen',
