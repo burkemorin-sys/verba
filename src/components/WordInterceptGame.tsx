@@ -9,7 +9,8 @@ import {
   countGameMasteredWords,
   getWordStreak,
   normalizeVocabKey,
-  pickDistinctVocab,
+  pickSpawnVocab,
+  isFiveStarVocab,
   pickShapeMatchedVocab
 } from '../engine/vocabGames';
 import {
@@ -357,10 +358,22 @@ export const WordInterceptGame: React.FC<Props> = ({
         !usedEn.has(normalizeVocabKey(wd.english))
     );
     let item: VocabItem;
-    if (distractorShown.length > 0 && Math.random() < 0.5) {
-      item = distractorShown[Math.floor(Math.random() * distractorShown.length)];
+    // Don't let the "already shown as a decoy" shortcut pull back 5-star words while
+    // unmastered words are still available elsewhere in the pool.
+    const fiveStar = (wd: VocabItem) => isFiveStarVocab(progressRef.current, wd);
+    const distractorShortcutOk =
+      distractorShown.length > 0 &&
+      (distractorShown.some((wd) => !fiveStar(wd)) ||
+        !poolRef.current.some(
+          (wd) => !usedIds.has(wd.id) && !usedEn.has(normalizeVocabKey(wd.english)) && !fiveStar(wd)
+        ));
+    if (distractorShortcutOk && Math.random() < 0.5) {
+      // Weighted so 5-star (mastered) words fall less often while unmastered words remain.
+      const picks = pickSpawnVocab(distractorShown, progressRef.current, 1, usedIds, usedEn);
+      if (picks.length === 0) return;
+      item = picks[0];
     } else {
-      const picks = pickDistinctVocab(poolRef.current, 1, usedIds, usedEn);
+      const picks = pickSpawnVocab(poolRef.current, progressRef.current, 1, usedIds, usedEn);
       if (picks.length === 0) return;
       item = picks[0];
     }

@@ -347,6 +347,63 @@ export function pickDistinctVocab(
 }
 
 /**
+ * Relative spawn weight of a 5-star (mastered) word versus an unmastered word (weight 1) in
+ * Word Intercept, while at least one unmastered word is still available. 0.2 = a mastered word
+ * is one-fifth as likely to fall as any given unmastered word, so mastered words return only as
+ * an occasional refresher.
+ */
+export const MASTERED_SPAWN_WEIGHT = 0.2;
+
+/** True when a word is 5-star: mastered via the 5-in-a-row arcade streak, or FSRS-mastered. */
+export function isFiveStarVocab(progress: LanguageProgress, item: VocabItem): boolean {
+  const rec = progress.gameVocab?.[item.id];
+  if (rec?.mastered || (rec?.streak ?? 0) >= MASTERY_STREAK_TARGET) return true;
+  return isWordGameMastered(progress, item);
+}
+
+/**
+ * Pick distinct words to SPAWN in Word Intercept, down-weighting 5-star (mastered) words by
+ * MASTERED_SPAWN_WEIGHT whenever at least one unmastered candidate remains. When every
+ * remaining candidate is mastered, all are weighted equally so play continues normally.
+ * Distractor (button) selection is unaffected.
+ */
+export function pickSpawnVocab(
+  pool: VocabItem[],
+  progress: LanguageProgress,
+  count: number,
+  excludeIds: Set<string> = new Set(),
+  excludeEnglish: Set<string> = new Set()
+): VocabItem[] {
+  const remaining = pool.filter(
+    (w) => !excludeIds.has(w.id) && !excludeEnglish.has(normalizeVocabKey(w.english))
+  );
+  const out: VocabItem[] = [];
+  const usedEn = new Set(excludeEnglish);
+  while (out.length < count && remaining.length > 0) {
+    const eligible = remaining.filter((w) => !usedEn.has(normalizeVocabKey(w.english)));
+    if (eligible.length === 0) break;
+    const flags = eligible.map((w) => isFiveStarVocab(progress, w));
+    const anyUnmastered = flags.some((f) => !f);
+    const weights = flags.map((f) => (anyUnmastered && f ? MASTERED_SPAWN_WEIGHT : 1));
+    const total = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * total;
+    let pick = eligible.length - 1;
+    for (let i = 0; i < eligible.length; i++) {
+      r -= weights[i];
+      if (r < 0) {
+        pick = i;
+        break;
+      }
+    }
+    const chosen = eligible[pick];
+    out.push(chosen);
+    usedEn.add(normalizeVocabKey(chosen.english));
+    remaining.splice(remaining.indexOf(chosen), 1);
+  }
+  return out;
+}
+
+/**
  * Pick distinct distractor items whose English translations match the shape of the answers
  * currently on screen (word count, length, punctuation/notes), so no button stands out as the
  * obvious answer or the obvious decoy. Falls back to any distinct item when needed.
