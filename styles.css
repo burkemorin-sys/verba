@@ -2171,21 +2171,28 @@ body,
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
-  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+  transition: none;
   text-align: center;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
 }
-.wi-opt-btn:hover {
-  border-color: var(--accent);
-}
+.wi-opt-btn:focus,
+.wi-opt-btn:focus-visible,
 .wi-opt-btn:active {
-  transform: scale(0.97);
-  background: var(--accent-soft);
+  outline: none;
+  background: var(--surface);
+  border-color: var(--border-strong);
+  transform: none;
+  box-shadow: none;
 }
-.wi-opt-btn.wrong {
-  border-color: var(--err);
-  background: var(--err-soft);
-  animation: arcade-shake 0.34s ease;
+@media (hover: hover) and (pointer: fine) {
+  .wi-opt-btn:hover {
+    border-color: var(--accent);
+  }
 }
 
 @keyframes arcade-shake {

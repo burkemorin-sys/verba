@@ -82,6 +82,16 @@ interface Particle {
   gravity?: number;
   smoke?: boolean; // soft expanding puff
   grow?: number;
+  shard?: boolean; // tumbling 3D debris chunk
+  rot?: number;
+  vr?: number;
+  tone?: string; // darker side face for shards
+}
+
+interface ShieldRipple {
+  x: number; // 0..1 across width
+  life: number;
+  color: string;
 }
 
 interface Shockwave {
@@ -168,7 +178,6 @@ export const WordInterceptGame: React.FC<Props> = ({
   const [sessionMastered, setSessionMastered] = useState(0);
   const [waveIntercepts, setWaveIntercepts] = useState(0);
   const [options, setOptions] = useState<VocabItem[]>([]);
-  const [wrongOptId, setWrongOptId] = useState<string | null>(null);
   const [masteredToast, setMasteredToast] = useState<string | null>(null);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
@@ -215,6 +224,30 @@ export const WordInterceptGame: React.FC<Props> = ({
     spawnTimer: 0.4,
     shakeTime: 0,
     radarAngle: 0,
+    skyFlash: 0,
+    skyFlashColor: '56, 189, 248',
+    shieldRipples: [] as ShieldRipple[],
+    recoil: [0, 0, 0, 0] as number[],
+    clouds: Array.from({ length: 5 }, (_, i) => ({
+      x: Math.random(),
+      y: 0.08 + i * 0.11 + Math.random() * 0.05,
+      w: 0.35 + Math.random() * 0.4,
+      h: 0.05 + Math.random() * 0.05,
+      spd: 0.006 + Math.random() * 0.012,
+      hue: i % 2
+    })),
+    citadels: Array.from({ length: 7 }, (_, i) => ({
+      x: 0.04 + i * 0.15 + Math.random() * 0.05,
+      w: 0.035 + Math.random() * 0.03,
+      h: 26 + Math.random() * 34,
+      spire: Math.random() < 0.6
+    })),
+    starsFar: Array.from({ length: 60 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.75,
+      r: 0.3 + Math.random() * 0.6,
+      tw: Math.random() * Math.PI * 2
+    })),
     stars: Array.from({ length: 70 }, () => ({
       x: Math.random(),
       y: Math.random() * 0.7,
@@ -417,6 +450,29 @@ export const WordInterceptGame: React.FC<Props> = ({
         });
       }
     }
+    // tumbling 3D debris shards from the shattered pod
+    for (let i = 0; i < (heavy ? 10 : 8); i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 50 + Math.random() * (heavy ? 150 : 120);
+      sim.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.4,
+        size: 2.4 + Math.random() * 3.2,
+        color: i % 3 === 0 ? '#E2E8F0' : i % 3 === 1 ? '#94A3B8' : color,
+        tone: '#334155',
+        drag: 0.9,
+        gravity: 260,
+        shard: true,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 18
+      });
+    }
+    sim.skyFlash = Math.max(sim.skyFlash, heavy ? 0.5 : 0.32);
+    sim.skyFlashColor = heavy ? '239, 68, 68' : '125, 211, 252';
     sim.shockwaves.push({ x, y, radius: 4, maxRadius: heavy ? 62 : 50, life: 0, speed: 1.7, width: 3, color: heavy ? '#FCA5A5' : '#FDE68A' });
     sim.shockwaves.push({ x, y, radius: 2, maxRadius: heavy ? 44 : 34, life: -0.18, speed: 1.7, width: 1.8, color: heavy ? '#FB923C' : color });
     sim.flashes.push({ x, y, radius: heavy ? 38 : 26, life: 0, maxLife: heavy ? 0.28 : 0.22, color: heavy ? '#FDBA74' : '#FFF7D6' });
@@ -434,6 +490,9 @@ export const WordInterceptGame: React.FC<Props> = ({
     sim.goldFlash = 0;
     sim.repairBeam = null;
     sim.muzzle = [0, 0, 0, 0];
+    sim.recoil = [0, 0, 0, 0];
+    sim.shieldRipples = [];
+    sim.skyFlash = 0;
     sim.forts = [2, 2, 2, 2];
     sim.wave = 1;
     sim.score = 0;
@@ -525,6 +584,7 @@ export const WordInterceptGame: React.FC<Props> = ({
                   sim.shakeTime = 0.5;
                   sim.shakeMag = 16;
                   sim.redFlash = 0.45;
+                  sim.shieldRipples.push({ x: FORT_POSITIONS[m.fortIdx], life: 0, color: '248, 113, 113' });
                   spawnExplosion(m.targetX, m.targetY - 6, '#FF4D5A', 36, true);
                   playFortHit();
                   onRecordAnswer(m.item, false);
@@ -588,6 +648,12 @@ export const WordInterceptGame: React.FC<Props> = ({
 
             // Decay cinematic timers
             sim.redFlash = Math.max(0, sim.redFlash - dt);
+            sim.skyFlash = Math.max(0, sim.skyFlash - dt * 1.6);
+            for (let f = 0; f < 4; f++) sim.recoil[f] = Math.max(0, sim.recoil[f] - dt * 6);
+            sim.shieldRipples = sim.shieldRipples.filter((r) => {
+              r.life += dt * 1.5;
+              return r.life < 1;
+            });
             sim.goldFlash = Math.max(0, sim.goldFlash - dt);
             for (let f = 0; f < 4; f++) sim.muzzle[f] = Math.max(0, sim.muzzle[f] - dt * 7);
             if (sim.repairBeam) {
@@ -715,6 +781,7 @@ export const WordInterceptGame: React.FC<Props> = ({
                 p.vy *= k;
               }
               if (p.grow) p.size += p.grow * dt;
+              if (p.shard && p.vr) p.rot = (p.rot ?? 0) + p.vr * dt;
               return p.life < p.maxLife;
             });
 
@@ -749,69 +816,127 @@ export const WordInterceptGame: React.FC<Props> = ({
           const timeSec = now * 0.001;
           const horizon = h - 30;
 
-          // Deep twilight / midnight sky with atmospheric glow
+          // ---------- Deep atmospheric sky gradient ----------
           const sky = ctx.createLinearGradient(0, 0, 0, h);
-          sky.addColorStop(0, '#03061A');
-          sky.addColorStop(0.45, '#0B1436');
-          sky.addColorStop(0.78, '#1B2456');
-          sky.addColorStop(1, '#2A2552');
+          sky.addColorStop(0, '#01030F');
+          sky.addColorStop(0.35, '#070D2B');
+          sky.addColorStop(0.68, '#141C4A');
+          sky.addColorStop(0.9, '#2A2560');
+          sky.addColorStop(1, '#3B2A5E');
           ctx.fillStyle = sky;
-          ctx.fillRect(-10, -10, w + 20, h + 20);
+          ctx.fillRect(-12, -12, w + 24, h + 24);
 
-          const horizonGlow = ctx.createRadialGradient(w * 0.5, horizon, 10, w * 0.5, horizon, w * 0.75);
-          horizonGlow.addColorStop(0, 'rgba(129, 140, 248, 0.28)');
-          horizonGlow.addColorStop(0.5, 'rgba(99, 102, 241, 0.10)');
-          horizonGlow.addColorStop(1, 'rgba(99, 102, 241, 0)');
-          ctx.fillStyle = horizonGlow;
-          ctx.fillRect(0, 0, w, h);
-          const warmGlow = ctx.createRadialGradient(w * 0.82, horizon, 4, w * 0.82, horizon, w * 0.4);
-          warmGlow.addColorStop(0, 'rgba(251, 146, 60, 0.16)');
-          warmGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
-          ctx.fillStyle = warmGlow;
-          ctx.fillRect(0, 0, w, h);
-
-          // Twinkling multi-size stars
-          for (const st of sim.stars) {
-            const alpha = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(timeSec * (1.4 + st.r) + st.tw));
-            ctx.fillStyle = st.warm ? `rgba(254, 240, 200,${alpha.toFixed(2)})` : `rgba(226, 238, 255,${alpha.toFixed(2)})`;
+          // Distant moon / planet with soft halo (upper right)
+          {
+            const mx = w * 0.82;
+            const my = h * 0.13;
+            const halo = ctx.createRadialGradient(mx, my, 6, mx, my, 62);
+            halo.addColorStop(0, 'rgba(199, 210, 254, 0.28)');
+            halo.addColorStop(1, 'rgba(199, 210, 254, 0)');
+            ctx.fillStyle = halo;
             ctx.beginPath();
-            ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+            ctx.arc(mx, my, 62, 0, Math.PI * 2);
+            ctx.fill();
+            const moon = ctx.createRadialGradient(mx - 4, my - 4, 1, mx, my, 15);
+            moon.addColorStop(0, '#F8FAFC');
+            moon.addColorStop(0.6, '#C7D2FE');
+            moon.addColorStop(1, '#6366A0');
+            ctx.fillStyle = moon;
+            ctx.beginPath();
+            ctx.arc(mx, my, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(99, 102, 160, 0.35)';
+            ctx.beginPath();
+            ctx.arc(mx + 4, my + 3, 3, 0, Math.PI * 2);
+            ctx.arc(mx - 3, my + 5, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Parallax star layers: far (slow drift), near (faster drift, larger)
+          const driftFar = (timeSec * 1.2) % (w + 20);
+          const driftNear = (timeSec * 3.2) % (w + 20);
+          for (const st of sim.starsFar) {
+            const sx = ((st.x * w + driftFar) % (w + 20)) - 10;
+            const alpha = 0.25 + 0.4 * (0.5 + 0.5 * Math.sin(timeSec * 1.1 + st.tw));
+            ctx.fillStyle = 'rgba(200, 214, 255,' + alpha.toFixed(2) + ')';
+            ctx.fillRect(sx, st.y * h, st.r, st.r);
+          }
+          for (const st of sim.stars) {
+            const sx = ((st.x * w + driftNear * (0.5 + st.r * 0.3)) % (w + 20)) - 10;
+            const sy = st.y * h;
+            const alpha = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(timeSec * (1.4 + st.r) + st.tw));
+            ctx.fillStyle = st.warm ? 'rgba(254, 240, 200,' + alpha.toFixed(2) + ')' : 'rgba(226, 238, 255,' + alpha.toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
             ctx.fill();
             if (st.r > 1.7) {
-              ctx.strokeStyle = `rgba(226, 238, 255,${(alpha * 0.45).toFixed(2)})`;
+              ctx.strokeStyle = 'rgba(226, 238, 255,' + (alpha * 0.45).toFixed(2) + ')';
               ctx.lineWidth = 0.7;
               ctx.beginPath();
-              ctx.moveTo(st.x * w - st.r * 2.6, st.y * h);
-              ctx.lineTo(st.x * w + st.r * 2.6, st.y * h);
-              ctx.moveTo(st.x * w, st.y * h - st.r * 2.6);
-              ctx.lineTo(st.x * w, st.y * h + st.r * 2.6);
+              ctx.moveTo(sx - st.r * 2.6, sy);
+              ctx.lineTo(sx + st.r * 2.6, sy);
+              ctx.moveTo(sx, sy - st.r * 2.6);
+              ctx.lineTo(sx, sy + st.r * 2.6);
               ctx.stroke();
             }
           }
 
-          // Radar range rings + sweeping translucent arc
+          // Subtle volumetric nebula / cloud bands drifting across the sky
+          for (const c of sim.clouds) {
+            const cx = (((c.x + timeSec * c.spd) % 1.4) - 0.2) * w;
+            const cy = c.y * h;
+            const rw = c.w * w * 0.5;
+            const rh = c.h * h;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(1, rh / rw);
+            const ng = ctx.createRadialGradient(0, 0, 0, 0, 0, rw);
+            const col = c.hue ? '167, 139, 250' : '56, 189, 248';
+            ng.addColorStop(0, 'rgba(' + col + ', 0.13)');
+            ng.addColorStop(0.55, 'rgba(' + col + ', 0.06)');
+            ng.addColorStop(1, 'rgba(' + col + ', 0)');
+            ctx.fillStyle = ng;
+            ctx.beginPath();
+            ctx.arc(0, 0, rw, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Horizon atmosphere glows
+          const horizonGlow = ctx.createRadialGradient(w * 0.5, horizon, 10, w * 0.5, horizon, w * 0.8);
+          horizonGlow.addColorStop(0, 'rgba(167, 139, 250, 0.34)');
+          horizonGlow.addColorStop(0.45, 'rgba(99, 102, 241, 0.14)');
+          horizonGlow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+          ctx.fillStyle = horizonGlow;
+          ctx.fillRect(0, 0, w, h);
+          const warmGlow = ctx.createRadialGradient(w * 0.8, horizon, 4, w * 0.8, horizon, w * 0.42);
+          warmGlow.addColorStop(0, 'rgba(251, 146, 60, 0.22)');
+          warmGlow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = warmGlow;
+          ctx.fillRect(0, 0, w, h);
+          // thin luminous horizon line
+          const hl = ctx.createLinearGradient(0, 0, w, 0);
+          hl.addColorStop(0, 'rgba(125, 211, 252, 0)');
+          hl.addColorStop(0.5, 'rgba(196, 181, 253, 0.55)');
+          hl.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = hl;
+          ctx.fillRect(0, horizon - 1, w, 1.4);
+
+          // Radar range rings + sweeping translucent arc (kept subtle behind the skyline)
           ctx.save();
           const rcx = w / 2;
           const rcy = horizon + 4;
           for (let r = 50; r <= 260; r += 46) {
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.arc(rcx, rcy, r, Math.PI, Math.PI * 2);
             ctx.stroke();
           }
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
-          for (let k = 1; k < 6; k++) {
-            const a = Math.PI + (Math.PI * k) / 6;
-            ctx.beginPath();
-            ctx.moveTo(rcx, rcy);
-            ctx.lineTo(rcx + Math.cos(a) * 260, rcy + Math.sin(a) * 260);
-            ctx.stroke();
-          }
           const sweepAng = Math.PI + ((sim.radarAngle / (Math.PI * 2)) * Math.PI);
           const sweepSpan = 0.42;
           const sweepGrad = ctx.createRadialGradient(rcx, rcy, 0, rcx, rcy, 260);
-          sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+          sweepGrad.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
           sweepGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
           ctx.fillStyle = sweepGrad;
           ctx.beginPath();
@@ -819,16 +944,11 @@ export const WordInterceptGame: React.FC<Props> = ({
           ctx.arc(rcx, rcy, 260, sweepAng - sweepSpan, sweepAng);
           ctx.closePath();
           ctx.fill();
-          ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(rcx, rcy);
-          ctx.lineTo(rcx + Math.cos(sweepAng) * 260, rcy + Math.sin(sweepAng) * 260);
-          ctx.stroke();
           ctx.restore();
 
-          // Layered coastal mountains (far, then near)
-          ctx.fillStyle = '#141B3D';
+          // ---------- Distant layered skyline / citadel silhouettes ----------
+          // far mountain ridge
+          ctx.fillStyle = '#161C45';
           ctx.beginPath();
           ctx.moveTo(0, horizon + 2);
           ctx.lineTo(w * 0.08, horizon - 40);
@@ -843,18 +963,64 @@ export const WordInterceptGame: React.FC<Props> = ({
           ctx.lineTo(0, h);
           ctx.closePath();
           ctx.fill();
-          // moonlit ridge highlight
-          ctx.strokeStyle = 'rgba(165, 180, 252, 0.18)';
+          ctx.strokeStyle = 'rgba(165, 180, 252, 0.22)';
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          // Lit-city skyline silhouettes along the horizon
+          // far citadel towers with blinking beacons
+          for (let i = 0; i < sim.citadels.length; i++) {
+            const c = sim.citadels[i];
+            const cx = c.x * w;
+            const cw = c.w * w;
+            const top = horizon - c.h;
+            const cg = ctx.createLinearGradient(cx, 0, cx + cw, 0);
+            cg.addColorStop(0, '#0E1436');
+            cg.addColorStop(0.5, '#151C48');
+            cg.addColorStop(1, '#080C26');
+            ctx.fillStyle = cg;
+            ctx.fillRect(cx, top, cw, c.h + 4);
+            // battlements
+            ctx.fillRect(cx - 1.5, top, 3, 3);
+            ctx.fillRect(cx + cw - 1.5, top, 3, 3);
+            let beaconY = top - 1;
+            if (c.spire) {
+              ctx.beginPath();
+              ctx.moveTo(cx - 1, top);
+              ctx.lineTo(cx + cw / 2, top - 12);
+              ctx.lineTo(cx + cw + 1, top);
+              ctx.closePath();
+              ctx.fill();
+              beaconY = top - 13;
+            }
+            // lit windows
+            ctx.fillStyle = 'rgba(165, 180, 252, 0.35)';
+            for (let wy = top + 5; wy < horizon - 4; wy += 7) {
+              ctx.fillRect(cx + cw * 0.3, wy, 1.5, 2.5);
+              if (cw > 12) ctx.fillRect(cx + cw * 0.62, wy, 1.5, 2.5);
+            }
+            const blink = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(timeSec * 3 + i * 1.7));
+            const bcol = i % 3 === 0 ? '248, 113, 113' : '56, 189, 248';
+            const bg2 = ctx.createRadialGradient(cx + cw / 2, beaconY, 0, cx + cw / 2, beaconY, 6);
+            bg2.addColorStop(0, 'rgba(' + bcol + ',' + (0.9 * blink).toFixed(2) + ')');
+            bg2.addColorStop(1, 'rgba(' + bcol + ', 0)');
+            ctx.fillStyle = bg2;
+            ctx.beginPath();
+            ctx.arc(cx + cw / 2, beaconY, 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // nearer lit-city skyline silhouettes along the horizon
           for (const b of sim.skyline) {
             const bx = b.x * w;
             const bw = b.w * w;
             const by = horizon - b.h - 2;
-            ctx.fillStyle = '#0C1330';
+            const bgd = ctx.createLinearGradient(0, by, 0, horizon + 4);
+            bgd.addColorStop(0, '#0D1334');
+            bgd.addColorStop(1, '#070B22');
+            ctx.fillStyle = bgd;
             ctx.fillRect(bx, by, bw, b.h + 8);
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+            ctx.fillRect(bx, by, bw, 0.8);
             b.lights.forEach((on, li) => {
               if (!on) return;
               const lx = bx + 2 + (li % 2) * Math.max(3, bw - 6);
@@ -865,7 +1031,8 @@ export const WordInterceptGame: React.FC<Props> = ({
             });
           }
 
-          ctx.fillStyle = '#0A1026';
+          // near hills
+          ctx.fillStyle = '#090E28';
           ctx.beginPath();
           ctx.moveTo(0, horizon + 4);
           ctx.lineTo(w * 0.16, horizon - 18);
@@ -879,43 +1046,144 @@ export const WordInterceptGame: React.FC<Props> = ({
           ctx.closePath();
           ctx.fill();
 
-          // Coastal ground + faint water reflection below the ridge
+          // ---------- Perspective 3D terrain grid (receding toward the horizon) ----------
           const groundGrad = ctx.createLinearGradient(0, horizon - 2, 0, h);
-          groundGrad.addColorStop(0, '#16213F');
-          groundGrad.addColorStop(0.35, '#0E1730');
-          groundGrad.addColorStop(1, '#070C1C');
+          groundGrad.addColorStop(0, '#1A2150');
+          groundGrad.addColorStop(0.3, '#0F1636');
+          groundGrad.addColorStop(1, '#05081A');
           ctx.fillStyle = groundGrad;
-          ctx.fillRect(0, horizon - 2, w, h - horizon + 2);
-          ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(0, horizon - 1.5);
-          ctx.lineTo(w, horizon - 1.5);
-          ctx.stroke();
-          for (let k = 0; k < 7; k++) {
-            const ry = horizon + 3 + k * 3.6;
-            if (ry > h - 1) break;
-            const shimmer = 0.05 + 0.05 * Math.sin(timeSec * 1.6 + k * 1.3);
-            ctx.strokeStyle = `rgba(147, 197, 253,${shimmer.toFixed(3)})`;
+          ctx.fillRect(0, horizon - 2, w, h - horizon + 12);
+          {
+            const vpx = w * 0.5;
+            const depth = h - horizon + 12;
+            // longitudinal lines fanning out from the vanishing point
+            ctx.lineWidth = 0.8;
+            for (let k = -9; k <= 9; k++) {
+              const bx = vpx + k * (w / 5.2);
+              const a = 0.22 * (1 - Math.min(1, Math.abs(k) / 11));
+              ctx.strokeStyle = 'rgba(125, 211, 252,' + (a + 0.05).toFixed(3) + ')';
+              ctx.beginPath();
+              ctx.moveTo(vpx + k * 3, horizon - 1);
+              ctx.lineTo(bx, h + 12);
+              ctx.stroke();
+            }
+            // transverse lines, spacing grows toward the viewer, slowly scrolling forward
+            const scroll = (timeSec * 0.35) % 1;
+            for (let k = 0; k < 9; k++) {
+              const z = (k + scroll) / 9; // 0 horizon -> 1 viewer
+              const zz = z * z;
+              const gy = horizon + zz * depth;
+              if (gy > h + 10) continue;
+              ctx.strokeStyle = 'rgba(167, 139, 250,' + (0.08 + zz * 0.3).toFixed(3) + ')';
+              ctx.lineWidth = 0.6 + zz * 0.9;
+              ctx.beginPath();
+              ctx.moveTo(-10, gy);
+              ctx.lineTo(w + 10, gy);
+              ctx.stroke();
+            }
+            // glowing defense line along the horizon edge
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            const off = Math.sin(timeSec * 0.8 + k) * 10;
-            ctx.moveTo(w * 0.05 + off + k * 6, ry);
-            ctx.lineTo(w * 0.42 + off, ry);
-            ctx.moveTo(w * 0.58 - off, ry);
-            ctx.lineTo(w * 0.95 - off - k * 5, ry);
+            ctx.moveTo(0, horizon - 0.5);
+            ctx.lineTo(w, horizon - 0.5);
             ctx.stroke();
           }
 
-          // ---------- 4 coastal defense batteries ----------
+          // ---------- Translucent curved hexagonal energy shield dome across the bottom ----------
+          const shieldTop = horizon - 34;
+          const shieldPath = () => {
+            ctx.beginPath();
+            ctx.moveTo(-6, h + 6);
+            ctx.lineTo(-6, horizon - 6);
+            ctx.quadraticCurveTo(w * 0.5, shieldTop - 14, w + 6, horizon - 6);
+            ctx.lineTo(w + 6, h + 6);
+            ctx.closePath();
+          };
+          {
+            const alive = sim.forts.filter((hp) => hp > 0).length;
+            const dmg = sim.forts.some((hp) => hp === 1);
+            const scol = alive === 0 ? '248, 113, 113' : dmg ? '251, 191, 36' : '56, 189, 248';
+            const breathe = 0.5 + 0.5 * Math.sin(timeSec * 1.6);
+            ctx.save();
+            shieldPath();
+            const sg = ctx.createLinearGradient(0, shieldTop, 0, h);
+            sg.addColorStop(0, 'rgba(' + scol + ',' + (0.16 + breathe * 0.05).toFixed(3) + ')');
+            sg.addColorStop(0.45, 'rgba(' + scol + ', 0.05)');
+            sg.addColorStop(1, 'rgba(' + scol + ', 0.02)');
+            ctx.fillStyle = sg;
+            ctx.fill();
+            ctx.clip();
+            // hexagonal lattice
+            const hexR = 9;
+            const hexW = hexR * Math.sqrt(3);
+            ctx.lineWidth = 0.7;
+            ctx.strokeStyle = 'rgba(' + scol + ',' + (0.13 + breathe * 0.06).toFixed(3) + ')';
+            for (let row = 0, y = shieldTop - 10; y < h + hexR; row++, y += hexR * 1.5) {
+              const off = row % 2 ? hexW / 2 : 0;
+              for (let x = -hexW + off; x < w + hexW; x += hexW) {
+                ctx.beginPath();
+                for (let k = 0; k < 6; k++) {
+                  const a = (Math.PI / 3) * k - Math.PI / 6;
+                  const px = x + Math.cos(a) * hexR;
+                  const py = y + Math.sin(a) * hexR;
+                  if (k === 0) ctx.moveTo(px, py);
+                  else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+              }
+            }
+            // travelling energy shimmer
+            const shimX = ((timeSec * 0.18) % 1.3 - 0.15) * w;
+            const shg = ctx.createLinearGradient(shimX - 40, 0, shimX + 40, 0);
+            shg.addColorStop(0, 'rgba(186, 230, 253, 0)');
+            shg.addColorStop(0.5, 'rgba(186, 230, 253, 0.10)');
+            shg.addColorStop(1, 'rgba(186, 230, 253, 0)');
+            ctx.fillStyle = shg;
+            ctx.fillRect(shimX - 40, shieldTop - 20, 80, h - shieldTop + 20);
+            // ripples when a word slips through or on a miss
+            for (const rp of sim.shieldRipples) {
+              const rx = rp.x * w;
+              const ry = horizon - 8;
+              const rad = 6 + rp.life * 70;
+              ctx.strokeStyle = 'rgba(' + rp.color + ',' + ((1 - rp.life) * 0.85).toFixed(3) + ')';
+              ctx.lineWidth = 2.2 * (1 - rp.life) + 0.4;
+              ctx.beginPath();
+              ctx.ellipse(rx, ry, rad, rad * 0.55, 0, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.strokeStyle = 'rgba(' + rp.color + ',' + ((1 - rp.life) * 0.4).toFixed(3) + ')';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.ellipse(rx, ry, rad * 0.62, rad * 0.34, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+            // bright rim of the dome
+            shieldPath();
+            ctx.strokeStyle = 'rgba(' + scol + ',' + (0.55 + breathe * 0.2).toFixed(3) + ')';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.save();
+            shieldPath();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.lineWidth = 0.7;
+            ctx.translate(0, 1.6);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // ---------- 4 articulated 3D interceptor cannons ----------
+          const streakGlow = Math.min(1, sim.combo / 8);
           FORT_POSITIONS.forEach((px, idx) => {
             const fx = w * px;
-            const fy = h - 16;
+            const fy = h - 15;
             const hp = sim.forts[idx];
 
             // ground shadow
-            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
             ctx.beginPath();
-            ctx.ellipse(fx, fy + 9, 27, 4.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(fx + 2, fy + 10, 28, 4.8, 0, 0, Math.PI * 2);
             ctx.fill();
 
             if (hp <= 0) {
@@ -947,7 +1215,7 @@ export const WordInterceptGame: React.FC<Props> = ({
               ctx.stroke();
               // dying ember glow
               const eg = ctx.createRadialGradient(fx, fy, 1, fx, fy, 16);
-              eg.addColorStop(0, `rgba(249, 115, 22,${(0.25 + 0.15 * Math.sin(timeSec * 9 + idx)).toFixed(2)})`);
+              eg.addColorStop(0, 'rgba(249, 115, 22,' + (0.25 + 0.15 * Math.sin(timeSec * 9 + idx)).toFixed(2) + ')');
               eg.addColorStop(1, 'rgba(249, 115, 22, 0)');
               ctx.fillStyle = eg;
               ctx.beginPath();
@@ -957,144 +1225,211 @@ export const WordInterceptGame: React.FC<Props> = ({
             }
 
             const full = hp === 2;
-            const shieldColor = full ? '56, 189, 248' : '251, 191, 36';
+            const accent = full ? '56, 189, 248' : '251, 191, 36';
 
-            // armored base with 3D shading
-            const baseGrad = ctx.createLinearGradient(fx - 22, fy - 10, fx + 22, fy + 9);
+            // --- layered armored base: lower plinth (3D top face + front face) ---
+            // front face
+            const plinthFront = ctx.createLinearGradient(0, fy + 3, 0, fy + 11);
+            plinthFront.addColorStop(0, full ? '#2B3C66' : '#4A3440');
+            plinthFront.addColorStop(1, '#0B1024');
+            ctx.fillStyle = plinthFront;
+            ctx.beginPath();
+            ctx.moveTo(fx - 26, fy + 4);
+            ctx.lineTo(fx + 26, fy + 4);
+            ctx.lineTo(fx + 23, fy + 11);
+            ctx.lineTo(fx - 23, fy + 11);
+            ctx.closePath();
+            ctx.fill();
+            // top face (ellipse seen in perspective)
+            const plinthTop = ctx.createLinearGradient(fx - 26, 0, fx + 26, 0);
+            plinthTop.addColorStop(0, full ? '#8AA4D6' : '#B08A78');
+            plinthTop.addColorStop(0.5, full ? '#4C6499' : '#6E5260');
+            plinthTop.addColorStop(1, full ? '#22335A' : '#332838');
+            ctx.fillStyle = plinthTop;
+            ctx.beginPath();
+            ctx.ellipse(fx, fy + 4, 26, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(' + accent + ', 0.55)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            // glowing power conduit around plinth
+            ctx.strokeStyle = 'rgba(' + accent + ',' + (0.45 + 0.35 * streakGlow).toFixed(2) + ')';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(fx - 23, fy + 8);
+            ctx.lineTo(fx + 23, fy + 8);
+            ctx.stroke();
+
+            // --- upper armored housing (trapezoid with bevels) ---
+            const baseGrad = ctx.createLinearGradient(fx - 20, fy - 10, fx + 20, fy + 5);
             if (full) {
-              baseGrad.addColorStop(0, '#6D8BC4');
-              baseGrad.addColorStop(0.45, '#3B5385');
-              baseGrad.addColorStop(1, '#1E2C4E');
+              baseGrad.addColorStop(0, '#A5BDE6');
+              baseGrad.addColorStop(0.25, '#6D8BC4');
+              baseGrad.addColorStop(0.6, '#3B5385');
+              baseGrad.addColorStop(1, '#1A2746');
             } else {
-              baseGrad.addColorStop(0, '#9A7A6A');
-              baseGrad.addColorStop(0.45, '#5E4650');
-              baseGrad.addColorStop(1, '#2E2433');
+              baseGrad.addColorStop(0, '#C9A08C');
+              baseGrad.addColorStop(0.25, '#9A7A6A');
+              baseGrad.addColorStop(0.6, '#5E4650');
+              baseGrad.addColorStop(1, '#2A202E');
             }
             ctx.fillStyle = baseGrad;
             ctx.beginPath();
-            ctx.moveTo(fx - 23, fy + 9);
-            ctx.lineTo(fx - 18, fy - 5);
-            ctx.quadraticCurveTo(fx - 16, fy - 9, fx - 11, fy - 9);
-            ctx.lineTo(fx + 11, fy - 9);
-            ctx.quadraticCurveTo(fx + 16, fy - 9, fx + 18, fy - 5);
-            ctx.lineTo(fx + 23, fy + 9);
+            ctx.moveTo(fx - 21, fy + 5);
+            ctx.lineTo(fx - 17, fy - 6);
+            ctx.quadraticCurveTo(fx - 15, fy - 10, fx - 10, fy - 10);
+            ctx.lineTo(fx + 10, fy - 10);
+            ctx.quadraticCurveTo(fx + 15, fy - 10, fx + 17, fy - 6);
+            ctx.lineTo(fx + 21, fy + 5);
             ctx.closePath();
             ctx.fill();
-            ctx.strokeStyle = full ? 'rgba(147, 197, 253, 0.8)' : 'rgba(253, 186, 116, 0.8)';
-            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = full ? 'rgba(191, 219, 254, 0.85)' : 'rgba(253, 186, 116, 0.85)';
+            ctx.lineWidth = 1.1;
             ctx.stroke();
+            // side bevel shading (right side in shadow)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+            ctx.beginPath();
+            ctx.moveTo(fx + 10, fy - 10);
+            ctx.quadraticCurveTo(fx + 15, fy - 10, fx + 17, fy - 6);
+            ctx.lineTo(fx + 21, fy + 5);
+            ctx.lineTo(fx + 15, fy + 5);
+            ctx.lineTo(fx + 12, fy - 8);
+            ctx.closePath();
+            ctx.fill();
             // armor panel lines + rivets
-            ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.16)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(fx - 20, fy + 2);
-            ctx.lineTo(fx + 20, fy + 2);
+            ctx.moveTo(fx - 19, fy + 0.5);
+            ctx.lineTo(fx + 19, fy + 0.5);
             ctx.stroke();
-            ctx.fillStyle = 'rgba(255,255,255,0.35)';
-            for (const rx of [-16, -8, 8, 16]) {
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            for (const rx of [-15, -8, 8, 15]) {
               ctx.beginPath();
-              ctx.arc(fx + rx, fy + 5.5, 0.9, 0, Math.PI * 2);
+              ctx.arc(fx + rx, fy + 3, 0.9, 0, Math.PI * 2);
               ctx.fill();
             }
             // rim light on top edge
-            ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
             ctx.beginPath();
-            ctx.moveTo(fx - 11, fy - 9);
-            ctx.lineTo(fx + 11, fy - 9);
+            ctx.moveTo(fx - 10, fy - 10);
+            ctx.lineTo(fx + 10, fy - 10);
             ctx.stroke();
 
-            // rotating turret: dome + twin barrels
+            // --- rotating twin-barrel plasma railgun ---
             const tx = fx;
             const ty = fy - 9;
             const ang = sim.turretAngle[idx];
+            const rec = sim.recoil[idx] * 4.5; // snappy barrel recoil
             ctx.save();
             ctx.translate(tx, ty);
             ctx.rotate(ang + Math.PI / 2);
-            const barrelGrad = ctx.createLinearGradient(-4, 0, 4, 0);
-            barrelGrad.addColorStop(0, '#E0F2FE');
-            barrelGrad.addColorStop(0.5, full ? '#7DD3FC' : '#FDBA74');
-            barrelGrad.addColorStop(1, '#334155');
-            ctx.fillStyle = barrelGrad;
+            ctx.translate(0, rec);
+            // barrel mount block
+            ctx.fillStyle = '#1E293B';
             ctx.beginPath();
-            ctx.roundRect(-4.2, -19, 3, 19, 1.2);
-            ctx.roundRect(1.2, -19, 3, 19, 1.2);
+            ctx.roundRect(-6.2, -7, 12.4, 7, 1.5);
             ctx.fill();
-            // muzzle flash
+            // twin barrels with metallic highlights
+            for (const bxp of [-4.3, 1.3]) {
+              const barrelGrad = ctx.createLinearGradient(bxp, 0, bxp + 3, 0);
+              barrelGrad.addColorStop(0, '#F1F5F9');
+              barrelGrad.addColorStop(0.35, full ? '#93C5FD' : '#FDBA74');
+              barrelGrad.addColorStop(0.7, '#475569');
+              barrelGrad.addColorStop(1, '#1E293B');
+              ctx.fillStyle = barrelGrad;
+              ctx.beginPath();
+              ctx.roundRect(bxp, -21, 3, 17, 1.2);
+              ctx.fill();
+              // muzzle brake
+              ctx.fillStyle = '#CBD5E1';
+              ctx.fillRect(bxp - 0.6, -21.5, 4.2, 2.4);
+            }
+            // rail coils between barrels
+            ctx.strokeStyle = 'rgba(' + accent + ', 0.8)';
+            ctx.lineWidth = 0.9;
+            for (let k = 0; k < 3; k++) {
+              const cy = -10 - k * 3.6;
+              ctx.beginPath();
+              ctx.moveTo(-4.6, cy);
+              ctx.lineTo(4.6, cy);
+              ctx.stroke();
+            }
+            // energy channel glow between barrels (intensifies with streak)
+            const chan = ctx.createLinearGradient(0, -21, 0, -5);
+            chan.addColorStop(0, 'rgba(255, 255, 255,' + (0.5 + 0.4 * streakGlow).toFixed(2) + ')');
+            chan.addColorStop(1, 'rgba(' + accent + ',' + (0.35 + 0.5 * streakGlow).toFixed(2) + ')');
+            ctx.fillStyle = chan;
+            ctx.fillRect(-0.7, -20, 1.4, 14);
+            // muzzle flash bloom
             const mz = sim.muzzle[idx];
             if (mz > 0) {
               ctx.globalAlpha = Math.min(1, mz);
-              const fg = ctx.createRadialGradient(0, -21, 1, 0, -21, 13);
+              const fg = ctx.createRadialGradient(0, -22, 1, 0, -22, 17 + mz * 4);
               fg.addColorStop(0, '#FFFFFF');
-              fg.addColorStop(0.35, '#FDE68A');
+              fg.addColorStop(0.3, '#FDE68A');
+              fg.addColorStop(0.65, 'rgba(56, 189, 248, 0.45)');
               fg.addColorStop(1, 'rgba(56, 189, 248, 0)');
               ctx.fillStyle = fg;
               ctx.beginPath();
-              ctx.arc(0, -21, 13, 0, Math.PI * 2);
+              ctx.arc(0, -22, 17 + mz * 4, 0, Math.PI * 2);
               ctx.fill();
               ctx.fillStyle = '#FFFBEB';
               ctx.beginPath();
-              ctx.moveTo(-5, -19);
-              ctx.lineTo(0, -30 - mz * 4);
-              ctx.lineTo(5, -19);
+              ctx.moveTo(-6, -20);
+              ctx.lineTo(-1.5, -27 - mz * 6);
+              ctx.lineTo(0, -23);
+              ctx.lineTo(1.5, -27 - mz * 6);
+              ctx.lineTo(6, -20);
               ctx.closePath();
               ctx.fill();
               ctx.globalAlpha = 1;
             }
             ctx.restore();
-            const domeGrad = ctx.createRadialGradient(tx - 2.5, ty - 3, 1, tx, ty, 8);
-            domeGrad.addColorStop(0, '#F8FAFC');
-            domeGrad.addColorStop(0.4, full ? '#60A5FA' : '#FB923C');
-            domeGrad.addColorStop(1, full ? '#1E3A8A' : '#7C2D12');
+
+            // --- turret dome housing with specular highlight ---
+            const domeGrad = ctx.createRadialGradient(tx - 3, ty - 3.5, 1, tx, ty, 8.5);
+            domeGrad.addColorStop(0, '#FFFFFF');
+            domeGrad.addColorStop(0.3, full ? '#93C5FD' : '#FDBA74');
+            domeGrad.addColorStop(0.7, full ? '#3B82F6' : '#EA580C');
+            domeGrad.addColorStop(1, full ? '#172554' : '#6B2410');
             ctx.fillStyle = domeGrad;
             ctx.beginPath();
-            ctx.arc(tx, ty, 7, Math.PI, Math.PI * 2);
-            ctx.lineTo(tx - 7, ty + 1);
-            ctx.lineTo(tx + 7, ty + 1);
+            ctx.arc(tx, ty, 7.5, Math.PI, Math.PI * 2);
+            ctx.lineTo(tx - 7.5, ty + 1.5);
+            ctx.lineTo(tx + 7.5, ty + 1.5);
             ctx.closePath();
             ctx.fill();
-            // core light
-            ctx.fillStyle = full ? '#67E8F9' : '#FCD34D';
-            ctx.shadowColor = ctx.fillStyle;
-            ctx.shadowBlur = 6;
-            ctx.beginPath();
-            ctx.arc(fx, fy - 3, 2.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowBlur = 0;
-
-            // energy shield dome
-            const pulse = 0.5 + 0.5 * Math.sin(timeSec * (full ? 2.2 : 7) + idx);
-            const domeR = 30;
-            const sg = ctx.createRadialGradient(fx, fy + 2, domeR * 0.3, fx, fy + 2, domeR);
-            sg.addColorStop(0, `rgba(${shieldColor}, 0.02)`);
-            sg.addColorStop(0.75, `rgba(${shieldColor}, ${full ? 0.1 : 0.08 + pulse * 0.08})`);
-            sg.addColorStop(1, `rgba(${shieldColor}, ${full ? 0.32 : 0.3 + pulse * 0.25})`);
-            ctx.fillStyle = sg;
-            ctx.beginPath();
-            ctx.arc(fx, fy + 2, domeR, Math.PI, Math.PI * 2);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = `rgba(${shieldColor}, ${full ? 0.7 : 0.55 + pulse * 0.4})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(fx, fy + 2, domeR, Math.PI, Math.PI * 2);
-            ctx.stroke();
-            // hexagonal shimmer arcs
-            ctx.strokeStyle = `rgba(${shieldColor}, 0.18)`;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
             ctx.lineWidth = 0.8;
             ctx.beginPath();
-            ctx.ellipse(fx, fy + 2, domeR * 0.55, domeR, 0, Math.PI, Math.PI * 2);
+            ctx.arc(tx, ty, 7.5, Math.PI * 1.1, Math.PI * 1.5);
             ctx.stroke();
+            // glowing energy core (intensifies with streak)
+            const corePulse = 0.75 + 0.25 * Math.sin(timeSec * (3 + streakGlow * 6) + idx);
+            const coreR = 2.4 + streakGlow * 1.4;
+            const coreCol = sim.combo >= 5 ? '253, 224, 71' : full ? '103, 232, 249' : '252, 211, 77';
+            const coreG = ctx.createRadialGradient(fx, fy - 3, 0, fx, fy - 3, 6 + streakGlow * 6);
+            coreG.addColorStop(0, 'rgba(' + coreCol + ',' + (0.9 * corePulse).toFixed(2) + ')');
+            coreG.addColorStop(1, 'rgba(' + coreCol + ', 0)');
+            ctx.fillStyle = coreG;
+            ctx.beginPath();
+            ctx.arc(fx, fy - 3, 6 + streakGlow * 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(fx, fy - 3, coreR * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+
+            // cracked armor sparks indicator when damaged
             if (!full) {
-              // cracks
-              ctx.strokeStyle = `rgba(254, 240, 138, ${(0.6 + pulse * 0.4).toFixed(2)})`;
+              const pulse = 0.5 + 0.5 * Math.sin(timeSec * 7 + idx);
+              ctx.strokeStyle = 'rgba(254, 240, 138, ' + (0.6 + pulse * 0.4).toFixed(2) + ')';
               ctx.lineWidth = 1.1;
               ctx.beginPath();
-              ctx.moveTo(fx + 12, fy - 24);
-              ctx.lineTo(fx + 8, fy - 17);
-              ctx.lineTo(fx + 13, fy - 13);
-              ctx.lineTo(fx + 9, fy - 6);
-              ctx.moveTo(fx + 8, fy - 17);
-              ctx.lineTo(fx + 2, fy - 19);
+              ctx.moveTo(fx + 12, fy - 6);
+              ctx.lineTo(fx + 8, fy - 2);
+              ctx.lineTo(fx + 13, fy + 1);
               ctx.stroke();
             }
 
@@ -1102,7 +1437,7 @@ export const WordInterceptGame: React.FC<Props> = ({
             for (let p = 0; p < 2; p++) {
               ctx.fillStyle = p < hp ? (full ? '#34D399' : '#FBBF24') : 'rgba(255,255,255,0.16)';
               ctx.beginPath();
-              ctx.roundRect(fx - 9 + p * 10, fy + 10.5, 8, 2.6, 1.3);
+              ctx.roundRect(fx - 9 + p * 10, fy - 0.2 + 12.2, 8, 2.2, 1.1);
               ctx.fill();
             }
 
@@ -1112,7 +1447,7 @@ export const WordInterceptGame: React.FC<Props> = ({
               const a = Math.max(0, 1 - rl / 1.3);
               const bg = ctx.createLinearGradient(0, 0, 0, fy);
               bg.addColorStop(0, 'rgba(253, 224, 71, 0)');
-              bg.addColorStop(1, `rgba(253, 224, 71, ${(0.55 * a).toFixed(2)})`);
+              bg.addColorStop(1, 'rgba(253, 224, 71, ' + (0.55 * a).toFixed(2) + ')');
               ctx.fillStyle = bg;
               ctx.beginPath();
               ctx.moveTo(fx - 4, 0);
@@ -1121,7 +1456,7 @@ export const WordInterceptGame: React.FC<Props> = ({
               ctx.lineTo(fx - 18, fy + 6);
               ctx.closePath();
               ctx.fill();
-              ctx.strokeStyle = `rgba(254, 249, 195, ${(0.9 * a).toFixed(2)})`;
+              ctx.strokeStyle = 'rgba(254, 249, 195, ' + (0.9 * a).toFixed(2) + ')';
               ctx.lineWidth = 1.5;
               ctx.beginPath();
               ctx.arc(fx, fy - 4, 12 + rl * 26, 0, Math.PI * 2);
@@ -1190,88 +1525,161 @@ export const WordInterceptGame: React.FC<Props> = ({
             const nx = -uy;
             const ny = ux;
 
-            // tapered glowing contrail
-            const tailLen = Math.min(len, 70);
+            // ---------- 3D drop pod: perspective scale grows as it descends ----------
+            const persp = 0.72 + 0.42 * Math.max(0, Math.min(1, m.t));
+            const tilt = Math.atan2(ux, Math.max(0.2, uy)) * 0.55 + Math.sin(timeSec * 2.2 + m.uid) * 0.04;
+            const flick = 0.7 + 0.3 * Math.sin(timeSec * 38 + m.uid * 1.3);
+            const flameCol = danger > 0.55 ? '239, 68, 68' : '56, 189, 248';
+
+            // ion contrail (behind = opposite travel direction)
+            const tailLen = Math.min(len, 64) * persp;
             const tx0 = m.x - ux * tailLen;
             const ty0 = m.y - uy * tailLen;
             const trailGrad = ctx.createLinearGradient(tx0, ty0, m.x, m.y);
-            trailGrad.addColorStop(0, 'rgba(248, 113, 113, 0)');
-            trailGrad.addColorStop(1, danger > 0.5 ? 'rgba(251, 113, 60, 0.75)' : 'rgba(251, 146, 60, 0.55)');
+            trailGrad.addColorStop(0, 'rgba(' + flameCol + ', 0)');
+            trailGrad.addColorStop(0.7, 'rgba(' + flameCol + ', 0.28)');
+            trailGrad.addColorStop(1, danger > 0.5 ? 'rgba(251, 146, 60, 0.6)' : 'rgba(186, 230, 253, 0.5)');
             ctx.fillStyle = trailGrad;
             ctx.beginPath();
             ctx.moveTo(tx0, ty0);
-            ctx.lineTo(m.x + nx * 3.2, m.y + ny * 3.2);
-            ctx.lineTo(m.x - nx * 3.2, m.y - ny * 3.2);
+            ctx.lineTo(m.x + nx * 4 * persp, m.y + ny * 4 * persp);
+            ctx.lineTo(m.x - nx * 4 * persp, m.y - ny * 4 * persp);
             ctx.closePath();
             ctx.fill();
 
-            // flickering exhaust plume behind the body
-            const flick = 0.7 + 0.3 * Math.sin(timeSec * 40 + m.uid);
-            const ex = m.x - ux * 7;
-            const ey = m.y - uy * 7;
-            const plume = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 9 * flick);
-            plume.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
-            plume.addColorStop(0.4, 'rgba(251, 191, 36, 0.75)');
-            plume.addColorStop(1, 'rgba(239, 68, 68, 0)');
-            ctx.fillStyle = plume;
-            ctx.beginPath();
-            ctx.arc(ex, ey, 9 * flick, 0, Math.PI * 2);
-            ctx.fill();
-
-            // danger glow (amber -> red) near forts
-            if (danger > 0) {
-              const dg = ctx.createRadialGradient(m.x, m.y, 1, m.x, m.y, 12 + danger * 10);
-              const col = danger > 0.55 ? '239, 68, 68' : '251, 146, 60';
-              dg.addColorStop(0, `rgba(${col}, ${(0.55 * danger + 0.15 * pulse01(timeSec, m.uid)).toFixed(2)})`);
-              dg.addColorStop(1, `rgba(${col}, 0)`);
-              ctx.fillStyle = dg;
-              ctx.beginPath();
-              ctx.arc(m.x, m.y, 12 + danger * 10, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            // sleek missile body with glowing warhead nose cone
             ctx.save();
             ctx.translate(m.x, m.y);
-            ctx.rotate(Math.atan2(uy, ux) + Math.PI / 2);
-            // fins
-            ctx.fillStyle = '#94A3B8';
+            ctx.rotate(tilt);
+            ctx.scale(persp, persp);
+
+            // animated plasma reentry flame licking upward behind the pod
+            {
+              const fl = 16 + flick * 10 + danger * 6;
+              const fg = ctx.createLinearGradient(0, -6, 0, -6 - fl);
+              fg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+              fg.addColorStop(0.25, 'rgba(186, 230, 253, 0.85)');
+              fg.addColorStop(0.55, danger > 0.55 ? 'rgba(251, 113, 60, 0.7)' : 'rgba(56, 189, 248, 0.65)');
+              fg.addColorStop(1, 'rgba(' + flameCol + ', 0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.moveTo(-5.5, -5);
+              ctx.quadraticCurveTo(-3 + Math.sin(timeSec * 30 + m.uid) * 1.5, -6 - fl * 0.6, Math.sin(timeSec * 23 + m.uid) * 2, -6 - fl);
+              ctx.quadraticCurveTo(3 + Math.sin(timeSec * 27 + m.uid) * 1.5, -6 - fl * 0.55, 5.5, -5);
+              ctx.closePath();
+              ctx.fill();
+              // inner hot core
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+              ctx.beginPath();
+              ctx.moveTo(-2.4, -5);
+              ctx.quadraticCurveTo(0, -8 - fl * 0.45, 2.4, -5);
+              ctx.closePath();
+              ctx.fill();
+              // trailing embers
+              for (let k = 0; k < 3; k++) {
+                const ph = (timeSec * 1.6 + k * 0.37 + m.uid * 0.11) % 1;
+                const exx = Math.sin(m.uid * 3 + k * 2.1 + ph * 4) * 5;
+                const eyy = -8 - ph * (fl + 16);
+                ctx.fillStyle = 'rgba(' + (k % 2 ? '253, 186, 116' : '186, 230, 253') + ',' + ((1 - ph) * 0.9).toFixed(2) + ')';
+                ctx.beginPath();
+                ctx.arc(exx, eyy, 1.2 * (1 - ph) + 0.3, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // heat-shield glow under the pod nose (leading edge)
+            const hg = ctx.createRadialGradient(0, 8, 1, 0, 8, 15 + danger * 6);
+            hg.addColorStop(0, danger > 0.5 ? 'rgba(251, 146, 60, 0.75)' : 'rgba(125, 211, 252, 0.55)');
+            hg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = hg;
             ctx.beginPath();
-            ctx.moveTo(-2.6, 3);
-            ctx.lineTo(-6, 8);
-            ctx.lineTo(-2.6, 7);
-            ctx.closePath();
-            ctx.moveTo(2.6, 3);
-            ctx.lineTo(6, 8);
-            ctx.lineTo(2.6, 7);
-            ctx.closePath();
+            ctx.arc(0, 8, 15 + danger * 6, 0, Math.PI * 2);
             ctx.fill();
-            // body
-            const bodyGrad = ctx.createLinearGradient(-3, 0, 3, 0);
-            bodyGrad.addColorStop(0, '#F8FAFC');
-            bodyGrad.addColorStop(0.5, '#CBD5E1');
-            bodyGrad.addColorStop(1, '#64748B');
+
+            // side fins / stabilizer wings (behind body)
+            for (const side of [-1, 1]) {
+              const finG = ctx.createLinearGradient(side * 6, 0, side * 12, 0);
+              finG.addColorStop(0, side < 0 ? '#CBD5E1' : '#64748B');
+              finG.addColorStop(1, side < 0 ? '#64748B' : '#1E293B');
+              ctx.fillStyle = finG;
+              ctx.beginPath();
+              ctx.moveTo(side * 6, -3);
+              ctx.lineTo(side * 12.5, 2);
+              ctx.lineTo(side * 11, 8);
+              ctx.lineTo(side * 6, 6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+              ctx.lineWidth = 0.6;
+              ctx.stroke();
+            }
+
+            // beveled metallic/ceramic capsule body with directional shading (light from upper left)
+            const bodyGrad = ctx.createLinearGradient(-9, -8, 9, 9);
+            bodyGrad.addColorStop(0, '#FFFFFF');
+            bodyGrad.addColorStop(0.22, '#DCE6F5');
+            bodyGrad.addColorStop(0.5, '#8FA3C4');
+            bodyGrad.addColorStop(0.78, '#47597D');
+            bodyGrad.addColorStop(1, '#1B2540');
             ctx.fillStyle = bodyGrad;
             ctx.beginPath();
-            ctx.roundRect(-2.8, -4, 5.6, 12, 2);
-            ctx.fill();
-            // nose cone
-            const noseGrad = ctx.createLinearGradient(-3, 0, 3, 0);
-            noseGrad.addColorStop(0, danger > 0.5 ? '#FECACA' : '#FED7AA');
-            noseGrad.addColorStop(0.5, danger > 0.5 ? '#EF4444' : '#F97316');
-            noseGrad.addColorStop(1, '#7F1D1D');
-            ctx.fillStyle = noseGrad;
-            ctx.beginPath();
-            ctx.moveTo(-2.8, -3.5);
-            ctx.quadraticCurveTo(0, -12, 2.8, -3.5);
+            ctx.moveTo(-6.5, -6);
+            ctx.quadraticCurveTo(-9.5, 0, -7, 6);
+            ctx.quadraticCurveTo(0, 12.5, 7, 6);
+            ctx.quadraticCurveTo(9.5, 0, 6.5, -6);
+            ctx.quadraticCurveTo(0, -9.5, -6.5, -6);
             ctx.closePath();
             ctx.fill();
+            // bevel rim
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            // specular rim highlight on upper-left edge
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-6.2, -5.6);
+            ctx.quadraticCurveTo(-8.6, 0, -6.6, 4.5);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-5.6, -6.4);
+            ctx.quadraticCurveTo(0, -8.8, 4.5, -6.6);
+            ctx.stroke();
+            // panel seam ring
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.ellipse(0, -2.5, 7.6, 2.2, 0, 0, Math.PI);
+            ctx.stroke();
+            // heat shield band at the nose
+            const hs = ctx.createLinearGradient(-7, 0, 7, 0);
+            hs.addColorStop(0, '#FDBA74');
+            hs.addColorStop(0.5, danger > 0.5 ? '#F97316' : '#B45309');
+            hs.addColorStop(1, '#431407');
+            ctx.fillStyle = hs;
+            ctx.beginPath();
+            ctx.moveTo(-7.2, 5.2);
+            ctx.quadraticCurveTo(0, 12.8, 7.2, 5.2);
+            ctx.quadraticCurveTo(0, 8.2, -7.2, 5.2);
+            ctx.closePath();
+            ctx.fill();
+            // glowing core window
+            const win = ctx.createRadialGradient(-0.8, 0.4, 0.3, 0, 1.2, 3.4);
+            win.addColorStop(0, '#FFFFFF');
+            win.addColorStop(0.45, urgent ? '#FDE68A' : '#7DD3FC');
+            win.addColorStop(1, '#0C4A6E');
+            ctx.fillStyle = win;
+            ctx.beginPath();
+            ctx.arc(0, 1.2, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
             ctx.restore();
 
             // animated rotating/pulsing target reticle on the lead threat
             if (urgent && !m.intercepted) {
               const pulse = 1 + 0.12 * Math.sin(timeSec * 7);
-              const rr = 15 * pulse;
+              const rr = 19 * persp * pulse;
               ctx.save();
               ctx.translate(m.x, m.y);
               ctx.rotate(timeSec * 1.8);
@@ -1293,50 +1701,67 @@ export const WordInterceptGame: React.FC<Props> = ({
               ctx.stroke();
             }
 
-            // Word pill above warhead
+            // ---------- Ultra-clean high-contrast word plate ----------
             const label = m.item.target;
             const lay = pillLayout.get(m.uid)!;
             const { px, py, pillW, pillH, pillCx, sub } = lay;
 
-            ctx.save();
-            ctx.shadowColor = urgent ? 'rgba(251, 191, 36, 0.55)' : 'rgba(0, 0, 0, 0.55)';
-            ctx.shadowBlur = urgent ? 10 : 6;
-            ctx.shadowOffsetY = 2;
-            const pillGrad = ctx.createLinearGradient(0, py, 0, py + pillH);
-            if (urgent) {
-              pillGrad.addColorStop(0, 'rgba(49, 46, 99, 0.98)');
-              pillGrad.addColorStop(1, 'rgba(24, 27, 60, 0.98)');
-            } else {
-              pillGrad.addColorStop(0, 'rgba(30, 41, 75, 0.97)');
-              pillGrad.addColorStop(1, 'rgba(12, 18, 40, 0.97)');
-            }
-            ctx.fillStyle = pillGrad;
+            // drop shadow slab (3D plate depth)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
             ctx.beginPath();
-            ctx.roundRect(px, py, pillW, pillH, 10);
+            ctx.roundRect(px + 1, py + 3, pillW, pillH, 9);
+            ctx.fill();
+            ctx.save();
+            ctx.shadowColor = urgent ? 'rgba(251, 191, 36, 0.6)' : 'rgba(56, 189, 248, 0.28)';
+            ctx.shadowBlur = urgent ? 12 : 7;
+            const plateGrad = ctx.createLinearGradient(0, py, 0, py + pillH);
+            plateGrad.addColorStop(0, '#1B2350');
+            plateGrad.addColorStop(0.5, '#0B1030');
+            plateGrad.addColorStop(1, '#04071A');
+            ctx.fillStyle = plateGrad;
+            ctx.beginPath();
+            ctx.roundRect(px, py, pillW, pillH, 9);
             ctx.fill();
             ctx.restore();
-            ctx.strokeStyle = urgent ? '#FBBF24' : danger > 0.5 ? 'rgba(248, 113, 113, 0.8)' : 'rgba(148, 163, 184, 0.6)';
-            ctx.lineWidth = urgent ? 1.8 : 1.2;
+            // beveled outer border
+            ctx.strokeStyle = urgent ? '#FCD34D' : danger > 0.5 ? 'rgba(252, 165, 165, 0.95)' : 'rgba(186, 230, 253, 0.75)';
+            ctx.lineWidth = urgent ? 1.8 : 1.3;
             ctx.beginPath();
-            ctx.roundRect(px, py, pillW, pillH, 10);
+            ctx.roundRect(px, py, pillW, pillH, 9);
             ctx.stroke();
-            // glossy top highlight
-            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            // inner bevel highlight line
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.lineWidth = 0.8;
             ctx.beginPath();
-            ctx.roundRect(px + 3, py + 2, pillW - 6, pillH * 0.38, 7);
+            ctx.roundRect(px + 2, py + 2, pillW - 4, pillH - 4, 7);
+            ctx.stroke();
+            // glossy top sheen
+            const sheen = ctx.createLinearGradient(0, py, 0, py + pillH * 0.45);
+            sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sheen;
+            ctx.beginPath();
+            ctx.roundRect(px + 3, py + 2, pillW - 6, pillH * 0.42, 6);
             ctx.fill();
-            // tether from pill to missile
-            ctx.strokeStyle = urgent ? 'rgba(251, 191, 36, 0.6)' : 'rgba(148, 163, 184, 0.4)';
-            ctx.lineWidth = 1;
+            // energy tether from plate to pod
+            ctx.strokeStyle = urgent ? 'rgba(251, 191, 36, 0.7)' : 'rgba(125, 211, 252, 0.5)';
+            ctx.lineWidth = 1.1;
             ctx.beginPath();
             ctx.moveTo(pillCx, py + pillH);
-            ctx.lineTo(m.x - ux * 8, m.y - uy * 8 - 2);
+            ctx.lineTo(m.x, m.y - 9 * persp);
             ctx.stroke();
+            ctx.fillStyle = urgent ? '#FDE68A' : '#BAE6FD';
+            ctx.beginPath();
+            ctx.arc(pillCx, py + pillH, 1.6, 0, Math.PI * 2);
+            ctx.fill();
 
-            ctx.fillStyle = '#FFFFFF';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = '800 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.font = '800 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+            ctx.strokeText(label, px + pillW / 2, py + (sub ? 12 : 11.5), pillW - 10);
+            ctx.fillStyle = '#FFFFFF';
             ctx.fillText(label, px + pillW / 2, py + (sub ? 12 : 11.5), pillW - 10);
 
             if (sub) {
@@ -1350,64 +1775,87 @@ export const WordInterceptGame: React.FC<Props> = ({
             const dotY = py + pillH - 5.5;
             for (let d = 0; d < MASTERY_STREAK_TARGET; d++) {
               const ddx = px + pillW / 2 + (d - 2) * 7.5;
-              ctx.fillStyle = d < streak ? '#34D399' : 'rgba(255, 255, 255, 0.22)';
+              if (d < streak) {
+                ctx.fillStyle = '#34D399';
+                ctx.shadowColor = '#34D399';
+                ctx.shadowBlur = 4;
+              } else {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+              }
               ctx.beginPath();
               ctx.arc(ddx, dotY, 2.3, 0, Math.PI * 2);
               ctx.fill();
+              ctx.shadowBlur = 0;
             }
           }
 
-          // ---------- Interceptor rockets ----------
+          // ---------- Dual-layer plasma intercept beam ----------
           for (const ic of sim.interceptors) {
             const tt = Math.min(1, ic.t);
             const dx = ic.x - ic.startX;
             const dy = ic.y - ic.startY;
-            // curved streak: quadratic curve bowing sideways
             const mx = (ic.startX + ic.x) / 2 + (ic.startX - ic.targetX) * 0.12;
             const my = (ic.startY + ic.y) / 2;
+            const bloom = ic.isMastered ? '250, 204, 21' : '56, 189, 248';
             ctx.save();
-            ctx.shadowColor = ic.color;
-            ctx.shadowBlur = 10;
+            ctx.lineCap = 'round';
+            // outer colored bloom
+            ctx.strokeStyle = 'rgba(' + bloom + ', 0.22)';
+            ctx.lineWidth = 13;
+            ctx.beginPath();
+            ctx.moveTo(ic.startX, ic.startY);
+            ctx.quadraticCurveTo(mx, my, ic.x, ic.y);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(' + bloom + ', 0.55)';
+            ctx.lineWidth = 6.5;
+            ctx.beginPath();
+            ctx.moveTo(ic.startX, ic.startY);
+            ctx.quadraticCurveTo(mx, my, ic.x, ic.y);
+            ctx.stroke();
+            // hot white core
             const grad = ctx.createLinearGradient(ic.startX, ic.startY, ic.x, ic.y);
-            grad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
-            grad.addColorStop(0.7, ic.color);
+            grad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+            grad.addColorStop(0.6, ic.isMastered ? '#FEF3C7' : '#E0F2FE');
             grad.addColorStop(1, '#FFFFFF');
             ctx.strokeStyle = grad;
-            ctx.lineWidth = 3.2;
-            ctx.lineCap = 'round';
+            ctx.lineWidth = 2.4;
             ctx.beginPath();
             ctx.moveTo(ic.startX, ic.startY);
             ctx.quadraticCurveTo(mx, my, ic.x, ic.y);
             ctx.stroke();
             ctx.restore();
 
-            // thruster flare
-            const fl = ctx.createRadialGradient(ic.x, ic.y, 0.5, ic.x, ic.y, 11);
+            // spark trail crackling along the beam
+            for (let k = 0; k < 7; k++) {
+              const u = Math.max(0, tt - k * 0.07);
+              const sx = (1 - u) * (1 - u) * ic.startX + 2 * (1 - u) * u * mx + u * u * ic.x;
+              const sy = (1 - u) * (1 - u) * ic.startY + 2 * (1 - u) * u * my + u * u * ic.y;
+              const j = Math.sin(timeSec * 60 + k * 2.3 + ic.uid) * 4;
+              ctx.fillStyle = 'rgba(' + bloom + ',' + (0.8 - k * 0.1).toFixed(2) + ')';
+              ctx.beginPath();
+              ctx.arc(sx + j, sy - j * 0.5, 1.6 - k * 0.15, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // plasma bolt head with bloom
+            const fl = ctx.createRadialGradient(ic.x, ic.y, 0.5, ic.x, ic.y, 15);
             fl.addColorStop(0, '#FFFFFF');
-            fl.addColorStop(0.35, '#FDE68A');
-            fl.addColorStop(0.7, ic.isMastered ? 'rgba(250, 204, 21, 0.6)' : 'rgba(34, 211, 238, 0.6)');
+            fl.addColorStop(0.3, '#FDE68A');
+            fl.addColorStop(0.65, ic.isMastered ? 'rgba(250, 204, 21, 0.6)' : 'rgba(34, 211, 238, 0.6)');
             fl.addColorStop(1, 'rgba(34, 211, 238, 0)');
             ctx.fillStyle = fl;
             ctx.beginPath();
-            ctx.arc(ic.x, ic.y, 11, 0, Math.PI * 2);
+            ctx.arc(ic.x, ic.y, 15, 0, Math.PI * 2);
             ctx.fill();
-
-            // interceptor body
-            const ang = Math.atan2(dy, dx) + Math.PI / 2;
+            const ang = Math.atan2(dy, dx);
             ctx.save();
             ctx.translate(ic.x, ic.y);
             ctx.rotate(ang);
-            ctx.fillStyle = '#F8FAFC';
+            ctx.fillStyle = '#FFFFFF';
             ctx.beginPath();
-            ctx.moveTo(0, -8);
-            ctx.lineTo(2.6, -1);
-            ctx.lineTo(2.2, 5);
-            ctx.lineTo(-2.2, 5);
-            ctx.lineTo(-2.6, -1);
-            ctx.closePath();
+            ctx.ellipse(0, 0, 7, 2.4, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
-            void tt;
           }
 
           // Smoke puffs first (behind sparks)
@@ -1459,6 +1907,27 @@ export const WordInterceptGame: React.FC<Props> = ({
             if (p.smoke) continue;
             const k = Math.max(0, 1 - p.life / p.maxLife);
             ctx.globalAlpha = k;
+            if (p.shard) {
+              // 3D tumbling debris shard: lit face + shaded side face
+              const sz = p.size * (0.6 + k * 0.4);
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot ?? 0);
+              const flip = Math.cos((p.rot ?? 0) * 1.7); // faux 3D tumble foreshortening
+              ctx.scale(1, 0.45 + 0.55 * Math.abs(flip));
+              ctx.fillStyle = flip >= 0 ? p.color : p.tone ?? '#334155';
+              ctx.beginPath();
+              ctx.moveTo(-sz, -sz * 0.5);
+              ctx.lineTo(sz * 0.8, -sz * 0.8);
+              ctx.lineTo(sz, sz * 0.4);
+              ctx.lineTo(-sz * 0.3, sz * 0.9);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+              ctx.fillRect(-sz * 0.6, -sz * 0.5, sz * 0.9, 0.8);
+              ctx.restore();
+              continue;
+            }
             ctx.fillStyle = p.color;
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.size * (0.5 + k * 0.5), 0, Math.PI * 2);
@@ -1506,6 +1975,16 @@ export const WordInterceptGame: React.FC<Props> = ({
             ctx.globalAlpha = 1;
           }
 
+          // Dynamic ambient sky flash when the turret fires / a pod shatters
+          if (sim.skyFlash > 0) {
+            const a = Math.min(1, sim.skyFlash / 0.32);
+            const fg = ctx.createRadialGradient(w * 0.5, h, 10, w * 0.5, h, h * 1.1);
+            fg.addColorStop(0, 'rgba(' + sim.skyFlashColor + ',' + (0.30 * a).toFixed(3) + ')');
+            fg.addColorStop(0.6, 'rgba(' + sim.skyFlashColor + ',' + (0.10 * a).toFixed(3) + ')');
+            fg.addColorStop(1, 'rgba(' + sim.skyFlashColor + ', 0)');
+            ctx.fillStyle = fg;
+            ctx.fillRect(-12, -12, w + 24, h + 24);
+          }
           // Wave clear golden sky flash
           if (sim.goldFlash > 0) {
             ctx.fillStyle = `rgba(253, 224, 71, ${(0.28 * Math.min(1, sim.goldFlash / 0.7)).toFixed(3)})`;
@@ -1610,6 +2089,9 @@ export const WordInterceptGame: React.FC<Props> = ({
         fortIdx: bestFort
       });
       sim.muzzle[bestFort] = 1;
+      sim.recoil[bestFort] = 1;
+      sim.skyFlash = Math.max(sim.skyFlash, 0.22);
+      sim.skyFlashColor = res.justMastered ? '250, 204, 21' : '56, 189, 248';
       sim.turretAngle[bestFort] = Math.atan2(target.y - (h - 30), target.x - w * FORT_POSITIONS[bestFort]);
 
       // Check wave clear (every 10 intercepts)
@@ -1649,15 +2131,48 @@ export const WordInterceptGame: React.FC<Props> = ({
       const active = sim.missiles.filter((m) => !m.intercepted).sort((a, b) => b.t - a.t);
       sim.combo = 0;
       setCombo(0);
-      setWrongOptId(opt.id);
-      window.setTimeout(() => setWrongOptId(null), 420);
       playWrong();
+      // Miss feedback lives in the 3D scene (shield ripple + red edge flash), never on the buttons.
+      const missTarget = active.length > 0 ? FORT_POSITIONS[active[0].fortIdx] : 0.5;
+      sim.shieldRipples.push({ x: missTarget, life: 0, color: '248, 113, 113' });
+      sim.redFlash = Math.max(sim.redFlash, 0.28);
+      if (active.length > 0) {
+        sim.popups.push({
+          x: Math.max(40, Math.min((canvasRef.current?.clientWidth || 358) - 40, active[0].x)),
+          y: Math.max(24, active[0].y - 44),
+          vy: -26,
+          text: 'MISS',
+          life: 0,
+          maxLife: 0.8,
+          color: '#FCA5A5'
+        });
+      }
       if (active.length > 0) {
         onRecordAnswer(active[0].item, false);
         setStatusBanner(`Miss! Streak reset on "${active[0].item.target}"`);
         window.setTimeout(() => setStatusBanner(null), 1500);
       }
     }
+  };
+
+  // Instant tap response: fire on pointerdown; swallow the click that follows the same tap.
+  const pointerHandledRef = useRef(false);
+  const handleOptionPointerDown = (e: React.PointerEvent<HTMLButtonElement>, opt: VocabItem) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.isPrimary === false) return;
+    pointerHandledRef.current = true;
+    e.currentTarget.blur();
+    handleOptionTap(opt);
+  };
+  const handleOptionClick = (e: React.MouseEvent<HTMLButtonElement>, opt: VocabItem) => {
+    e.currentTarget.blur();
+    if (pointerHandledRef.current && e.detail !== 0) {
+      pointerHandledRef.current = false;
+      return;
+    }
+    pointerHandledRef.current = false;
+    // Keyboard activation (Enter / Space) arrives as a click with detail 0.
+    handleOptionTap(opt);
   };
 
   const fortsAlive = fortHp.filter((hp) => hp > 0).length;
@@ -1813,8 +2328,9 @@ export const WordInterceptGame: React.FC<Props> = ({
           <button
             key={opt.id + '-' + idx}
             type="button"
-            className={'wi-opt-btn ' + (wrongOptId === opt.id ? 'wrong' : '')}
-            onClick={() => handleOptionTap(opt)}
+            className="wi-opt-btn"
+            onPointerDown={(e) => handleOptionPointerDown(e, opt)}
+            onClick={(e) => handleOptionClick(e, opt)}
             data-testid={'wi-opt-' + idx}
             data-word-id={opt.id}
             data-target-word={opt.target}
