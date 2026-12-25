@@ -132,6 +132,15 @@ export function checkTypedAnswer(input: string, expected: string, extras: string
 }
 
 
+export function toneColorClass(tone?: number): string {
+  if (!tone) return '';
+  if (tone === 1) return 'tone-1';
+  if (tone === 2) return 'tone-2';
+  if (tone === 3) return 'tone-3';
+  if (tone === 4) return 'tone-4';
+  return 'tone-5';
+}
+
 export function todayKey(): string {
   const d = new Date();
   const y = d.getFullYear();

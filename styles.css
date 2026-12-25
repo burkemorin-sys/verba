@@ -52,6 +52,11 @@
   --err: #C53030;
   --err-soft: rgba(197, 48, 48, 0.10);
   --shadow: 0 10px 28px rgba(29, 24, 20, 0.08);
+  --tone-1: #C84534;
+  --tone-2: #1E8A52;
+  --tone-3: #2B5EC4;
+  --tone-4: #7E43C2;
+  --tone-5: #7A7066;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -622,6 +627,11 @@ button {
   line-height: 1.85;
   letter-spacing: 0.005em;
 }
+.reader-body.cjk {
+  font-family: var(--font-cjk);
+  font-size: 23px;
+  line-height: 2.35;
+}
 
 .story-sentence {
   padding: 10px 12px;
@@ -647,7 +657,20 @@ button {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
+.ruby-py {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 600;
+  opacity: 0.9;
+  margin-bottom: 1px;
+}
 
+.tone-1 { color: var(--tone-1); }
+.tone-2 { color: var(--tone-2); }
+.tone-3 { color: var(--tone-3); }
+.tone-4 { color: var(--tone-4); }
+.tone-5 { color: var(--tone-5); }
 
 .sentence-en {
   font-family: var(--font-sans);
@@ -1539,6 +1562,7 @@ body,
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
+.cel-zh .celebration-title { font-family: var(--font-cjk); }
 .celebration-sub { margin: 0 0 16px; font-size: 14px; color: var(--text-muted); }
 
 .cel-pinata .pinata-body { transform-origin: 100px 44px; animation: pinata-swing 0.55s ease-in-out 3; }
@@ -1553,11 +1577,13 @@ body,
 @keyframes mask-bounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
 .fw-burst { animation: fw-pop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 @keyframes fw-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.lantern { animation: lantern-sway 2.4s ease-in-out infinite alternate; }
+@keyframes lantern-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes cel-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cel-card-in { from { transform: scale(0.8) translateY(16px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .combo-pill, .celebration-overlay, .celebration-card, .cel-pinata .pinata-body, .cel-mask, .fw-burst { animation: none; }
+  .combo-pill, .celebration-overlay, .celebration-card, .cel-pinata .pinata-body, .cel-mask, .fw-burst, .lantern { animation: none; }
   .cel-pinata .pinata-crack { animation: none; opacity: 0.95; }
   .celebration-canvas { display: none; }
 }
@@ -3270,3 +3296,81 @@ body,
 .passport-next-prog { color: var(--text-muted); margin-left: auto; }
 .passport-next-track { flex-basis: 100%; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .passport-next-track > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+
+/* Mandarin Rules & Charts: clean mobile layout with zero column overlap */
+.vc-table-zh,
+.vc-table-zh thead,
+.vc-table-zh tbody,
+.vc-table-zh tr,
+.vc-table-zh th,
+.vc-table-zh td {
+  display: block;
+  width: 100% !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.vc-table-zh thead { display: none; }
+.vc-table-zh tbody { display: flex; flex-direction: column; gap: 10px; }
+.vc-table-zh tr {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2, var(--bg));
+}
+.vc-table-zh tr > th.vc-person {
+  border-bottom: 1px dashed var(--border);
+  padding: 0 0 6px 0;
+  margin-bottom: 6px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.vc-table-zh tr > th.vc-person .vc-person-note {
+  display: inline;
+  margin-left: 6px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.vc-table-zh tr > td {
+  border-bottom: none;
+  padding: 2px 0;
+}
+.vc-table-zh tr > td:nth-of-type(1) .vc-form {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.vc-table-zh tr > td:nth-of-type(2) .vc-form {
+  font-size: 16px;
+  color: var(--text);
+}
+.vc-table-zh tr > td:nth-of-type(3) .vc-form {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.vc-table-zh .vc-form {
+  display: inline;
+  white-space: normal !important;
+  text-align: left;
+  padding: 2px 0;
+  line-height: 1.45;
+  background: transparent;
+}
+
+.vc-panel-zh .vc-rule-table td,
+.vc-panel-zh .vc-rule-table th {
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+[data-theme="dark"] {
+  --tone-1: #F07B6B;
+  --tone-2: #5CD191;
+  --tone-3: #79A9FF;
+  --tone-4: #C094FF;
+  --tone-5: #A7A09A;
+}

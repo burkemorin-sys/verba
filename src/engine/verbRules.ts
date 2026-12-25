@@ -49,7 +49,7 @@ export interface RuleCard {
 }
 
 export interface VerbRulesPack {
-  lang: 'es' | 'pt' | 'de' | 'fr';
+  lang: 'es' | 'pt' | 'de' | 'fr' | 'zh';
   title: string;
   tenses: TenseChart[];
   rules: RuleCard[];
@@ -985,4 +985,5 @@ const fr: VerbRulesPack = {
   ]
 };
 
-export const VERB_RULES: Record<string, VerbRulesPack> = { es, pt, de, fr };
+import { zhVerbRules } from './zhVerbRules';
+export const VERB_RULES: Record<string, VerbRulesPack> = { es, pt, de, fr, zh: zhVerbRules };

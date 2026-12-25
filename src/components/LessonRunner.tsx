@@ -392,6 +392,9 @@ export const LessonRunner: React.FC<Props> = ({
                       <div className="row-between">
                         <div>
                           <div style={{ fontWeight: 600, fontSize: 16 }}>{target}</div>
+                          {exm.pinyin && (
+                            <div style={{ fontSize: 12.5, color: 'var(--accent-text)', marginTop: 1 }}>{exm.pinyin}</div>
+                          )}
                           <div style={{ fontSize: 13.5, color: 'var(--text-muted)', marginTop: 2 }}>{exm.english}</div>
                           {note && (
                             <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 3 }}>{note}</div>
@@ -624,7 +627,8 @@ export const LessonRunner: React.FC<Props> = ({
                 <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
                   {resolveDialectText(ex.prompt, dialect.id, ex.dialectVariants, 'prompt') || 'Listen, then speak this phrase aloud:'}
                 </div>
-                <div style={{ fontSize: 21, fontWeight: 600, fontFamily: 'var(--font-serif)' }}>{target}</div>
+                <div style={{ fontSize: 21, fontWeight: 600, fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)' }}>{target}</div>
+                {ex.pinyin && <div style={{ fontSize: 13.5, color: 'var(--accent-text)', fontWeight: 600 }}>{ex.pinyin}</div>}
                 <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{ex.english}</div>
 
                 <div className="row-wrap">

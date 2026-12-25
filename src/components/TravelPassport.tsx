@@ -36,6 +36,14 @@ const LANDMARKS: Record<Landmark, React.ReactNode> = {
   chateau: <><rect x="12" y="18" width="40" height="20" /><path d="M8 18 L16 6 L24 18 Z M40 18 L48 6 L56 18 Z" /><rect x="27" y="10" width="10" height="28" /><path d="M27 10 L32 3 L37 10 Z" /></>,
   montsaintmichel: <><path d="M8 38 L22 22 H42 L56 38 Z" /><rect x="24" y="14" width="16" height="10" /><path d="M28 14 L32 2 L36 14 Z" /><path d="M4 38 Q18 35 32 38 T60 38" fill="none" stroke="currentColor" strokeWidth="1.5" /></>,
   bordeaux: <><rect x="10" y="16" width="44" height="16" /><path d="M10 16 L32 8 L54 16 Z" /><rect x="18" y="22" width="5" height="10" fill="#fff" opacity="0.55" /><rect x="30" y="22" width="5" height="10" fill="#fff" opacity="0.55" /><rect x="42" y="22" width="5" height="10" fill="#fff" opacity="0.55" /><path d="M6 36 H58" stroke="currentColor" strokeWidth="2" /></>,
+  greatwall: <><path d="M2 38 L10 26 L22 30 L32 16 L44 24 L54 12 L62 20 V38 Z" /><path d="M4 30 H12 V26 H16 V30 H24 V27 H28 V24 H36 V27 H42 V22 H48 V18 H54 V16" fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.6" /><rect x="28" y="14" width="8" height="10" /></>,
+  pearl: <><rect x="30" y="2" width="3" height="36" /><circle cx="31.5" cy="16" r="9" /><circle cx="31.5" cy="30" r="6" /><path d="M22 38 H42" stroke="currentColor" strokeWidth="2" /><rect x="10" y="24" width="8" height="14" /><rect x="46" y="20" width="8" height="18" /></>,
+  pagoda: <><path d="M22 38 V32 H42 V38 Z M20 32 L32 27 L44 32 Z M23 27 V22 H41 V27 Z M19 22 L32 17 L45 22 Z M24 17 V12 H40 V17 Z M20 12 L32 7 L44 12 Z M31 7 V2 H33 V7 Z" /></>,
+  karst: <><path d="M4 38 Q8 18 14 16 Q20 18 22 38 Z M22 38 Q26 10 34 8 Q42 12 44 38 Z M42 38 Q46 20 52 18 Q58 22 60 38 Z" /><path d="M2 36 Q16 33 32 36 T62 36" fill="none" stroke="currentColor" strokeWidth="1.4" /></>,
+  panda: <><circle cx="32" cy="22" r="13" /><circle cx="21" cy="11" r="5" /><circle cx="43" cy="11" r="5" /><ellipse cx="27" cy="21" rx="3.5" ry="4.5" fill="#fff" opacity="0.8" /><ellipse cx="37" cy="21" rx="3.5" ry="4.5" fill="#fff" opacity="0.8" /><path d="M8 38 Q14 30 22 34 M56 38 Q50 30 42 34" fill="none" stroke="currentColor" strokeWidth="2" /></>,
+  westlake: <><path d="M4 34 Q18 26 32 30 Q46 26 60 34 V38 H4 Z" /><path d="M18 32 Q32 14 46 32" fill="none" stroke="currentColor" strokeWidth="2.5" /><path d="M12 10 Q14 18 10 26 M16 10 Q18 16 15 24" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="48" cy="12" r="4" opacity="0.8" /></>,
+  victoria: <><path d="M2 34 Q18 31 32 34 T62 34 V38 H2 Z" /><rect x="10" y="18" width="7" height="16" /><rect x="20" y="10" width="8" height="24" /><rect x="44" y="15" width="7" height="19" /><rect x="53" y="21" width="6" height="13" /><path d="M30 33 L42 33 L40 36 L32 36 Z M35 33 V20 L43 27 Z" /></>,
+  templeheaven: <><rect x="14" y="34" width="36" height="4" /><rect x="19" y="28" width="26" height="6" /><path d="M12 28 Q32 21 52 28 Z" /><rect x="22" y="20" width="20" height="5" /><path d="M16 20 Q32 13 48 20 Z" /><path d="M20 13 Q32 6 44 13 Z" /><rect x="31" y="3" width="2" height="5" /></>
 };
 
 function borderFor(shape: StampShape, ink: string) {
@@ -96,7 +104,8 @@ const BANNER_PALETTES: Record<string, { a: string; b: string; c: string; gold: s
   es: { a: '#7A0F1E', b: '#B3212F', c: '#4A0712', gold: '#E9C46A', gold2: '#FFF1C1', motif: 'alhambra' },
   pt: { a: '#0E3A6B', b: '#1E5AA0', c: '#0B5D45', gold: '#E8BE55', gold2: '#FFF0B8', motif: 'azulejo' },
   de: { a: '#0F1E3D', b: '#1E3466', c: '#091226', gold: '#DDB85A', gold2: '#FCEFC0', motif: 'oak' },
-  fr: { a: '#142A63', b: '#23408F', c: '#0C1A40', gold: '#E6C77A', gold2: '#FFF3CC', motif: 'fleur' }
+  fr: { a: '#142A63', b: '#23408F', c: '#0C1A40', gold: '#E6C77A', gold2: '#FFF3CC', motif: 'fleur' },
+  zh: { a: '#8E1410', b: '#C8271E', c: '#5A0B08', gold: '#F0C75E', gold2: '#FFF1B8', motif: 'cloud' }
 };
 
 const Motif: React.FC<{ kind: string; gold: string; id: string }> = ({ kind, gold, id }) => {
@@ -231,7 +240,7 @@ export const MasteryBanner: React.FC<{
           <circle r="40" fill={'url(#' + uid + '-medal)'} stroke="#7A5A14" strokeWidth="1.5" />
           <circle r="33" fill="none" stroke="#7A5A14" strokeWidth="0.8" strokeDasharray="1.5 2.5" />
           <text y="12" textAnchor="middle" fontSize="40" fontWeight="700" fontFamily="Georgia, 'Iowan Old Style', serif" fill={pal.c}>
-            {native.charAt(0)}
+            {lang === 'zh' ? '師' : native.charAt(0)}
           </text>
         </g>
 
@@ -288,7 +297,7 @@ export const TravelPassport: React.FC<{ pack: LanguagePack; progress: LanguagePr
     <section className="passport" data-testid="travel-passport" aria-labelledby="passport-title">
       <div className="passport-head">
         <div>
-          <p className="passport-eyebrow">PASAPORTE · PASSPORT</p>
+          <p className="passport-eyebrow">PASAPORTE · PASSPORT · 护照</p>
           <h2 id="passport-title" className="passport-title">Travel Passport</h2>
           <p className="passport-sub">{pack.meta.name} · stamps earned through real milestones</p>
         </div>
@@ -323,7 +332,7 @@ export const TravelPassport: React.FC<{ pack: LanguagePack; progress: LanguagePr
           ))}
         </div>
         <div className="passport-mrz" aria-hidden="true">
-          {'P<' + lang.toUpperCase() + '<' + (pack.meta.nativeName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '') + '<<VERBA<TRAVELLER<<<<<<<<<<<<<<<<<<<'}
+          {'P<' + lang.toUpperCase() + '<' + (lang === 'zh' ? 'ZHONGWEN' : (pack.meta.nativeName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '')) + '<<VERBA<TRAVELLER<<<<<<<<<<<<<<<<<<<'}
         </div>
       </div>
 

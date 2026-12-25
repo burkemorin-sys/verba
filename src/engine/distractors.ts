@@ -67,7 +67,18 @@ export function optionWords(s: string): number {
     .replace(/(^|\s)[—–-](\s|$)/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const out = core ? core.split(' ').length : 0;
+  let out = 0;
+  if (core) {
+    if (/[\u4e00-\u9fff]/.test(core)) {
+      const cjkLen = (core.match(/[\u4e00-\u9fff]/g) || []).length;
+      const nonCjk = core.replace(/[\u4e00-\u9fff]+/g, ' ').trim();
+      const extraWords = nonCjk ? nonCjk.split(/\s+/).length : 0;
+      const cjkWords = cjkLen <= 2 ? 1 : cjkLen <= 5 ? 2 : cjkLen <= 9 ? 3 : 4;
+      out = cjkWords + extraWords;
+    } else {
+      out = core.split(' ').length;
+    }
+  }
   if (wordsCache.size < 20000) wordsCache.set(s, out);
   return out;
 }

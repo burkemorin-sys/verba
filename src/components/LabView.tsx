@@ -18,6 +18,7 @@ import { SpeedPill, SpokenFeedback } from './SpeechControls';
 import { WeakSpotsDrill } from './WeakSpotsDrill';
 import { CefrCheckpointView } from './CefrCheckpointView';
 import { VerbChartsPanel } from './VerbChartsPanel';
+import { VERB_RULES } from '../engine/verbRules';
 import { IconCheck, IconChevronLeft, IconChevronRight, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
 import { LabDrillId, LanguageProgress } from '../types';
 import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
@@ -149,8 +150,9 @@ export const LabView: React.FC<Props> = ({
   onAttemptWeakSpot,
   onSaveCheckpoint
 }) => {
+  const hasRulesOnly = !pack.conjugation.supported && Boolean(VERB_RULES[pack.meta.id]);
   const normalizeTab = (t: LabSubTab): LabSubTab =>
-    t === 'conjugation' && !pack.conjugation.supported ? 'grammar' : t;
+    t === 'conjugation' && !pack.conjugation.supported && !hasRulesOnly ? 'grammar' : t;
 
   const [mode, setMode] = useState<'hub' | 'tool'>(initialSubTab ? 'tool' : 'hub');
   const [subTab, setSubTab] = useState<LabSubTab>(initialSubTab ? normalizeTab(initialSubTab) : 'grammar');
@@ -163,7 +165,7 @@ export const LabView: React.FC<Props> = ({
     if (initialSubTab) {
       setSubTab(normalizeTab(initialSubTab));
       setMode('tool');
-    } else if (!pack.conjugation.supported && subTab === 'conjugation') {
+    } else if (!pack.conjugation.supported && !hasRulesOnly && subTab === 'conjugation') {
       setSubTab('grammar');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -246,12 +248,19 @@ export const LabView: React.FC<Props> = ({
         </section>
 
         <div className="lab-hub-section">Core Practice</div>
-        <div className={`lab-hub-grid ${pack.conjugation.supported ? '' : 'lab-hub-grid-3'}`}>
+        <div className={`lab-hub-grid ${pack.conjugation.supported || hasRulesOnly ? '' : 'lab-hub-grid-3'}`}>
           {pack.conjugation.supported && (
             <button type="button" className="lab-tool-card" onClick={() => openTool('conjugation')} data-testid="lab-hub-verbs">
               <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="verbs" /></span>
               <span className="lab-tool-title">Verbs</span>
               <span className="lab-tool-sub">Drills + Rules &amp; Charts</span>
+            </button>
+          )}
+          {hasRulesOnly && (
+            <button type="button" className="lab-tool-card" onClick={() => openTool('conjugation')} data-testid="lab-hub-verbs">
+              <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="verbs" /></span>
+              <span className="lab-tool-title">Rules &amp; Charts</span>
+              <span className="lab-tool-sub">Particles, aspect &amp; measure words</span>
             </button>
           )}
           <button type="button" className="lab-tool-card" onClick={() => openTool('grammar')} data-testid="lab-hub-grammar">
@@ -292,7 +301,7 @@ export const LabView: React.FC<Props> = ({
             <button type="button" className="lab-back-btn" onClick={backToHub} data-testid="lab-back-btn">
               <IconChevronLeft size={18} /> Lab
             </button>
-            <h1 className="lab-tool-bar-title">{TOOL_TITLE[subTab]}</h1>
+            <h1 className="lab-tool-bar-title">{subTab === 'conjugation' && hasRulesOnly ? 'Rules & Charts' : TOOL_TITLE[subTab]}</h1>
           </div>
           {isSpeak && (
             <div className="seg-control lab-speak-toggle" role="tablist" aria-label="Speak & Listen mode" data-testid="speak-mode-toggle">
@@ -350,6 +359,9 @@ export const LabView: React.FC<Props> = ({
 
       {subTab === 'conjugation' && pack.conjugation.supported && (
         <ConjugationPanel pack={pack} dialect={dialect} audioSpeed={settings.audioSpeed} onRecordTopic={onRecordTopic} plan={plan} isToday={todayDrill === 'conjugation'} onLabProgress={onLabProgress} onBackToPlan={onBackToPlan} />
+      )}
+      {subTab === 'conjugation' && hasRulesOnly && (
+        <VerbChartsPanel pack={pack} dialect={dialect} audioSpeed={settings.audioSpeed} />
       )}
       {subTab === 'grammar' && (
         <GrammarDrillsPanel pack={pack} dialect={dialect} onRecordTopic={onRecordTopic} plan={plan} isToday={todayDrill === 'grammar'} onLabProgress={onLabProgress} onBackToPlan={onBackToPlan} />
@@ -1020,9 +1032,10 @@ const ShadowingPanel: React.FC<{
             <SpeedPill speed={settings.audioSpeed} onChange={(spd) => onUpdateSettings({ audioSpeed: spd })} testIdPrefix="shadow-speed" />
           </div>
 
-          <div style={{ fontFamily: 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
+          <div style={{ fontFamily: pack.meta.scriptType === 'hanzi' ? 'var(--font-cjk)' : 'var(--font-serif)', fontSize: 22, lineHeight: 1.5 }}>
             {text}
           </div>
+          {item.pinyin && <div style={{ color: 'var(--accent-text)', fontSize: 14, fontWeight: 600 }}>{item.pinyin}</div>}
           <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>{item.english}</div>
           <div className="notice-bar">
             <strong style={{ color: 'var(--text)' }}>Focus: </strong>{item.focus}
@@ -1113,7 +1126,7 @@ const ShadowingPanel: React.FC<{
                 className="pill"
                 onClick={() => speech.speak(ex.word.split('/')[0].trim(), dialect, settings.audioSpeed)}
               >
-                <IconVolume size={12} /> <strong>{ex.word}</strong> · {ex.meaning}
+                <IconVolume size={12} /> <strong>{ex.word}</strong> {ex.pinyin ? `(${ex.pinyin})` : ''} · {ex.meaning}
               </button>
             ))}
           </div>
@@ -1268,6 +1281,7 @@ const RoleplayPanel: React.FC<{
               </button>
             </div>
             <div style={{ fontSize: 16.5, fontWeight: 600 }}>{partnerText}</div>
+            {turn.partnerPinyin && <div style={{ fontSize: 13, color: 'var(--accent-text)' }}>{turn.partnerPinyin}</div>}
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{turn.partnerEnglish}</div>
           </div>
 
@@ -1355,6 +1369,7 @@ const RoleplayPanel: React.FC<{
                   </button>
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 600 }}>{modelText}</div>
+                {turn.modelPinyin && <div style={{ fontSize: 13, color: 'var(--accent-text)' }}>{turn.modelPinyin}</div>}
                 <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>{turn.modelEnglish}</div>
                 {turn.dialectNote && <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Note: {turn.dialectNote}</div>}
                 <button

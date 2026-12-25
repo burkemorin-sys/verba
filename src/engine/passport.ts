@@ -5,7 +5,8 @@ export type Landmark =
   | 'angel' | 'alcala' | 'machu' | 'obelisco' | 'sagrada' | 'plazaespana' | 'walls' | 'pyramid'
   | 'cristo' | 'belem' | 'bridge' | 'pelourinho' | 'skyline' | 'coast' | 'sintra' | 'amazon'
   | 'brandenburg' | 'frauenkirche' | 'stephansdom' | 'alps' | 'castle' | 'harbour' | 'dom' | 'dresden'
-  | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau' | 'montsaintmichel' | 'bordeaux';
+  | 'eiffel' | 'oldport' | 'lyon' | 'lavender' | 'promenade' | 'chateau' | 'montsaintmichel' | 'bordeaux'
+  | 'greatwall' | 'pearl' | 'pagoda' | 'karst' | 'panda' | 'westlake' | 'victoria' | 'templeheaven';
 
 export type StampShape = 'circle' | 'octagon' | 'rounded' | 'shield' | 'scallop';
 
@@ -76,7 +77,18 @@ const FR: StampDef[] = [
 ];
 
 
-export const PASSPORT_STAMPS: Record<string, StampDef[]> = { es: ES, pt: PT, de: DE, fr: FR };
+const ZH: StampDef[] = [
+  { id: 'zh-beijing', city: 'Beijing', landmarkName: 'Temple of Heaven', landmark: 'templeheaven', ink: '#B3241C', shape: 'circle', angle: -5, note: 'The Hall of Prayer for Good Harvests rises in deep blue glaze and golden rings at the heart of Beijing.', kind: 'level', level: 'A1' },
+  { id: 'zh-shanghai', city: 'Shanghai', landmarkName: 'Oriental Pearl Tower', landmark: 'pearl', ink: '#C0392B', shape: 'octagon', angle: 6, note: 'The Oriental Pearl sparkles across the Huangpu River against the sweeping glass skyline of Pudong.', kind: 'level', level: 'A2' },
+  { id: 'zh-xian', city: "Xi'an", landmarkName: 'Giant Wild Goose Pagoda', landmark: 'pagoda', ink: '#8C5A1E', shape: 'shield', angle: -6, note: "Ancient starting point of the Silk Road, Xi'an guards the Terracotta Army and the 7th-century pagoda.", kind: 'level', level: 'B1' },
+  { id: 'zh-guilin', city: 'Guilin', landmarkName: 'Li River Karst Peaks', landmark: 'karst', ink: '#2F6B4F', shape: 'scallop', angle: 3, note: "Guilin's limestone karst peaks rise like classical ink brushstrokes above the emerald waters of the Li River.", kind: 'level', level: 'B2' },
+  { id: 'zh-hangzhou', city: 'Hangzhou', landmarkName: 'West Lake Broken Bridge', landmark: 'westlake', ink: '#1F5F8B', shape: 'rounded', angle: -4, note: 'Willows, lotus ponds, and arched stone bridges make Hangzhou’s West Lake China’s timeless poetic retreat.', kind: 'level', level: 'C1' },
+  { id: 'zh-hongkong', city: 'Hong Kong', landmarkName: 'Victoria Harbour', landmark: 'victoria', ink: '#6B3FA0', shape: 'circle', angle: 5, note: 'Red-sailed junks glide beneath soaring neon-lit peaks along one of the world’s busiest natural harbors.', kind: 'level', level: 'C2' },
+  { id: 'zh-greatwall', city: 'Great Wall', landmarkName: 'Mutianyu Ramparts', landmark: 'greatwall', ink: '#9E3A24', shape: 'octagon', angle: -7, note: 'Stone watchtowers march across misty mountain ridges north of Beijing for thousands of kilometers.', kind: 'words', target: 100 },
+  { id: 'zh-chengdu', city: 'Chengdu', landmarkName: 'Giant Panda Sanctuary', landmark: 'panda', ink: '#2E2E32', shape: 'rounded', angle: 4, note: 'Capital of Sichuan teahouses and bold flavors, Chengdu is the lush bamboo home of the giant panda.', kind: 'streak', target: 7 }
+];
+
+export const PASSPORT_STAMPS: Record<string, StampDef[]> = { es: ES, pt: PT, de: DE, fr: FR, zh: ZH };
 
 /** Longest run of consecutive active days in the daily log (stamps, once earned, stay earned). */
 export function longestStreak(progress: LanguageProgress): number {

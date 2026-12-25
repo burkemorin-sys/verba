@@ -52,8 +52,7 @@ export const VerbChartsPanel: React.FC<Props> = ({ pack, dialect, audioSpeed }) 
       <div className="card stack" data-testid="verb-charts-unavailable">
         <h2 className="vc-title">Rules &amp; Charts</h2>
         <p style={{ color: 'var(--text-muted)', margin: 0 }}>
-          Verb Rules &amp; Charts are available for Spanish, Portuguese and German right now. {name} charts are coming soon
-          {' — keep practicing with the Drill tab in the meantime.'}
+          Verb Rules &amp; Charts are available for Spanish, Portuguese, German, French and Mandarin.
         </p>
       </div>
     );
@@ -70,7 +69,7 @@ export const VerbChartsPanel: React.FC<Props> = ({ pack, dialect, audioSpeed }) 
   const renderTable = (columns: { label: string; model?: string }[], rows: ChartRow[], testId?: string) => {
     const shown = rows.filter((r) => visible(r, dialectId));
     return (
-      <table className={'vc-table vc-cols-' + columns.length} data-testid={testId}>
+      <table className={'vc-table vc-cols-' + columns.length + (pack.meta.id === 'zh' ? ' vc-table-zh' : '')} data-testid={testId}>
         <thead>
           <tr>
             <th scope="col" className="vc-person-h"></th>
@@ -106,11 +105,11 @@ export const VerbChartsPanel: React.FC<Props> = ({ pack, dialect, audioSpeed }) 
   };
 
   return (
-    <div className="stack vc-panel" data-testid="verb-charts">
+    <div className={'stack vc-panel' + (pack.meta.id === 'zh' ? ' vc-panel-zh' : '')} data-testid="verb-charts">
       <div className="vc-head">
         <div>
           <h2 className="vc-title">{rules.title}</h2>
-          <p className="vc-sub">Tap any form to hear it. Highlighted letters are the endings.</p>
+          <p className="vc-sub">{pack.meta.id === 'zh' ? 'Tap any example to hear it. Highlighted characters are the key particles.' : 'Tap any form to hear it. Highlighted letters are the endings.'}</p>
         </div>
         <span className="pill pill-accent" data-testid="verb-charts-dialect">
           {dialect.shortLabel}

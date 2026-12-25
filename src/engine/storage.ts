@@ -18,14 +18,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   colorTheme: 'auto',
   dailyGoal: 15,
+  showPinyin: true,
+  toneColors: true,
   audioSpeed: 1.0,
   reviewMode: 'flip',
   soundEffects: true
 };
 
-const SUPPORTED_LANGUAGES: LanguageId[] = ['es', 'de', 'pt', 'fr'];
+const SUPPORTED_LANGUAGES: LanguageId[] = ['es', 'de', 'pt', 'fr', 'zh'];
 
-/** Saved active language, falling back to Spanish if it was removed (e.g. Mandarin 'zh') or is unknown. */
+/** Saved active language, falling back to Spanish only if unknown. */
 export function normalizeActiveLanguage(id: unknown): LanguageId {
   return SUPPORTED_LANGUAGES.includes(id as LanguageId) ? (id as LanguageId) : 'es';
 }
@@ -221,7 +223,7 @@ export function parseImportedState(raw: string): PersistedState | null {
 }
 
 
-const FOUNDATIONS_LANGS: LanguageId[] = ['es', 'pt', 'de', 'fr'];
+const FOUNDATIONS_LANGS: LanguageId[] = ['es', 'pt', 'de', 'fr', 'zh'];
 
 export function supportsFoundations(langId: LanguageId): boolean {
   return FOUNDATIONS_LANGS.includes(langId);

@@ -1,3 +1,4 @@
+import { ZH_DAYS } from './zhFoundations';
 import { LanguageId } from '../types';
 
 export interface FoundationsWord {
@@ -1742,5 +1743,6 @@ export const FOUNDATIONS_CURRICULUM: Partial<Record<LanguageId, FoundationsDay[]
   es: ES_DAYS,
   pt: PT_DAYS,
   de: DE_DAYS,
-  fr: FR_DAYS
+  fr: FR_DAYS,
+  zh: ZH_DAYS
 };

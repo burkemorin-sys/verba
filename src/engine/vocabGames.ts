@@ -17,6 +17,8 @@ export interface VocabItem {
   english: string;
   /** CEFR level. */
   level: CEFRLevel;
+  /** Optional pinyin (Mandarin). */
+  pinyin?: string;
   /** Optional part-of-speech hint. */
   pos?: string;
   /** Optional linked FSRS deck card id for unified mastery deduplication. */
@@ -54,9 +56,12 @@ function cleanEnglish(raw: string): string {
 
 const SKIP_POS = new Set(['art.', 'prep.', 'conj.', 'pron.', 'contr.', 'part.', 'dem.']);
 
-function isGoodTarget(target: string): boolean {
+function isGoodTarget(target: string, isHanzi: boolean): boolean {
   const t = target.trim();
   if (!t) return false;
+  if (isHanzi) {
+    return t.length >= 1 && t.length <= 6;
+  }
   const words = t.split(/\s+/);
   if (words.length > 3) return false;
   if (t.length < 2 || t.length > 24) return false;
@@ -78,6 +83,8 @@ function isGoodEnglish(en: string, target: string): boolean {
  * linking to deck cards when a card's clozeTarget matches so Words Mastered never double-counts.
  */
 export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabItem[] {
+  const isHanzi = pack.meta.scriptType === 'hanzi';
+
   // Map normalized clozeTarget -> deck cardId for deduplication with FSRS
   const cardByKey = new Map<string, string>();
   for (const card of pack.deck) {
@@ -93,10 +100,10 @@ export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabIt
     targetRaw: string,
     enRaw: string,
     level: CEFRLevel,
-    opts?: { pos?: string }
+    opts?: { pinyin?: string; pos?: string }
   ) => {
-    const target = targetRaw.trim().replace(/^[¡¿]+|[.,;:!?]+$/g, '').trim();
-    if (!isGoodTarget(target)) return;
+    const target = targetRaw.trim().replace(/^[¡¿]+|[.,;:!?。，！？；：]+$/g, '').trim();
+    if (!isGoodTarget(target, isHanzi)) return;
     const english = cleanEnglish(enRaw);
     if (!isGoodEnglish(english, target)) return;
     const id = normalizeVocabKey(target);
@@ -106,6 +113,7 @@ export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabIt
       target,
       english,
       level,
+      pinyin: opts?.pinyin,
       pos: opts?.pos,
       cardId: cardByKey.get(id)
     });
@@ -129,11 +137,11 @@ export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabIt
         if (tok.punct || !tok.en) continue;
         const pos = (tok.pos || '').toLowerCase().trim();
         // Skip tiny function words (articles, prepositions, etc.) when shorter than 4 chars
-        if (SKIP_POS.has(pos) && tok.text.trim().length < 4) continue;
+        if (!isHanzi && SKIP_POS.has(pos) && tok.text.trim().length < 4) continue;
         if (pos === 'prop. n.') continue;
         // Prefer lemma for nouns/adjectives/verbs when clean, else surface text
         const display = tok.text.trim();
-        addItem(display, tok.en, story.level, { pos: tok.pos });
+        addItem(display, tok.en, story.level, { pinyin: tok.pinyin, pos: tok.pos });
       }
     }
   }
@@ -146,7 +154,7 @@ export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabIt
     for (const concept of lesson.concepts) {
       for (const ex of concept.examples) {
         const target = resolveDialect(ex.target, dialectId);
-        addItem(target, ex.english, lesson.level);
+        addItem(target, ex.english, lesson.level, { pinyin: ex.pinyin });
       }
     }
   }
@@ -154,7 +162,7 @@ export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabIt
   // 4. Phonetic examples (especially helpful for French A1)
   for (const ph of pack.meta.phonetics) {
     for (const ex of ph.examples) {
-      addItem(ex.word, ex.meaning, 'A1');
+      addItem(ex.word, ex.meaning, 'A1', { pinyin: ex.pinyin });
     }
   }
 

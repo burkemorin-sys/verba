@@ -203,7 +203,7 @@ export const FoundationsView: React.FC<Props> = ({
           </div>
           <div className="fd-stat-pill">
             <strong>7</strong>
-            <span>Verb Charts</span>
+            <span>{pack.meta.id === 'zh' ? 'Tones & Charts' : 'Verb Charts'}</span>
           </div>
         </div>
 
@@ -379,7 +379,7 @@ export const FoundationsView: React.FC<Props> = ({
           data-testid="fd-part-verbs"
         >
           <span className="fd-part-badge">{verbDone ? <IconCheck size={12} /> : '2'}</span>
-          <span>Verb Chart</span>
+          <span>{pack.meta.id === 'zh' ? 'Tones & Charts' : 'Verb Chart'}</span>
         </button>
       </div>
 
@@ -541,7 +541,7 @@ export const FoundationsView: React.FC<Props> = ({
                     }}
                     data-testid="fd-vocab-next"
                   >
-                    {vocabIdx + 1 < vocabQuiz.length ? 'Next Word →' : 'Continue to Verb Chart →'}
+                    {vocabIdx + 1 < vocabQuiz.length ? 'Next Word →' : (pack.meta.id === 'zh' ? 'Continue to Tones & Charts →' : 'Continue to Verb Chart →')}
                   </button>
                 </div>
               )}

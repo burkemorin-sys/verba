@@ -20,6 +20,7 @@ export const MASCOTS: Record<string, MascotInfo> = {
   pt: { name: 'Capi', animal: 'Capybara', greet: ['Olá! Pronto para hoje?', 'Vamos praticar!'], thriving: ['Dia completo! Parabéns!', 'Que boa sequência!'], lonely: ['Onde você estava?', 'Senti sua falta...'], sad: ['Senti sua falta... vamos estudar um pouco!'] },
   de: { name: 'Bretzel', animal: 'Dachshund', greet: ['Hallo! Bereit für heute?', 'Lass uns üben!'], thriving: ['Tagesziel erreicht! Super!', 'Was für eine Serie!'], lonely: ['Wo warst du?', 'Ich habe dich vermisst...'], sad: ['Ich habe dich vermisst... lass uns ein bisschen lernen!'] },
   fr: { name: 'Mimi', animal: 'Cat', greet: ["Salut ! Prêt pour aujourd'hui ?", 'On pratique ?'], thriving: ['Journée réussie ! Bravo !', 'Quelle belle série !'], lonely: ['Où étais-tu ?', 'Tu m\'as manqué...'], sad: ['Tu m\'as manqué... étudions un peu !'] },
+  zh: { name: 'Bao', animal: 'Panda', greet: ['你好！准备好学习了吗？', '我们一起练习吧！'], thriving: ['今日目标完成！太棒了！', '坚持得真好！'], lonely: ['你去哪儿了？', '我想你了……'], sad: ['我想你了……来学习一会儿吧！'] }
 };
 
 function daysBetween(a: string, b: string): number {
@@ -504,7 +505,70 @@ const BeretCat: React.FC<ArtProps> = ({ mood }) => {
   );
 };
 
-const ART: Record<string, React.FC<ArtProps>> = { es: Llama, pt: Capybara, de: Dachshund, fr: BeretCat };
+/* ======================= Bao — giant panda ======================= */
+const Panda: React.FC<ArtProps> = ({ mood }) => {
+  const u = React.useId().replace(/:/g, '');
+  const droop = mood === 'sad' ? 7 : mood === 'lonely' ? 3.5 : 0;
+  return (
+    <svg viewBox="0 0 100 96" width="86" height="83" aria-hidden="true">
+      <defs>
+        <Radial id={u + 'white'} stops={[[0, '#FFFFFF'], [0.5, '#F6F1E6'], [0.82, '#E2DACA'], [1, '#C4BAA8']]} cx="35%" cy="25%" />
+        <Radial id={u + 'black'} stops={[[0, '#5A5A60'], [0.45, '#3A3A40'], [0.85, '#24242A'], [1, '#16161A']]} cx="35%" cy="25%" />
+        <Radial id={u + 'patch'} stops={[[0, '#4A4A52'], [0.6, '#2C2C32'], [1, '#18181C']]} cx="40%" cy="30%" />
+        <Linear id={u + 'bamboo'} stops={[[0, '#9BD67A'], [0.5, '#5FAE4A'], [1, '#2F7530']]} x2="1" />
+        <Radial id={u + 'iris'} stops={[[0.2, '#6A4A30'], [0.7, '#34220F'], [1, '#140C06']]} cx="50%" cy="40%" r="60%" />
+        <AO id={u + 'ao'} />
+              <Radial id={u + 'nose'} stops={[[0, '#4A4E55'], [0.5, '#1D2025'], [1, '#0A0B0E']]} cx="35%" cy="25%" />
+      </defs>
+      <TearDef />
+      <GroundShadow cx={50} rx={28} id={u + 'gs'} />
+      {/* back legs */}
+      <ellipse cx="33" cy="84" rx="7" ry="7" fill={'url(#' + u + 'black)'} opacity="0.85" />
+      <ellipse cx="67" cy="84" rx="7" ry="7" fill={'url(#' + u + 'black)'} opacity="0.85" />
+      {/* body */}
+      <ellipse cx="50" cy="62" rx="25" ry="21" fill={'url(#' + u + 'white)'} />
+      {/* shoulders / arms */}
+      <path d="M26 52 Q20 66 28 80 Q36 84 40 76 Q36 64 38 54 Z" fill={'url(#' + u + 'black)'} />
+      <path d="M74 52 Q80 66 72 80 Q64 84 60 76 Q64 64 62 54 Z" fill={'url(#' + u + 'black)'} />
+      <ellipse cx="50" cy="66" rx="13" ry="12" fill="#FFFDF8" opacity="0.7" />
+      <ellipse cx="50" cy="82" rx="22" ry="3.5" fill={'url(#' + u + 'ao)'} />
+      {/* front feet */}
+      <ellipse className="mascot-leg leg-0" cx="40" cy="85" rx="7.5" ry="6" fill={'url(#' + u + 'black)'} />
+      <ellipse className="mascot-leg leg-1" cx="60" cy="85" rx="7.5" ry="6" fill={'url(#' + u + 'black)'} />
+      <ellipse cx="38" cy="83" rx="2.5" ry="1.4" fill="#6A6A72" opacity="0.5" />
+      {/* head */}
+      <g transform={'translate(0 ' + droop + ')'}>
+        <circle cx="33" cy="17" r="8" fill={'url(#' + u + 'black)'} />
+        <circle cx="67" cy="17" r="8" fill={'url(#' + u + 'black)'} />
+        <circle cx="33" cy="17" r="4" fill="#4A4A52" opacity="0.6" />
+        <circle cx="67" cy="17" r="4" fill="#4A4A52" opacity="0.6" />
+        <ellipse cx="50" cy="34" rx="23" ry="20" fill={'url(#' + u + 'white)'} />
+        <ellipse cx="41" cy="35" rx="6.5" ry="8.5" fill={'url(#' + u + 'patch)'} transform="rotate(-20 41 35)" />
+        <ellipse cx="59" cy="35" rx="6.5" ry="8.5" fill={'url(#' + u + 'patch)'} transform="rotate(20 59 35)" />
+        <Eye x={41.5} y={35} mood={mood} id={u + 'iris'} r={3.3} white />
+        <Eye x={58.5} y={35} mood={mood} id={u + 'iris'} r={3.3} white />
+        <ellipse cx="50" cy="44" rx="3.4" ry="2.4" fill="#1E1E22" />
+        <ellipse cx="49" cy="43.3" rx="1.1" ry="0.6" fill="#8A8A92" opacity="0.8" />
+        <Mouth mood={mood} x={50} y={48} w={4} color="#2A2A2E" />
+        <Cheeks mood={mood} lx={35} rx={65} y={44} rx2={4.2} />
+        {/* bamboo sprig */}
+        <g transform="rotate(-18 72 58)">
+          <rect x="70" y="42" width="4" height="30" rx="2" fill={'url(#' + u + 'bamboo)'} />
+          <path d="M70 50 H74 M70 60 H74 M70 68 H74" stroke="#245C26" strokeWidth="1" />
+          <path d="M70.8 44 V70" stroke="#D6F2C0" strokeWidth="0.7" opacity="0.6" />
+          <path d="M74 48 Q84 40 90 44 Q83 50 74 51 Z" fill={'url(#' + u + 'bamboo)'} />
+          <path d="M74 56 Q66 50 60 54 Q66 59 74 59 Z" fill={'url(#' + u + 'bamboo)'} />
+          <path d="M76 47 Q83 44 88 44.5" stroke="#E2F7CF" strokeWidth="0.6" fill="none" opacity="0.8" />
+        </g>
+        {mood === 'sad' && <FeverPatch x={50} y={20} id={u + 'fp'} rot={-6} />}
+      </g>
+    </svg>
+  );
+};
+
+const ART: Record<string, React.FC<ArtProps>> = { es: Llama, pt: Capybara, de: Dachshund, fr: BeretCat, zh: Panda };
+
+
 
 const SIZE = 92;
 

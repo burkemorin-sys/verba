@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppSettings, DeckCard, DialectOption, LanguagePack, LanguageProgress, Story, StorySentence, StoryToken } from '../types';
-import { resolveDialect } from '../engine/text';
+import { resolveDialect, toneColorClass } from '../engine/text';
 import { speech } from '../engine/speech';
 import { IconCheck, IconChevronLeft, IconPlay, IconPlus, IconStop, IconTrash, IconVolume, IconX } from './Icons';
 import { getTodayPlan, recommendedStoryFor } from '../engine/dailyPlan';
@@ -139,6 +139,7 @@ export const ReaderView: React.FC<Props> = ({
       translation: sentence.english || (resolvedMeaning ? `"${token.text}" — ${resolvedMeaning}` : `From "${activeStory?.title || 'Pasted Text'}"`),
       literalNote: `${token.text}${token.lemma && token.lemma !== token.text.toLowerCase() ? ` (${token.lemma})` : ''}${resolvedMeaning ? ` = ${resolvedMeaning}` : ''}${token.note ? ' · ' + token.note : ''}`,
       grammarTag: isPasted ? 'From Pasted Text' : 'From Reader',
+      pinyin: token.pinyin,
       custom: true
     };
     onAddCustomCard(card);
@@ -315,6 +316,7 @@ export const ReaderView: React.FC<Props> = ({
     );
   }
 
+  const isCjk = pack.meta.scriptType === 'hanzi';
   const isPastedStory = activeStory.category === 'Pasted Text';
   const isRead = progress.readStories.includes(activeStory.id);
 
@@ -378,6 +380,24 @@ export const ReaderView: React.FC<Props> = ({
                 {showTranslations ? 'Hide English' : 'Show English'}
               </button>
             )}
+            {isCjk && (
+              <>
+                <button
+                  className={`btn btn-sm ${settings.showPinyin ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => onUpdateSettings({ showPinyin: !settings.showPinyin })}
+                  data-testid="toggle-pinyin-btn"
+                >
+                  Pinyin
+                </button>
+                <button
+                  className={`btn btn-sm ${settings.toneColors ? 'btn-primary' : 'btn-secondary'}`}
+                  onClick={() => onUpdateSettings({ toneColors: !settings.toneColors })}
+                  data-testid="toggle-tones-btn"
+                >
+                  Tones
+                </button>
+              </>
+            )}
           </div>
         </div>
 
@@ -386,7 +406,7 @@ export const ReaderView: React.FC<Props> = ({
         <div className="divider" style={{ margin: '6px 0' }} />
 
         {/* Story Sentences */}
-        <div className="reader-body">
+        <div className={`reader-body ${isCjk ? 'cjk' : ''}`}>
           {activeStory.sentences.map((sent, sIdx) => {
             const resolved = resolveDialect(sent.text, dialect.id);
             const active = speakingIdx === sIdx;
@@ -408,23 +428,48 @@ export const ReaderView: React.FC<Props> = ({
                     {sent.speaker && <span className="speaker-tag">{sent.speaker}</span>}
                     {displayTokens.map((tok, tIdx) => {
                       if (tok.punct) {
+                        if (isCjk && /^[。，！？；：、」』”’）》]/.test(tok.text) && tIdx > 0 && !displayTokens[tIdx - 1]?.punct) {
+                          return null;
+                        }
                         return (
                           <span key={tIdx} style={{ marginRight: tok.text === '—' || tok.text === '¿' || tok.text === '¡' ? 0 : 4 }}>
                             {tok.text}
                           </span>
                         );
                       }
+                      const nextTok = displayTokens[tIdx + 1];
+                      const trailCjkPunct = isCjk && nextTok?.punct && /^[。，！？；：、」』”’）》]/.test(nextTok.text) ? nextTok.text : '';
+                      const toneCls = isCjk && settings.toneColors ? toneColorClass(tok.tone) : '';
                       const isSel = selectedWord?.token === tok && selectedWord?.sentence.id === sent.id;
                       return (
                         <React.Fragment key={tIdx}>
-                          <span
-                            className={`word-tok ${isSel ? 'selected' : ''}`}
-                            onClick={() => openWordPopover(tok, sent)}
-                            data-testid={sIdx === 0 && tIdx === 0 ? 'first-story-word' : undefined}
-                          >
-                            <span>{tok.text}</span>
-                          </span>
-                          {!(displayTokens[tIdx + 1]?.punct && /^[.,;:?!)]/.test(displayTokens[tIdx + 1].text)) && ' '}
+                          {trailCjkPunct ? (
+                            <span style={{ whiteSpace: 'nowrap', display: 'inline-block' }}>
+                              <span
+                                className={`word-tok ${toneCls} ${isSel ? 'selected' : ''}`}
+                                onClick={() => openWordPopover(tok, sent)}
+                                data-testid={sIdx === 0 && tIdx === 0 ? 'first-story-word' : undefined}
+                              >
+                                {isCjk && settings.showPinyin && tok.pinyin && (
+                                  <span className="ruby-py">{tok.pinyin}</span>
+                                )}
+                                <span>{tok.text}</span>
+                              </span>
+                              <span className="cjk-punct-glue">{trailCjkPunct}</span>
+                            </span>
+                          ) : (
+                            <span
+                              className={`word-tok ${toneCls} ${isSel ? 'selected' : ''}`}
+                              onClick={() => openWordPopover(tok, sent)}
+                              data-testid={sIdx === 0 && tIdx === 0 ? 'first-story-word' : undefined}
+                            >
+                              {isCjk && settings.showPinyin && tok.pinyin && (
+                                <span className="ruby-py">{tok.pinyin}</span>
+                              )}
+                              <span>{tok.text}</span>
+                            </span>
+                          )}
+                          {!isCjk && !(nextTok?.punct && /^[.,;:?!)]/.test(nextTok.text)) && ' '}
                         </React.Fragment>
                       );
                     })}
@@ -513,10 +558,11 @@ export const ReaderView: React.FC<Props> = ({
               <div className="row" style={{ gap: 8 }}>
                 <span
                   style={{
-                    fontFamily: 'var(--font-serif)',
+                    fontFamily: isCjk ? 'var(--font-cjk)' : 'var(--font-serif)',
                     fontSize: 26,
                     fontWeight: 700
                   }}
+                  className={isCjk && settings.toneColors ? toneColorClass(selectedWord.token.tone) : ''}
                 >
                   {selectedWord.token.text}
                 </span>
@@ -526,6 +572,13 @@ export const ReaderView: React.FC<Props> = ({
                 <IconX size={17} />
               </button>
             </div>
+
+            {selectedWord.token.pinyin && (
+              <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--accent-text)' }}>
+                {selectedWord.token.pinyin}
+                {selectedWord.token.tone ? ` · Tone ${selectedWord.token.tone === 5 ? 'neutral' : selectedWord.token.tone}` : ''}
+              </div>
+            )}
 
             {isPastedStory || !selectedWord.token.en ? (
               <div className="stack" style={{ gap: 6 }}>
