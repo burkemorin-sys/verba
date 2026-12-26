@@ -1,5 +1,5 @@
 /* Verba offline-first service worker. Cache key updates automatically on every build. Network-first for the app shell; cache-first lazy caching for studio audio. */
-const CACHE = 'verba-a67cad4d8e';
+const CACHE = 'verba-4f35423646';
 const AUDIO_CACHE = 'verba-audio-v1';
 const ASSETS = [
   './',

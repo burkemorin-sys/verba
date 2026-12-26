@@ -460,6 +460,7 @@ export const App: React.FC = () => {
                     updateLangProgress((cur) => logDailyItems(recordWeakSpotAttempt(cur, key, correct).next, 1, 0.3));
                     return { clearedNow: immediate.clearedNow, streak: immediate.streak };
                   }}
+                  onOpenSettings={() => setShowSettings(true)}
                   onSaveCheckpoint={(level, passed, scorePct, passedAt) => {
                     updateLangProgress((cur) => {
                       const prev = cur.cefrCheckpoints?.[level];

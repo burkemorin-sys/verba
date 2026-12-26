@@ -28,8 +28,9 @@ import { ComboPill } from './ComboPill';
 import { GamesHub } from './GamesHub';
 import { GameHighScores } from '../types';
 import { VocabItem } from '../engine/vocabGames';
+import { SlangPanel } from './SlangPanel';
 
-export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay' | 'weakspots' | 'checkpoints' | 'games';
+export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay' | 'weakspots' | 'checkpoints' | 'games' | 'slang';
 
 interface Props {
   pack: LanguagePack;
@@ -50,6 +51,7 @@ interface Props {
   onUpdateInterceptLevel?: (level: CEFRLevel | 'ALL') => void;
   onAttemptWeakSpot: (key: string, correct: boolean) => { clearedNow: boolean; streak: number };
   onSaveCheckpoint: (level: CEFRLevel, passed: boolean, scorePct: number, passedAt?: string) => void;
+  onOpenSettings?: () => void;
 }
 
 const TOOL_TITLE: Record<LabSubTab, string> = {
@@ -59,10 +61,11 @@ const TOOL_TITLE: Record<LabSubTab, string> = {
   roleplay: 'Speak & Listen',
   weakspots: 'Weak Spots',
   checkpoints: 'Level Checkpoints',
-  games: 'Word Intercept'
+  games: 'Word Intercept',
+  slang: 'Slang'
 };
 
-const HubIcon: React.FC<{ kind: 'verbs' | 'grammar' | 'speak' | 'games' | 'target' | 'flag' | 'spark' }> = ({ kind }) => {
+const HubIcon: React.FC<{ kind: 'verbs' | 'grammar' | 'speak' | 'games' | 'target' | 'flag' | 'spark' | 'chat' }> = ({ kind }) => {
   const common = {
     width: 22,
     height: 22,
@@ -120,6 +123,13 @@ const HubIcon: React.FC<{ kind: 'verbs' | 'grammar' | 'speak' | 'games' | 'targe
           <path d="M5 4.5h11.5l-2 4 2 4H5" />
         </svg>
       );
+    case 'chat':
+      return (
+        <svg {...common}>
+          <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-4 3.5V16H6a2 2 0 0 1-2-2z" />
+          <path d="M8 9h8M8 12h5" />
+        </svg>
+      );
     case 'spark':
     default:
       return (
@@ -148,7 +158,8 @@ export const LabView: React.FC<Props> = ({
   onUpdateGameScores,
   onUpdateInterceptLevel,
   onAttemptWeakSpot,
-  onSaveCheckpoint
+  onSaveCheckpoint,
+  onOpenSettings
 }) => {
   const hasRulesOnly = !pack.conjugation.supported && Boolean(VERB_RULES[pack.meta.id]);
   const normalizeTab = (t: LabSubTab): LabSubTab =>
@@ -201,6 +212,7 @@ export const LabView: React.FC<Props> = ({
   const cpPassed = cpLevels.filter((l) => progress.cefrCheckpoints?.[l]?.passed).length;
   const isSpeak = subTab === 'shadowing' || subTab === 'roleplay';
   const hideChrome = subTab === 'games' && playingGame;
+  const matureOn = settings.matureContent === true;
 
   if (mode === 'hub') {
     return (
@@ -289,6 +301,16 @@ export const LabView: React.FC<Props> = ({
           <span className="pill lab-checkpoint-count" data-testid="lab-hub-checkpoints-count">{cpPassed}/6 passed</span>
           <IconChevronRight size={17} />
         </button>
+
+        <div className="lab-hub-section">Reference</div>
+        <button type="button" className="lab-checkpoint-card lab-slang-card" onClick={() => openTool('slang')} data-testid="lab-hub-slang">
+          <span className="lab-tool-icon lab-tool-icon-alt" aria-hidden="true"><HubIcon kind="chat" /></span>
+          <span className="lab-checkpoint-text">
+            <span className="lab-tool-title">{matureOn ? 'Slang & Swearing' : 'Everyday Slang'}</span>
+            <span className="lab-tool-sub">{matureOn ? 'Everyday slang, swear words & insults' : 'Casual words & phrases people really use'}</span>
+          </span>
+          <IconChevronRight size={17} />
+        </button>
       </div>
     );
   }
@@ -301,7 +323,7 @@ export const LabView: React.FC<Props> = ({
             <button type="button" className="lab-back-btn" onClick={backToHub} data-testid="lab-back-btn">
               <IconChevronLeft size={18} /> Lab
             </button>
-            <h1 className="lab-tool-bar-title">{subTab === 'conjugation' && hasRulesOnly ? 'Rules & Charts' : TOOL_TITLE[subTab]}</h1>
+            <h1 className="lab-tool-bar-title">{subTab === 'conjugation' && hasRulesOnly ? 'Rules & Charts' : subTab === 'slang' ? (matureOn ? 'Slang & Swearing' : 'Everyday Slang') : TOOL_TITLE[subTab]}</h1>
           </div>
           {isSpeak && (
             <div className="seg-control lab-speak-toggle" role="tablist" aria-label="Speak & Listen mode" data-testid="speak-mode-toggle">
@@ -341,6 +363,10 @@ export const LabView: React.FC<Props> = ({
             </div>
           )}
         </div>
+      )}
+
+      {subTab === 'slang' && (
+        <SlangPanel pack={pack} dialect={dialect} settings={settings} onOpenSettings={onOpenSettings} />
       )}
 
       {subTab === 'games' && (

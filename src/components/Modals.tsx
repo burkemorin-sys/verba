@@ -405,6 +405,26 @@ export const SettingsModal: React.FC<{
           </div>
         </div>
 
+        <div className="stack" style={{ gap: 6 }} data-testid="settings-mature-section">
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-muted)' }}>Content</span>
+          <div className="row-between" style={{ gap: 10 }}>
+            <span style={{ fontSize: 13.5 }}>
+              Show mature content (18+){' '}
+              <span style={{ color: 'var(--text-muted)', fontSize: 12.5 }}>· swear words &amp; insults in Lab</span>
+            </span>
+            <button
+              type="button"
+              className={'btn btn-sm ' + (settings.matureContent === true ? 'btn-primary' : 'btn-secondary')}
+              onClick={() => onUpdateSettings({ matureContent: settings.matureContent !== true })}
+              aria-pressed={settings.matureContent === true}
+              data-testid="settings-mature-toggle"
+            >
+              {settings.matureContent === true ? 'On' : 'Off'}
+            </button>
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Off by default. Everyday slang is always available in Lab.</span>
+        </div>
+
         <div className="divider" style={{ margin: '4px 0' }} />
 
         <button

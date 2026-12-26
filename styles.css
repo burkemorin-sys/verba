@@ -3374,3 +3374,94 @@ body,
   --tone-4: #C094FF;
   --tone-5: #A7A09A;
 }
+
+/* Lab → Slang & Swearing reference */
+.lab-slang-card { margin-top: 0; }
+.slang-panel { gap: 12px; }
+.slang-intro { margin: 0; font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+.slang-tabs { width: 100%; display: flex; }
+.slang-tabs .seg-btn { flex: 1; }
+.slang-tab-locked { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.slang-locked-note {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-size: 13px; color: var(--text-muted); line-height: 1.4;
+}
+.slang-locked-note > svg { flex: 0 0 auto; }
+.slang-locked-note > span { flex: 1; min-width: 0; }
+.slang-locked-note .btn { flex: 0 0 auto; }
+.slang-warning {
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--warn-soft); color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  font-size: 13px; line-height: 1.4;
+}
+.slang-toolbar { display: flex; gap: 8px; align-items: center; }
+.slang-search { flex: 1; min-width: 0; }
+.slang-toolbar .btn { flex: 0 0 auto; white-space: nowrap; }
+.slang-count { font-size: 12.5px; color: var(--text-muted); margin: -4px 2px; }
+.slang-list { gap: 10px; }
+.slang-card {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.slang-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.slang-dialect-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-text);
+}
+.slang-intensity {
+  font-size: 11.5px; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.slang-int-mild { background: var(--ok-soft); color: var(--ok); }
+.slang-int-moderate { background: var(--warn-soft); color: var(--warn); }
+.slang-int-strong { background: rgba(251, 146, 60, 0.16); color: #FB923C; }
+.slang-int-very-strong { background: var(--err-soft); color: var(--err); }
+[data-theme="light"] .slang-int-strong { color: #C2410C; background: rgba(234, 88, 12, 0.13); }
+.slang-term-row, .slang-quiz-term-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.slang-term-block { min-width: 0; display: flex; flex-direction: column; }
+.slang-term { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.slang-quiz-term { font-size: 28px; text-align: center; }
+.slang-py { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.slang-py-term { font-size: 14px; }
+.slang-speak {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-text);
+  border: 1px solid transparent;
+}
+.slang-speak-sm { width: 32px; height: 32px; }
+.slang-speak:active { transform: scale(0.95); }
+.slang-meaning { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+.slang-literal { font-size: 13px; color: var(--text-muted); }
+.slang-literal span { font-weight: 600; }
+.slang-example {
+  padding: 9px 11px; border-radius: 10px;
+  background: var(--surface-2);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.slang-example-row { display: flex; align-items: center; gap: 8px; }
+.slang-example-text { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.slang-example-en { font-size: 13px; color: var(--text-muted); line-height: 1.35; }
+.slang-usage { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.slang-usage-label { font-weight: 700; color: var(--text); }
+.slang-flag {
+  font-size: 12.5px; line-height: 1.4;
+  padding: 7px 10px; border-radius: 9px;
+  background: var(--warn-soft); color: var(--text);
+}
+.slang-quiz { display: flex; flex-direction: column; gap: 14px; }
+.slang-quiz .slang-quiz-term-row { justify-content: center; }
+.slang-quiz .slang-quiz-term-row > div { text-align: center; }
+.slang-quiz-actions { display: flex; gap: 8px; }
+.slang-quiz-actions .btn { flex: 1; }

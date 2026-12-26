@@ -401,6 +401,8 @@ export interface AppSettings {
   reviewMode?: 'flip' | 'type';
   /** UI sound effects (chimes, fanfares). Default ON; independent of spoken audio. */
   soundEffects?: boolean;
+  /** Show Swear Words & Insults in Lab → Slang. Default OFF (18+). */
+  matureContent?: boolean;
 }
 
 export type FoundationsStatus = 'active' | 'summary' | 'completed' | 'skipped';
