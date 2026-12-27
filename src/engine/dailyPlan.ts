@@ -20,6 +20,58 @@ export const LAB_DRILL_TARGET: Record<LabDrillId, number> = {
   roleplay: 1
 };
 
+/** Lab drills that can complete daily Step 4. Slang, Weak Spots, Checkpoints and games never count. */
+export const LAB_STEP_DRILLS: LabDrillId[] = ['shadowing', 'conjugation', 'grammar', 'roleplay'];
+
+export function labUnitWord(drill: LabDrillId, n: number): string {
+  if (drill === 'shadowing') return n === 1 ? 'sentence' : 'sentences';
+  if (drill === 'roleplay') return n === 1 ? 'exchange' : 'exchanges';
+  return n === 1 ? 'answer' : 'answers';
+}
+
+/**
+ * Per-drill Step 4 progress. Older saves only stored `labProgress`, which counted toward that day's
+ * suggested drill, so it is read as progress on `todayDrill` until per-drill progress is written.
+ */
+export function labProgressMap(plan: DailyPlanState, todayDrill: LabDrillId): Partial<Record<LabDrillId, number>> {
+  const raw = plan.labProgressByDrill;
+  if (raw && typeof raw === 'object') {
+    const out: Partial<Record<LabDrillId, number>> = {};
+    for (const d of LAB_STEP_DRILLS) {
+      const v = raw[d];
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[d] = v;
+    }
+    return out;
+  }
+  return plan.labProgress > 0 ? { [todayDrill]: plan.labProgress } : {};
+}
+
+/** Progress of one drill toward its own Step 4 target (capped at the target). */
+export function labDrillProgress(plan: DailyPlanState, todayDrill: LabDrillId, drill: LabDrillId): number {
+  return Math.min(labProgressMap(plan, todayDrill)[drill] ?? 0, LAB_DRILL_TARGET[drill]);
+}
+
+/**
+ * The drill whose progress Step 4 should display: today's pick if it was started,
+ * otherwise the started drill closest to finishing (ties keep a stable drill order).
+ */
+export function labActiveDrill(plan: DailyPlanState, todayDrill: LabDrillId): LabDrillId | null {
+  const map = labProgressMap(plan, todayDrill);
+  if ((map[todayDrill] ?? 0) > 0) return todayDrill;
+  let best: LabDrillId | null = null;
+  let bestRatio = 0;
+  for (const d of LAB_STEP_DRILLS) {
+    const v = map[d] ?? 0;
+    if (v <= 0) continue;
+    const ratio = v / LAB_DRILL_TARGET[d];
+    if (ratio > bestRatio) {
+      best = d;
+      bestRatio = ratio;
+    }
+  }
+  return best;
+}
+
 export function labDrillGoalText(drill: LabDrillId): string {
   if (drill === 'shadowing') return '3 sentences · ~3 min';
   if (drill === 'roleplay') return '1 exchange · ~3 min';
@@ -180,11 +232,18 @@ export function todaysLabDrill(pack: LanguagePack, date = new Date()): LabDrillI
 
 export function recordLabProgress(progress: LanguageProgress, pack: LanguagePack, drill: LabDrillId, amount = 1): LanguageProgress {
   const plan = getTodayPlan(progress);
-  if (drill !== todaysLabDrill(pack) || plan.labDone) {
+  // Any eligible Lab drill can advance Step 4; anything else (e.g. Slang) never counts.
+  if (!LAB_STEP_DRILLS.includes(drill) || plan.labDone) {
     return progress.dailyPlan && progress.dailyPlan.date === plan.date ? progress : { ...progress, dailyPlan: plan };
   }
-  const labProgress = plan.labProgress + amount;
-  return { ...progress, dailyPlan: { ...plan, labProgress, labDone: labProgress >= LAB_DRILL_TARGET[drill] } };
+  const todayDrill = todaysLabDrill(pack);
+  const map = { ...labProgressMap(plan, todayDrill) };
+  map[drill] = (map[drill] ?? 0) + amount;
+  const labDone = LAB_STEP_DRILLS.some((d) => (map[d] ?? 0) >= LAB_DRILL_TARGET[d]);
+  // Keep legacy labProgress in sync: today's pick if started, else the most advanced started drill.
+  const synced = labActiveDrill({ ...plan, labProgressByDrill: map }, todayDrill);
+  const labProgress = synced ? map[synced] ?? 0 : 0;
+  return { ...progress, dailyPlan: { ...plan, labProgressByDrill: map, labProgress, labDone } };
 }
 
 /** The single next unfinished lesson at or above the placed level. */

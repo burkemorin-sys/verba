@@ -136,6 +136,7 @@ export const PT_DECK_DIALECT_PATCHES: Record<string, PtDialectPatch> = {
   },
   'pt-a2-191': {
     sentence: { 'pt-BR': 'O trem regional faz paradas em vilarejos pitorescos.', 'pt-PT': 'O comboio regional faz paragens em aldeias pitorescas.' },
+    clozeTarget: { 'pt-BR': 'vilarejos', 'pt-PT': 'aldeias' },
     literalNote: { 'pt-BR': 'trem / paradas (Brazil).', 'pt-PT': 'comboio / paragens (Portugal).' }
   },
   'pt-a2-199': {
@@ -153,6 +154,7 @@ export const PT_DECK_DIALECT_PATCHES: Record<string, PtDialectPatch> = {
   },
   'pt-a2-216': {
     sentence: { 'pt-BR': 'A equipe comemorou a entrega do projeto no restaurante.', 'pt-PT': 'A equipa festejou a entrega do projeto no restaurante.' },
+    clozeTarget: { 'pt-BR': 'comemorou', 'pt-PT': 'festejou' },
     literalNote: { 'pt-BR': 'equipe (Brazil).', 'pt-PT': 'equipa (Portugal).' }
   },
   'pt-b1-8': {
@@ -234,6 +236,7 @@ export const PT_DECK_DIALECT_PATCHES: Record<string, PtDialectPatch> = {
   },
   'pt-b2-123': {
     sentence: { 'pt-BR': 'Compramos a passagem à vista para obter dez por cento de desconto.', 'pt-PT': 'Comprámos o bilhete a pronto para obter dez por cento de desconto.' },
+    clozeTarget: { 'pt-BR': 'à vista', 'pt-PT': 'a pronto' },
     literalNote: { 'pt-BR': 'passagem à vista (Brazil).', 'pt-PT': 'bilhete a pronto (Portugal).' }
   },
   'pt-b2-144': {
@@ -246,6 +249,7 @@ export const PT_DECK_DIALECT_PATCHES: Record<string, PtDialectPatch> = {
   },
   'pt-c1-131': {
     sentence: { 'pt-BR': 'O trânsito hoje estava parado demais, né? Ainda bem que vim de metrô.', 'pt-PT': 'O trânsito hoje estava demasiado parado, não é? Ainda bem que vim de metro.' },
+    clozeTarget: { 'pt-BR': 'né', 'pt-PT': 'não é' },
     literalNote: { 'pt-BR': 'né? / metrô (Brazil).', 'pt-PT': 'não é? / metro (Portugal).' }
   }
 };

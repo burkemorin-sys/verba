@@ -15,7 +15,10 @@ const COMPLETED_OVERRIDES: Record<string, string | Record<string, string>> = {
   'zh-g-aspect-q5': '我没买。',
   'fr-gd-si-q2': 'Si j’avais plus de vacances, j’irais au Québec cet hiver.',
   'zh-g-babei-q6': '我把苹果吃掉了。',
-  'zh-g-register-q1': '将'
+  'zh-g-register-q1': '将',
+  'fr-gd-c2-style-q1': 'Peut-être a-t-il finalement renoncé à ce projet risqué.',
+  'fr-gd-c2-style-q3': 'Encore faut-il vérifier la fiabilité de ces sources.',
+  'fr-gd-c2-style-q7': 'À peine eut-il ouvert la porte que le téléphone sonna.'
 };
 
 function fillBlanks(text: string, pieces: string[]): string {

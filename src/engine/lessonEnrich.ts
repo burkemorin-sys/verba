@@ -15,7 +15,15 @@ function allDialectValues(v: DialectText | undefined): string[] {
 }
 
 function cleanTranslateAnswer(s: string): string {
-  return s.replace(/^—s*/, '').trim();
+  return s.replace(/^—\s*/, '').trim();
+}
+
+/** Short opening hint for typed recall: first two words, or (for space-less scripts like Mandarin) the first two characters. */
+function translateHint(primary: string): string {
+  const text = primary.trim();
+  if (/\s/.test(text)) return text.split(/\s+/).slice(0, 2).join(' ') + '…';
+  const chars = Array.from(text.replace(/[\p{P}\p{S}]/gu, ''));
+  return chars.slice(0, Math.min(2, Math.max(1, chars.length - 1))).join('') + '…';
 }
 
 /** Deck translations tagged with CEFR level, used as shape-matched listening distractors. */
@@ -139,7 +147,7 @@ export function enrichCurriculumExercises(
         english: ex2.english,
         answer: answerVal,
         acceptedAnswers: allAlts,
-        hint: primary.split(' ').slice(0, 2).join(' ') + '…',
+        hint: translateHint(primary),
         explanation:
           typeof answerVal === 'object'
             ? Object.fromEntries(

@@ -21,7 +21,7 @@ import { VerbChartsPanel } from './VerbChartsPanel';
 import { VERB_RULES } from '../engine/verbRules';
 import { IconCheck, IconChevronLeft, IconChevronRight, IconMic, IconPlay, IconPlus, IconStop, IconVolume } from './Icons';
 import { LabDrillId, LanguageProgress } from '../types';
-import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, getTodayPlan, todaysLabDrill } from '../engine/dailyPlan';
+import { LAB_DRILL_LABEL, LAB_DRILL_TARGET, LAB_STEP_DRILLS, getTodayPlan, todaysLabDrill, labDrillProgress, labUnitWord } from '../engine/dailyPlan';
 import { DrillCompleteCard, RoundCounter } from './DrillComplete';
 import { playCorrect, playFanfare, playWrong } from '../engine/sfx';
 import { ComboPill } from './ComboPill';
@@ -207,8 +207,28 @@ export const LabView: React.FC<Props> = ({
   };
 
   const drillTarget = LAB_DRILL_TARGET[todayDrill];
-  const drillDone = Math.min(plan.labProgress, drillTarget);
+  const drillDone = labDrillProgress(plan, todayDrill, todayDrill);
   const pickCta = plan.labDone ? 'Practice Again' : drillDone > 0 ? 'Continue' : 'Start';
+  // "Today's Pick" badge on the hub card that holds today's suggested drill (while Step 4 is open).
+  const pickBadge = (drills: LabDrillId[]) =>
+    !plan.labDone && drills.includes(todayDrill) ? (
+      <span className="pill pill-today lab-tool-pick" data-testid="lab-hub-pick-badge">Today's Pick</span>
+    ) : null;
+  // Live Step 4 progress inside whichever eligible drill is open.
+  const stepDrill: LabDrillId | null = (LAB_STEP_DRILLS as string[]).includes(subTab) ? (subTab as LabDrillId) : null;
+  const stepDone = stepDrill ? labDrillProgress(plan, todayDrill, stepDrill) : 0;
+  const stepTarget = stepDrill ? LAB_DRILL_TARGET[stepDrill] : 0;
+  const wasLabDone = useRef(plan.labDone);
+  const [showLabComplete, setShowLabComplete] = useState(false);
+  useEffect(() => {
+    if (!wasLabDone.current && plan.labDone) {
+      setShowLabComplete(true);
+      const t = window.setTimeout(() => setShowLabComplete(false), 4500);
+      wasLabDone.current = true;
+      return () => window.clearTimeout(t);
+    }
+    wasLabDone.current = plan.labDone;
+  }, [plan.labDone]);
   const cpLevels: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const cpPassed = cpLevels.filter((l) => progress.cefrCheckpoints?.[l]?.passed).length;
   const isSpeak = subTab === 'shadowing' || subTab === 'roleplay';
@@ -267,6 +287,7 @@ export const LabView: React.FC<Props> = ({
               <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="verbs" /></span>
               <span className="lab-tool-title">Verbs</span>
               <span className="lab-tool-sub">Drills + Rules &amp; Charts</span>
+              {pickBadge(['conjugation'])}
             </button>
           )}
           {hasRulesOnly && (
@@ -280,11 +301,13 @@ export const LabView: React.FC<Props> = ({
             <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="grammar" /></span>
             <span className="lab-tool-title">Grammar</span>
             <span className="lab-tool-sub">Targeted topic drills</span>
+            {pickBadge(['grammar'])}
           </button>
           <button type="button" className="lab-tool-card" onClick={() => openTool('shadowing')} data-testid="lab-hub-speak">
             <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="speak" /></span>
             <span className="lab-tool-title">Speak &amp; Listen</span>
             <span className="lab-tool-sub">Shadowing &amp; Roleplay</span>
+            {pickBadge(['shadowing', 'roleplay'])}
           </button>
           <button type="button" className="lab-tool-card" onClick={() => openTool('games')} data-testid="lab-hub-games">
             <span className="lab-tool-icon" aria-hidden="true"><HubIcon kind="games" /></span>
@@ -350,16 +373,24 @@ export const LabView: React.FC<Props> = ({
               </button>
             </div>
           )}
-          {subTab === todayDrill && (
-            <div className="lab-today-strip" data-testid="lab-today-strip">
-              <span className="pill pill-today">Today's Pick</span>
-              <span>{LAB_DRILL_LABEL[todayDrill]}</span>
+          {stepDrill && (!plan.labDone || showLabComplete) && (
+            <div
+              className={`lab-today-strip lab-step-pill ${plan.labDone ? 'is-complete' : ''}`}
+              data-testid="lab-today-strip"
+              role="status"
+            >
               {plan.labDone ? (
-                <span className="pill pill-ok" data-testid="lab-done-today">Done today ✓</span>
+                <span className="lab-step-pill-text" data-testid="lab-step-complete">Today's Lab complete ✓</span>
               ) : (
-                <span className="lab-today-count" data-testid="lab-today-count">
-                  {drillDone} / {drillTarget}
-                </span>
+                <>
+                  {stepDrill === todayDrill && <span className="pill pill-today">Today's Pick</span>}
+                  <span className="lab-step-pill-text" data-testid="lab-step-progress">
+                    Today's Lab · {stepDone} / {stepTarget} {labUnitWord(stepDrill, stepTarget)}
+                  </span>
+                  <span className="lab-step-meter" aria-hidden="true">
+                    <span style={{ width: Math.round((stepDone / stepTarget) * 100) + '%' }} />
+                  </span>
+                </>
               )}
             </div>
           )}
@@ -562,7 +593,7 @@ const ConjugationPanel: React.FC<{
 
       {showComplete ? (
         <DrillCompleteCard
-          summary={'You answered ' + ROUND + ' conjugation prompts (' + roundCorrect + ' correct).' + (isToday && plan.labDone ? " Today's Lab step is done." : '')}
+          summary={'You answered ' + ROUND + ' conjugation prompts (' + roundCorrect + ' correct).' + (plan.labDone ? " Today's Lab step is done." : '')}
           onBackToPlan={onBackToPlan}
           onKeepGoing={() => {
             setShowComplete(false);
@@ -810,7 +841,7 @@ const GrammarDrillsPanel: React.FC<{
 
       {showComplete || (finished && roundAnswered > 0 && showComplete) ? (
         <DrillCompleteCard
-          summary={'You answered ' + roundAnswered + ' grammar questions (' + roundCorrect + ' correct).' + (isToday && plan.labDone ? " Today's Lab step is done." : '')}
+          summary={'You answered ' + roundAnswered + ' grammar questions (' + roundCorrect + ' correct).' + (plan.labDone ? " Today's Lab step is done." : '')}
           onBackToPlan={onBackToPlan}
           onKeepGoing={() => {
             setShowComplete(false);
@@ -1045,7 +1076,7 @@ const ShadowingPanel: React.FC<{
     <div className="stack">
       {showComplete ? (
         <DrillCompleteCard
-          summary={'You practiced ' + shadowDone + ' shadowing sentences.' + (isToday && plan.labDone ? " Today's Lab step is done." : '')}
+          summary={'You practiced ' + shadowDone + ' shadowing sentences.' + (plan.labDone ? " Today's Lab step is done." : '')}
           onBackToPlan={onBackToPlan}
           onKeepGoing={() => {
             setShowComplete(false);
@@ -1278,7 +1309,7 @@ const RoleplayPanel: React.FC<{
         </div>
       </div>
 
-      {exchangeDone && isToday && plan.labDone && (
+      {exchangeDone && plan.labDone && (
         <DrillCompleteCard
           title="Exchange Complete!"
           summary="You completed today's roleplay exchange. Today's Lab step is done."

@@ -3489,3 +3489,48 @@ body,
   line-height: 1.45;
   color: var(--text-muted);
 }
+
+/* Lab hub: "Today's Pick" badge on the card that holds today's suggested Step 4 drill */
+.lab-tool-pick {
+  margin-top: 6px;
+  font-size: 11px;
+  padding: 2px 8px;
+  letter-spacing: 0.01em;
+}
+.lab-hub-grid-3 .lab-tool-card:first-child .lab-tool-pick { grid-column: 2; justify-self: start; }
+
+/* In-drill live Step 4 progress pill */
+.lab-step-pill {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.lab-step-pill .pill-today { font-size: 11px; padding: 1px 7px; }
+.lab-step-pill-text { font-variant-numeric: tabular-nums; }
+.lab-step-meter {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.lab-step-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+.lab-step-pill.is-complete {
+  background: var(--ok-soft);
+  border-color: transparent;
+  color: var(--ok);
+}

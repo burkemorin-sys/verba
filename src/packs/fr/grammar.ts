@@ -290,7 +290,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['un', 'une', 'des', 'le'],
         correctIndex: 1,
         explanation: 'Idée is feminine: une excellente idée.'
-      }
+      },
+      {
+        prompt: 'Nous allons ___ cinéma ce soir.',
+        options: ['au', 'à le', 'à la', 'aux'],
+        correctIndex: 0,
+        explanation: 'à + le contracts to au: aller au cinéma.'
+      },
+      {
+        prompt: 'Le chat dort sur ___ canapé du salon.',
+        options: ['le', 'la', 'les', 'un'],
+        correctIndex: 0,
+        explanation: 'Canapé is masculine: sur le canapé.'
+      },
+      {
+        prompt: 'Elle vient ___ Canada pour ses études.',
+        options: ['du', 'de la', 'de le', 'des'],
+        correctIndex: 0,
+        explanation: 'de + le contracts to du: venir du Canada.'
+      },
+      {
+        prompt: 'J’ai acheté ___ pommes au marché.',
+        options: ['des', 'du', 'de la', 'un'],
+        correctIndex: 0,
+        explanation: 'Plural indefinite article: des pommes.'
+      },
     ]
   },
   {
@@ -334,7 +358,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['du', 'de la', 'de', 'à la'],
         correctIndex: 1,
         explanation: 'Abstract uncountable feminine nouns take de la (de la patience).'
-      }
+      },
+      {
+        prompt: 'Au petit-déjeuner, elle boit ___ thé.',
+        options: ['du', 'de la', 'de l\'', 'des'],
+        correctIndex: 0,
+        explanation: 'Thé is masculine: boire du thé.'
+      },
+      {
+        prompt: 'Je voudrais ___ eau, s’il vous plaît.',
+        options: ['du', 'de la', 'de l\'', 'des'],
+        correctIndex: 2,
+        explanation: 'Before a vowel sound, de l’ is used: de l’eau.'
+      },
+      {
+        prompt: 'Il n’y a plus ___ lait dans le frigo.',
+        options: ['du', 'de la', 'de', 'des'],
+        correctIndex: 2,
+        explanation: 'After a negation, the partitive becomes de: plus de lait.'
+      },
+      {
+        prompt: 'Vous prenez ___ sucre dans votre café ?',
+        options: ['du', 'de la', 'de', 'des'],
+        correctIndex: 0,
+        explanation: 'Sucre is masculine and uncountable here: du sucre.'
+      },
     ]
   },
   // A2 (2)
@@ -379,7 +427,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['rentré', 'rentrés', 'rentrée', 'rentrées'],
         correctIndex: 3,
         explanation: 'Feminine plural subject elles + être → rentrées (+es).'
-      }
+      },
+      {
+        prompt: 'Hier soir, elle ___ regardé un documentaire.',
+        options: ['a', 'est', 'était', 'va'],
+        correctIndex: 0,
+        explanation: 'Regarder takes avoir: elle a regardé.'
+      },
+      {
+        prompt: 'Nous ___ arrivés en retard à la réunion.',
+        options: ['avons', 'sommes', 'étions', 'allons'],
+        correctIndex: 1,
+        explanation: 'Arriver takes être, and the participle agrees: nous sommes arrivés.'
+      },
+      {
+        prompt: 'Tu ___ descendu les valises tout seul ?',
+        options: ['as', 'es', 'étais', 'vas'],
+        correctIndex: 0,
+        explanation: 'Descendre with a direct object (les valises) takes avoir: tu as descendu.'
+      },
+      {
+        prompt: 'Ils ___ restés à la maison toute la journée.',
+        options: ['ont', 'sont', 'avaient', 'vont'],
+        correctIndex: 1,
+        explanation: 'Rester takes être: ils sont restés.'
+      },
     ]
   },
   {
@@ -423,7 +495,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['vous', 'se', 'nous', 'les'],
         correctIndex: 0,
         explanation: 'Vous pairs with vous: Vous vous êtes bien amusés ?'
-      }
+      },
+      {
+        prompt: 'Vous ___ couchez tard le samedi soir ?',
+        options: ['vous', 'se', 'nous', 'te'],
+        correctIndex: 0,
+        explanation: 'The reflexive pronoun for vous is vous: vous vous couchez.'
+      },
+      {
+        prompt: 'Ils ___ sont levés très tôt ce matin.',
+        options: ['se', 'leur', 'les', 'lui'],
+        correctIndex: 0,
+        explanation: 'Reflexive passé composé: ils se sont levés.'
+      },
+      {
+        prompt: 'Tu ___ es trompé de rue, je crois.',
+        options: ['t’', 'te', 's’', 'toi'],
+        correctIndex: 0,
+        explanation: 'Before a vowel, te becomes t’: tu t’es trompé.'
+      },
+      {
+        prompt: 'Je ___ suis reposée après le voyage.',
+        options: ['me', 'm’', 'se', 'moi'],
+        correctIndex: 0,
+        explanation: 'Suis begins with a consonant, so me stays me: je me suis reposée.'
+      },
     ]
   },
   // B1 (3)
@@ -468,7 +564,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['partaient', 'sont partis', 'partent', 'étaient partis'],
         correctIndex: 1,
         explanation: 'A bounded, completed trip last year takes the passé composé.'
-      }
+      },
+      {
+        prompt: 'Quand nous étions enfants, nous ___ souvent au parc.',
+        options: ['allions', 'sommes allés', 'allons', 'irons'],
+        correctIndex: 0,
+        explanation: 'A repeated childhood habit takes the imparfait: nous allions.'
+      },
+      {
+        prompt: 'Hier, pendant que je ___ , le facteur a sonné.',
+        options: ['dormais', 'ai dormi', 'dors', 'dormirai'],
+        correctIndex: 0,
+        explanation: 'The ongoing background action takes the imparfait: je dormais.'
+      },
+      {
+        prompt: 'Tout à coup, elle ___ et a quitté la pièce.',
+        options: ['se levait', 's’est levée', 'se lève', 's’était levée'],
+        correctIndex: 1,
+        explanation: 'Tout à coup introduces a sudden completed event: passé composé.'
+      },
+      {
+        prompt: 'En 2010, ils ___ à Paris pendant deux ans.',
+        options: ['habitaient', 'ont habité', 'habitent', 'avaient habité'],
+        correctIndex: 1,
+        explanation: 'A finished period in the past (pendant deux ans) takes the passé composé.'
+      },
     ]
   },
   {
@@ -512,7 +632,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['te', 'lui', 'en', 'y'],
         correctIndex: 0,
         explanation: 'me/te/nous/vous come before le/la/les: il te la prête.'
-      }
+      },
+      {
+        prompt: 'Tu veux du fromage ? — Oui, j’___ veux un peu.',
+        options: ['en', 'y', 'le', 'lui'],
+        correctIndex: 0,
+        explanation: 'En replaces du/de la/des + noun: j’en veux un peu.'
+      },
+      {
+        prompt: 'Tu vas à la bibliothèque ? — Oui, j’___ vais maintenant.',
+        options: ['y', 'en', 'la', 'lui'],
+        correctIndex: 0,
+        explanation: 'Y replaces à + place: j’y vais.'
+      },
+      {
+        prompt: 'Tu connais Marie ? — Oui, je ___ connais depuis longtemps.',
+        options: ['la', 'lui', 'leur', 'en'],
+        correctIndex: 0,
+        explanation: 'Marie is a direct object, feminine: je la connais.'
+      },
+      {
+        prompt: 'Tu téléphones à ton frère ? — Oui, je ___ téléphone ce soir.',
+        options: ['lui', 'le', 'la', 'les'],
+        correctIndex: 0,
+        explanation: 'Téléphoner à quelqu’un takes the indirect pronoun lui.'
+      },
     ]
   },
   {
@@ -556,7 +700,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['que', 'qui', 'dont', 'où'],
         correctIndex: 1,
         explanation: 'ce qui = "what / that which" as the subject of ferait.'
-      }
+      },
+      {
+        prompt: 'La femme ___ parle avec le directeur est notre professeure.',
+        options: ['qui', 'que', 'dont', 'où'],
+        correctIndex: 0,
+        explanation: 'Qui is the subject of the relative clause: la femme qui parle.'
+      },
+      {
+        prompt: 'Le livre ___ tu m’as prêté est passionnant.',
+        options: ['que', 'qui', 'dont', 'où'],
+        correctIndex: 0,
+        explanation: 'Que is the direct object: le livre que tu m’as prêté.'
+      },
+      {
+        prompt: 'C’est la ville ___ je suis né.',
+        options: ['où', 'que', 'qui', 'dont'],
+        correctIndex: 0,
+        explanation: 'Où refers to a place: la ville où je suis né.'
+      },
+      {
+        prompt: 'Voici le collègue ___ la fille étudie à Lyon.',
+        options: ['dont', 'que', 'qui', 'où'],
+        correctIndex: 0,
+        explanation: 'Dont expresses possession (la fille de ce collègue).'
+      },
     ]
   },
   // B2 (2)
@@ -601,7 +769,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['fasse', 'fera', 'fait', 'ferait'],
         correctIndex: 1,
         explanation: 'Watch out! Espérer que takes the indicative (futur: fera), not the subjunctive.'
-      }
+      },
+      {
+        prompt: 'Il est important que nous ___ à l’heure.',
+        options: ['sommes', 'soyons', 'serons', 'étions'],
+        correctIndex: 1,
+        explanation: 'Il est important que takes the subjunctive: que nous soyons.'
+      },
+      {
+        prompt: 'Je veux que tu ___ la vérité.',
+        options: ['dis', 'dises', 'diras', 'disais'],
+        correctIndex: 1,
+        explanation: 'Vouloir que takes the subjunctive: que tu dises.'
+      },
+      {
+        prompt: 'Avant que vous ___ , vérifiez vos billets.',
+        options: ['partez', 'partiez', 'partirez', 'êtes partis'],
+        correctIndex: 1,
+        explanation: 'Avant que always takes the subjunctive: avant que vous partiez.'
+      },
+      {
+        prompt: 'Pourvu qu’il ___ beau ce week-end !',
+        options: ['fait', 'fasse', 'fera', 'faisait'],
+        correctIndex: 1,
+        explanation: 'Pourvu que expresses a wish and takes the subjunctive: fasse.'
+      },
     ]
   },
   {
@@ -645,7 +837,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['avez', 'aurez', 'auriez', 'aviez'],
         correctIndex: 2,
         explanation: 'Au cas où takes the conditionnel: au cas où vous auriez.'
-      }
+      },
+      {
+        prompt: 'Si tu viens demain, nous ___ ensemble.',
+        options: ['déjeunerons', 'déjeunerions', 'déjeunions', 'aurions déjeuné'],
+        correctIndex: 0,
+        explanation: 'Si + present → future: nous déjeunerons.'
+      },
+      {
+        prompt: 'Si j’étais toi, je ___ ce cours.',
+        options: ['suis', 'suivrai', 'suivrais', 'aurais suivi'],
+        correctIndex: 2,
+        explanation: 'Si + imparfait → conditional: je suivrais.'
+      },
+      {
+        prompt: 'Si elle ___ su la réponse, elle aurait répondu.',
+        options: ['a', 'avait', 'aurait', 'est'],
+        correctIndex: 1,
+        explanation: 'Si + plus-que-parfait → past conditional: si elle avait su.'
+      },
+      {
+        prompt: 'Si nous avions réservé plus tôt, nous ___ une meilleure place.',
+        options: ['aurons', 'aurions eu', 'avions', 'avons eu'],
+        correctIndex: 1,
+        explanation: 'Past unreal condition: nous aurions eu.'
+      },
     ]
   },
   // C1 (2)
@@ -690,7 +906,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['quitte à', 'faute de', 'en dépit de', 'à moins que'],
         correctIndex: 0,
         explanation: 'Quitte à + infinitive = "even if it means...".'
-      }
+      },
+      {
+        prompt: '___ la pluie, le match a quand même eu lieu.',
+        options: ['Malgré', 'Bien que', 'Pourtant', 'Afin que'],
+        correctIndex: 0,
+        explanation: 'Malgré + noun = despite: malgré la pluie.'
+      },
+      {
+        prompt: 'Il a réussi, ___ il ait eu peu de temps.',
+        options: ['bien qu’', 'malgré', 'pourtant', 'tandis que'],
+        correctIndex: 0,
+        explanation: 'Bien que + subjunctive = although: bien qu’il ait eu.'
+      },
+      {
+        prompt: 'Nous partirons tôt ___ éviter les embouteillages.',
+        options: ['afin d’', 'malgré', 'faute de', 'quoique'],
+        correctIndex: 0,
+        explanation: 'Afin de + infinitive expresses purpose.'
+      },
+      {
+        prompt: 'Elle est fatiguée ; ___ , elle continue à travailler.',
+        options: ['pourtant', 'malgré', 'afin de', 'faute de'],
+        correctIndex: 0,
+        explanation: 'Pourtant (however) links two contrasting clauses.'
+      },
     ]
   },
   {
@@ -734,7 +974,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['parlé', 'parlés', 'parlée', 'parlées'],
         correctIndex: 0,
         explanation: 'On parle À quelqu’un (indirect object), so se is indirect and parlé stays invariable.'
-      }
+      },
+      {
+        prompt: 'La chanson que nous avons ___ était magnifique.',
+        options: ['entendu', 'entendus', 'entendue', 'entendues'],
+        correctIndex: 2,
+        explanation: 'The preceding direct object la chanson (feminine singular) triggers agreement: entendue.'
+      },
+      {
+        prompt: 'Elles se sont ___ au téléphone hier soir.',
+        options: ['parlé', 'parlées', 'parlée', 'parlés'],
+        correctIndex: 0,
+        explanation: 'Se parler: se is indirect, so the participle stays invariable.'
+      },
+      {
+        prompt: 'En ___ la porte, il a vu ses amis.',
+        options: ['ouvrir', 'ouvert', 'ouvrant', 'ouvrait'],
+        correctIndex: 2,
+        explanation: 'En + present participle (ouvrant) = while opening.'
+      },
+      {
+        prompt: 'Les fleurs que j’ai ___ sentent très bon.',
+        options: ['acheté', 'achetée', 'achetés', 'achetées'],
+        correctIndex: 3,
+        explanation: 'Les fleurs (feminine plural) precedes the verb: achetées.'
+      },
     ]
   },
   // C2 (1)
@@ -779,7 +1043,31 @@ const RAW_FR_DRILLS: SimpleDrill[] = [
         options: ['est', 'soit', 'sera', 'était'],
         correctIndex: 1,
         explanation: 'Quoi qu’il en soit ("Be that as it may") is a fixed C2 subjunctive idiom.'
-      }
+      },
+      {
+        prompt: 'À peine ___-il ouvert la porte que le téléphone sonna.',
+        options: ['eut', 'a', 'avait', 'ait'],
+        correctIndex: 0,
+        explanation: 'À peine + passé antérieur (eut ouvert) is the literary way to say “hardly had he…”.'
+      },
+      {
+        prompt: 'Il est rare que l’on ___ une telle occasion deux fois.',
+        options: ['a', 'ait', 'aura', 'avait'],
+        correctIndex: 1,
+        explanation: 'Il est rare que takes the subjunctive: que l’on ait.'
+      },
+      {
+        prompt: 'Si tant est que l’on ___ lui faire confiance, il faudra des preuves.',
+        options: ['peut', 'puisse', 'pourra', 'pouvait'],
+        correctIndex: 1,
+        explanation: 'Si tant est que (“if indeed”) takes the subjunctive: puisse.'
+      },
+      {
+        prompt: 'Toujours est-___ que la décision a été prise.',
+        options: ['il', 'elle', 'on', 'ce'],
+        correctIndex: 0,
+        explanation: 'Toujours est-il que (“the fact remains that”) is a fixed inverted expression.'
+      },
     ]
   }
 ];

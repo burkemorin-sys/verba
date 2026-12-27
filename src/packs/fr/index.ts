@@ -1,4 +1,5 @@
 import { withGrammarEnglish } from '../../engine/grammarEnglish';
+import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { frenchMeta, frenchPlacement } from './meta';
 import { frenchCurriculum } from './curriculum';
@@ -10,7 +11,7 @@ import { frenchShadowing, frenchRoleplays } from './roleplays';
 export const frenchPack: LanguagePack = {
   meta: frenchMeta,
   placement: frenchPlacement,
-  curriculum: frenchCurriculum,
+  curriculum: enrichCurriculumExercises(frenchCurriculum, frenchDeck, 'fr-FR'),
   deck: frenchDeck,
   stories: frenchStories,
   conjugation: frenchConjugation,

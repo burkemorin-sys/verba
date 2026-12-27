@@ -352,6 +352,12 @@ export interface DailyPlanState {
   readDone: boolean;
   labDone: boolean;
   labProgress: number;
+  /**
+   * Step 4 progress per Lab drill (shadowing sentences, conjugation/grammar answers, roleplay exchanges).
+   * Any eligible drill that reaches its own target completes Step 4. Optional for backward compatibility
+   * with older saves, where `labProgress` counted only toward that day's suggested drill.
+   */
+  labProgressByDrill?: Partial<Record<LabDrillId, number>>;
 }
 
 export interface LanguageProgress {

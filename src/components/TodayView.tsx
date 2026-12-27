@@ -10,7 +10,10 @@ import {
   nextLessonFor,
   recommendedStoryFor,
   reviewStatus,
-  todaysLabDrill
+  todaysLabDrill,
+  labActiveDrill,
+  labDrillProgress,
+  labUnitWord
 } from '../engine/dailyPlan';
 import { IconCheck, IconChevronRight, IconPlay } from './Icons';
 import { IconCompass } from './StudyFlow';
@@ -106,9 +109,20 @@ export const TodayView: React.FC<Props> = ({
     ? story.level + ' · ' + story.title
     : 'No stories yet';
 
+  // Step 4 can be completed with today's pick or any other eligible Lab drill.
+  const startedDrill = labActiveDrill(plan, drill);
   const labDetail = plan.labDone
     ? 'Done ✓'
-    : LAB_DRILL_LABEL[drill] + ' · ' + (plan.labProgress > 0 ? Math.min(plan.labProgress, drillTarget) + ' / ' + drillTarget + ' · ' : '') + labDrillGoalText(drill);
+    : startedDrill
+    ? LAB_DRILL_LABEL[startedDrill] +
+      ' · ' +
+      labDrillProgress(plan, drill, startedDrill) +
+      ' / ' +
+      LAB_DRILL_TARGET[startedDrill] +
+      ' ' +
+      labUnitWord(startedDrill, LAB_DRILL_TARGET[startedDrill]) +
+      (startedDrill === drill ? '' : " · Today's pick: " + LAB_DRILL_LABEL[drill])
+    : LAB_DRILL_LABEL[drill] + ' · ' + labDrillGoalText(drill);
 
   const rows: { n: number; title: string; detail: string; done: boolean; run: () => void; testId: string }[] = [
     { n: 1, title: 'Review', detail: reviewDetail, done: review.complete, run: onStartReview, testId: 'plan-step-review' },

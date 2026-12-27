@@ -1,4 +1,5 @@
 import { withGrammarEnglish } from '../../engine/grammarEnglish';
+import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { mandarinMeta, mandarinPlacement } from './meta';
 import { mandarinCurriculum } from './curriculum';
@@ -17,15 +18,19 @@ import { mandarinShadowing, mandarinRoleplays } from './roleplays';
 export const mandarinPack: LanguagePack = {
   meta: mandarinMeta,
   placement: mandarinPlacement,
-  curriculum: [
-    ...mandarinCurriculum,
-    ...zhCurriculumA1Extra,
-    ...zhCurriculumA2,
-    ...zhCurriculumB1,
-    ...zhCurriculumB2,
-    ...zhCurriculumC1,
-    ...zhCurriculumC2
-  ],
+  curriculum: enrichCurriculumExercises(
+    [
+      ...mandarinCurriculum,
+      ...zhCurriculumA1Extra,
+      ...zhCurriculumA2,
+      ...zhCurriculumB1,
+      ...zhCurriculumB2,
+      ...zhCurriculumC1,
+      ...zhCurriculumC2
+    ],
+    mandarinDeck,
+    'zh-CN'
+  ),
   deck: mandarinDeck,
   stories: [
     ...mandarinStories,
