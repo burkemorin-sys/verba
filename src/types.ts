@@ -73,7 +73,14 @@ export interface LessonConcept {
   examples: LessonExample[];
 }
 
-export type LessonExercise =
+export interface LessonExerciseMeta {
+  /** Stable unique identifier within the lesson bank for rotation history tracking. */
+  id?: string;
+  /** Normalized phrase key used to prevent repeating the same target phrase in one session. */
+  phraseGroup?: string;
+}
+
+export type LessonExercise = LessonExerciseMeta & (
   | {
       type: 'choice';
       prompt: DialectText;
@@ -134,7 +141,8 @@ export type LessonExercise =
       acceptedAnswers?: string[];
       explanation: DialectText;
       dialectVariants?: DialectVariantMap;
-    };
+    }
+);
 
 export interface Lesson {
   id: string;
@@ -336,6 +344,11 @@ export interface WeakSpotRecord {
   cleared?: boolean;
 }
 
+export interface LessonExerciseHistoryEntry {
+  seen: number;
+  lastSeen: number;
+}
+
 export interface CefrCheckpointRecord {
   passed: boolean;
   bestScore: number;
@@ -385,6 +398,8 @@ export interface LanguageProgress {
   weakSpots?: Record<string, WeakSpotRecord>;
   /** CEFR mastery checkpoint exam outcomes by level (A1..C2). */
   cefrCheckpoints?: Partial<Record<CEFRLevel, CefrCheckpointRecord>>;
+  /** Per-lesson exercise rotation history (lessonId -> exerciseId -> { seen, lastSeen }). */
+  lessonHistory?: Record<string, Record<string, LessonExerciseHistoryEntry>>;
 }
 
 export interface GameVocabRecord {

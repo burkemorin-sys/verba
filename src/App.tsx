@@ -37,6 +37,7 @@ import { Header } from './components/Header';
 import { TabBar, TabId } from './components/TabBar';
 import { TodayView } from './components/TodayView';
 import { LessonRunner } from './components/LessonRunner';
+import { recordLessonSessionHistory } from './engine/lessonSession';
 import { ReviewView } from './components/ReviewView';
 import { ReaderView } from './components/ReaderView';
 import { LabSubTab, LabView } from './components/LabView';
@@ -302,6 +303,7 @@ export const App: React.FC = () => {
               pack={pack}
               dialect={dialect}
               lesson={activeLesson}
+              lessonHistory={progress.lessonHistory?.[activeLesson.id]}
               audioSpeed={state.settings.audioSpeed}
               onChangeAudioSpeed={(audioSpeed) => updateSettings({ audioSpeed })}
               onRecordWeakSpot={(item) => updateLangProgress((cur) => recordWeakSpot(cur, item))}
@@ -315,12 +317,19 @@ export const App: React.FC = () => {
                 if (!rv.complete) return { label: 'Continue to Step 1 · Review', run: () => { setActiveLesson(null); setTab('review'); } };
                 return null;
               })()}
-              onComplete={(lessonId, correct, total) => {
+              onComplete={(lessonId, correct, total, exerciseIds) => {
                 updateLangProgress((cur) => {
                   const completed = cur.completedLessons.includes(lessonId)
                     ? cur.completedLessons
                     : [...cur.completedLessons, lessonId];
-                  return markPlanStep(logDailyItems({ ...cur, completedLessons: completed }, Math.max(2, total), Math.max(2, correct)), 'lessonDone');
+                  const nextHistory =
+                    exerciseIds && exerciseIds.length > 0
+                      ? recordLessonSessionHistory(cur.lessonHistory, lessonId, exerciseIds)
+                      : cur.lessonHistory;
+                  return markPlanStep(
+                    logDailyItems({ ...cur, completedLessons: completed, lessonHistory: nextHistory }, Math.max(2, total), Math.max(2, correct)),
+                    'lessonDone'
+                  );
                 });
               }}
             />

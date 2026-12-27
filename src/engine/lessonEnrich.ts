@@ -51,6 +51,8 @@ export function enrichCurriculumExercises(
     l.concepts.flatMap((c) => c.examples.filter((ex) => Boolean(ex.english)).map((ex) => ({ text: stripGlossNote(ex.english), level: l.level })))
   )];
   return lessons.map((lesson, lessonIdx) => {
+    // Full authored 3x lesson banks (>= 15 exercises) do not need concept-example recycling or 6-item capping.
+    if (lesson.exercises.length >= 15) return lesson;
     const base = [...lesson.exercises];
     const hasListen = base.some((e) => e.type === 'listen');
     const hasSpeak = base.some((e) => e.type === 'speak');

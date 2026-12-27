@@ -1,5 +1,7 @@
 import { withGrammarEnglish } from '../../engine/grammarEnglish';
+import { applyLessonBanks } from '../../engine/lessonBankBuilder';
 import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
+import { mandarinLessonBanks } from './lessonBanks';
 import { LanguagePack } from '../../types';
 import { mandarinMeta, mandarinPlacement } from './meta';
 import { mandarinCurriculum } from './curriculum';
@@ -19,15 +21,22 @@ export const mandarinPack: LanguagePack = {
   meta: mandarinMeta,
   placement: mandarinPlacement,
   curriculum: enrichCurriculumExercises(
-    [
-      ...mandarinCurriculum,
-      ...zhCurriculumA1Extra,
-      ...zhCurriculumA2,
-      ...zhCurriculumB1,
-      ...zhCurriculumB2,
-      ...zhCurriculumC1,
-      ...zhCurriculumC2
-    ],
+    applyLessonBanks(
+      [
+        ...mandarinCurriculum,
+        ...zhCurriculumA1Extra,
+        ...zhCurriculumA2,
+        ...zhCurriculumB1,
+        ...zhCurriculumB2,
+        ...zhCurriculumC1,
+        ...zhCurriculumC2
+      ],
+      mandarinLessonBanks,
+      mandarinDeck,
+      'zh-CN',
+      mandarinMeta.dialects.map((d) => d.id),
+      'hanzi'
+    ),
     mandarinDeck,
     'zh-CN'
   ),

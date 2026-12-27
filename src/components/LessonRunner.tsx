@@ -2,7 +2,8 @@ import { applyStudentGender } from '../engine/gender';
 import { buildChoiceOptions, DistractorCandidate, stripGlossNote } from '../engine/distractors';
 import { FOUNDATIONS_CURRICULUM } from '../engine/foundations';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AudioSpeed, DialectOption, LanguagePack, Lesson, LessonExercise, WeakSpotSource } from '../types';
+import { AudioSpeed, DialectOption, LanguagePack, Lesson, LessonExercise, LessonExerciseHistoryEntry, WeakSpotSource } from '../types';
+import { drawLessonSession } from '../engine/lessonSession';
 import { GradeResult, gradeTypedAnswer, resolveDialect, resolveDialectText } from '../engine/text';
 import { hasSpeechRecognition, scoreSpokenPhrase, speech, SpokenScoreResult, startRecognition } from '../engine/speech';
 import { IconCheck, IconChevronLeft, IconMic, IconStop, IconVolume } from './Icons';
@@ -15,10 +16,11 @@ interface Props {
   pack: LanguagePack;
   dialect: DialectOption;
   lesson: Lesson;
+  lessonHistory?: Record<string, LessonExerciseHistoryEntry>;
   audioSpeed: AudioSpeed;
   onChangeAudioSpeed: (spd: AudioSpeed) => void;
   onRecordWeakSpot?: (item: { target: string; english: string; source: WeakSpotSource }) => void;
-  onComplete: (lessonId: string, correct: number, total: number) => void;
+  onComplete: (lessonId: string, correct: number, total: number, exerciseIds?: string[]) => void;
   onBack: () => void;
   /** Optional "continue to the next daily step" action shown on the Lesson Complete screen. */
   nextStep?: { label: string; run: () => void } | null;
@@ -86,6 +88,7 @@ export const LessonRunner: React.FC<Props> = ({
   pack,
   dialect,
   lesson,
+  lessonHistory,
   audioSpeed,
   onChangeAudioSpeed,
   onRecordWeakSpot,
@@ -93,7 +96,20 @@ export const LessonRunner: React.FC<Props> = ({
   onBack,
   nextStep
 }) => {
-  const exercises = useMemo(() => buildLessonExercises(lesson, pack, dialect.id), [lesson, pack, dialect.id]);
+  const [sessionSeed, setSessionSeed] = useState(0);
+  // Snapshot the drawn session when the lesson opens (or when replaying), so saving history on completion
+  // does not re-shuffle exercises while on the Lesson Complete screen.
+  const historyRef = useRef(lessonHistory);
+  historyRef.current = lessonHistory;
+  const session = useMemo(() => {
+    if (lesson.exercises.length >= 15) {
+      return drawLessonSession(lesson, historyRef.current, undefined, pack.meta.defaultDialect);
+    }
+    const builtList = buildLessonExercises(lesson, pack, dialect.id);
+    return drawLessonSession({ ...lesson, exercises: builtList }, historyRef.current, undefined, pack.meta.defaultDialect);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson, pack, dialect.id, sessionSeed]);
+  const exercises = session.exercises;
   const [phase, setPhase] = useState<'learn' | 'practice' | 'done'>('learn');
   const [exIdx, setExIdx] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
@@ -237,7 +253,8 @@ export const LessonRunner: React.FC<Props> = ({
       speech.getStudentGender(),
       pack.meta.id
     );
-    const grade = gradeTypedAnswer(built.join(' '), expected, ex.acceptedAnswers || []);
+    const joined = built.join(pack.meta.scriptType === 'hanzi' ? '' : ' ');
+    const grade = gradeTypedAnswer(joined, expected, ex.acceptedAnswers || []);
     if (grade.correct) {
       setScore((s) => s + 1);
       playCorrect();
@@ -319,7 +336,7 @@ export const LessonRunner: React.FC<Props> = ({
     } else {
       setPhase('done');
       playFanfare();
-      onComplete(lesson.id, score, Math.max(0, exercises.length - skippedCount));
+      onComplete(lesson.id, score, Math.max(0, exercises.length - skippedCount), session.exerciseIds);
     }
   };
 
@@ -774,6 +791,22 @@ export const LessonRunner: React.FC<Props> = ({
           {nextStep && (
             <button className="btn btn-primary btn-full" onClick={nextStep.run} data-testid="lesson-continue-next-step">
               {nextStep.label}
+            </button>
+          )}
+          {lesson.exercises.length >= 10 && (
+            <button
+              className="btn btn-secondary btn-full"
+              data-testid="lesson-replay-fresh"
+              onClick={() => {
+                setSessionSeed((n) => n + 1);
+                setPhase('practice');
+                setExIdx(0);
+                setScore(0);
+                setSkippedCount(0);
+                resetExercise();
+              }}
+            >
+              Practice Again (Fresh Set)
             </button>
           )}
           <button className={'btn ' + (nextStep ? 'btn-secondary' : 'btn-primary')} onClick={onBack} data-testid="lesson-back-today">Back to Today</button>
