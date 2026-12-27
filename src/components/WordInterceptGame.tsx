@@ -8,10 +8,13 @@ import {
   getAvailableLevels,
   countGameMasteredWords,
   getWordStreak,
-  normalizeVocabKey,
   pickSpawnVocab,
   isFiveStarVocab,
-  pickShapeMatchedVocab
+  pickShapeMatchedVocab,
+  englishMeaningsOverlap,
+  meaningConflictsWithAny,
+  vocabAnswerMatches,
+  RECENT_SPAWN_COOLDOWN
 } from '../engine/vocabGames';
 import {
   playFortHit,
@@ -271,9 +274,19 @@ export const WordInterceptGame: React.FC<Props> = ({
     setOptions(next);
   };
 
+  // English glosses of the words currently falling (compared by overlapping meaning).
   const activeAnswerKeys = () => {
     const sim = simRef.current;
-    return new Set(sim.missiles.filter((m) => !m.intercepted).map((m) => normalizeVocabKey(m.item.english)));
+    return new Set(sim.missiles.filter((m) => !m.intercepted).map((m) => m.item.english));
+  };
+
+  // Recently spawned word ids (cooldown so the same words don't keep coming back).
+  const recentSpawnRef = useRef<string[]>([]);
+  const noteSpawn = (id: string) => {
+    const recent = recentSpawnRef.current;
+    recent.push(id);
+    const cap = Math.max(4, Math.min(RECENT_SPAWN_COOLDOWN, Math.floor(poolRef.current.length / 4)));
+    while (recent.length > cap) recent.shift();
   };
 
   /** Elimination / reset: rebuild all 6 buttons (remaining active answers + fresh distractors) and shuffle. */
@@ -287,10 +300,11 @@ export const WordInterceptGame: React.FC<Props> = ({
     const sorted = [...active].sort((a, b) => b.t - a.t);
     for (const m of sorted) {
       if (chosen.length >= 6) break;
-      const enKey = normalizeVocabKey(m.item.english);
-      if (!usedEn.has(enKey)) {
+      // Skip a falling word whose meaning overlaps a button already chosen (spawn prevents this;
+      // the forgiving tap match still accepts either button if it ever happens).
+      if (!meaningConflictsWithAny(m.item.english, usedEn)) {
         usedIds.add(m.item.id);
-        usedEn.add(enKey);
+        usedEn.add(m.item.english);
         chosen.push(m.item);
       }
     }
@@ -317,16 +331,16 @@ export const WordInterceptGame: React.FC<Props> = ({
    */
   const ensureOptionForSpawn = (item: VocabItem) => {
     const current = optionsRef.current;
-    const key = normalizeVocabKey(item.english);
     if (current.length < 6) {
       syncOptions();
       return;
     }
-    if (current.some((o) => normalizeVocabKey(o.english) === key)) return;
+    // Already answerable if a button carries the same or an overlapping English meaning.
+    if (current.some((o) => englishMeaningsOverlap(o.english, item.english))) return;
     const activeKeys = activeAnswerKeys();
     const distractorSlots = current
-      .map((o, idx) => ({ idx, key: normalizeVocabKey(o.english) }))
-      .filter((s) => !activeKeys.has(s.key))
+      .map((o, idx) => ({ idx, en: o.english }))
+      .filter((s) => !meaningConflictsWithAny(s.en, activeKeys))
       .map((s) => s.idx);
     if (distractorSlots.length === 0) return;
     const slot = distractorSlots[Math.floor(Math.random() * distractorSlots.length)];
@@ -347,36 +361,40 @@ export const WordInterceptGame: React.FC<Props> = ({
     if (active.length >= maxConcurrent) return;
 
     const usedIds = new Set(active.map((m) => m.item.id));
-    const usedEn = new Set(active.map((m) => normalizeVocabKey(m.item.english)));
+    const usedEn = new Set(active.map((m) => m.item.english));
+    const recentIds = new Set(recentSpawnRef.current);
+    const spawnOpts = { recentIds };
+    const progressNow = progressRef.current;
+    const fiveStar = (wd: VocabItem) => isFiveStarVocab(progressNow, wd);
+    const available = (wd: VocabItem) => !usedIds.has(wd.id) && !meaningConflictsWithAny(wd.english, usedEn);
     // Prefer (when available) a word whose translation already sits in a distractor button,
     // so spawning never has to change any button at all.
-    const shownKeys = new Set(optionsRef.current.map((o) => normalizeVocabKey(o.english)));
-    const distractorShown = poolRef.current.filter(
-      (wd) =>
-        shownKeys.has(normalizeVocabKey(wd.english)) &&
-        !usedIds.has(wd.id) &&
-        !usedEn.has(normalizeVocabKey(wd.english))
+    const shownGlosses = optionsRef.current.map((o) => o.english);
+    let distractorShown = poolRef.current.filter(
+      (wd) => available(wd) && shownGlosses.some((g) => englishMeaningsOverlap(wd.english, g))
     );
-    let item: VocabItem;
     // Don't let the "already shown as a decoy" shortcut pull back 5-star words while
     // unmastered words are still available elsewhere in the pool.
-    const fiveStar = (wd: VocabItem) => isFiveStarVocab(progressRef.current, wd);
-    const distractorShortcutOk =
-      distractorShown.length > 0 &&
-      (distractorShown.some((wd) => !fiveStar(wd)) ||
-        !poolRef.current.some(
-          (wd) => !usedIds.has(wd.id) && !usedEn.has(normalizeVocabKey(wd.english)) && !fiveStar(wd)
-        ));
-    if (distractorShortcutOk && Math.random() < 0.5) {
-      // Weighted so 5-star (mastered) words fall less often while unmastered words remain.
-      const picks = pickSpawnVocab(distractorShown, progressRef.current, 1, usedIds, usedEn);
-      if (picks.length === 0) return;
-      item = picks[0];
-    } else {
-      const picks = pickSpawnVocab(poolRef.current, progressRef.current, 1, usedIds, usedEn);
-      if (picks.length === 0) return;
-      item = picks[0];
+    if (distractorShown.length > 0 && distractorShown.every(fiveStar) && poolRef.current.some((wd) => available(wd) && !fiveStar(wd))) {
+      distractorShown = [];
     }
+    // ...nor recently spawned words while fresh words are available.
+    if (distractorShown.length > 0 && distractorShown.every((wd) => recentIds.has(wd.id))) {
+      const freshElsewhere = poolRef.current.some(
+        (wd) => available(wd) && !recentIds.has(wd.id) && (!fiveStar(wd) || poolRef.current.every((x) => !available(x) || fiveStar(x)))
+      );
+      if (freshElsewhere) distractorShown = [];
+    }
+    let item: VocabItem | undefined;
+    if (distractorShown.length > 0 && Math.random() < 0.5) {
+      // Weighted so 5-star (mastered) words fall rarely while unmastered words remain.
+      item = pickSpawnVocab(distractorShown, progressNow, 1, usedIds, usedEn, spawnOpts)[0];
+    }
+    if (!item) {
+      item = pickSpawnVocab(poolRef.current, progressNow, 1, usedIds, usedEn, spawnOpts)[0];
+    }
+    if (!item) return;
+    noteSpawn(item.id);
 
     const fort = aliveForts[Math.floor(Math.random() * aliveForts.length)];
     const startX = width * (0.14 + Math.random() * 0.72);
@@ -524,6 +542,7 @@ export const WordInterceptGame: React.FC<Props> = ({
     setStatusBanner(null);
     setMasteredToast(null);
     optionsRef.current = [];
+    recentSpawnRef.current = [];
     const canvas = canvasRef.current;
     const w = canvas ? canvas.clientWidth || 358 : 358;
     const h = canvas ? canvas.clientHeight || 295 : 295;
@@ -2026,10 +2045,10 @@ export const WordInterceptGame: React.FC<Props> = ({
   const handleOptionTap = (opt: VocabItem) => {
     if (paused || gameOver) return;
     const sim = simRef.current;
-    const optEn = normalizeVocabKey(opt.english);
-    // Find lowest active missile whose translation matches tapped button
+    // Find lowest active missile answered by the tapped button: same item, same target word, or
+    // an overlapping English meaning (e.g. "high / tall" vs "tall / high").
     const matching = sim.missiles
-      .filter((m) => !m.intercepted && normalizeVocabKey(m.item.english) === optEn)
+      .filter((m) => !m.intercepted && vocabAnswerMatches(opt, m.item))
       .sort((a, b) => b.t - a.t);
 
     if (matching.length > 0) {
