@@ -1,3 +1,4 @@
+import { withGrammarEnglish } from '../../engine/grammarEnglish';
 import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { spanishMeta, spanishPlacement } from './meta';
@@ -14,7 +15,7 @@ export const spanishPack: LanguagePack = {
   deck: spanishDeck,
   stories: spanishStories,
   conjugation: spanishConjugation,
-  grammarDrills: spanishGrammarDrills,
+  grammarDrills: withGrammarEnglish('es', spanishGrammarDrills),
   shadowing: spanishShadowing,
   roleplays: spanishRoleplays
 };

@@ -39,7 +39,8 @@ export const ReaderView: React.FC<Props> = ({
 }) => {
   const [activeStory, setActiveStory] = useState<Story | null>(null);
   const [filterLevel, setFilterLevel] = useState<string>('ALL');
-  const [showTranslations, setShowTranslations] = useState(false);
+  // English translation under each paragraph is ON by default; the toggle turns it off.
+  const [showTranslations, setShowTranslations] = useState(true);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [selectedWord, setSelectedWord] = useState<{ token: StoryToken; sentence: StorySentence } | null>(null);

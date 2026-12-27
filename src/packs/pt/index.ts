@@ -1,3 +1,4 @@
+import { withGrammarEnglish } from '../../engine/grammarEnglish';
 import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { portugueseMeta, portuguesePlacement } from './meta';
@@ -14,7 +15,7 @@ export const portuguesePack: LanguagePack = {
   deck: portugueseDeck,
   stories: portugueseStories,
   conjugation: portugueseConjugation,
-  grammarDrills: portugueseGrammarDrills,
+  grammarDrills: withGrammarEnglish('pt', portugueseGrammarDrills),
   shadowing: portugueseShadowing,
   roleplays: portugueseRoleplays
 };

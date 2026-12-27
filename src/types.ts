@@ -235,6 +235,8 @@ export interface GrammarQuestion {
   options: string[];
   correctIndex: number;
   explanation: DialectText;
+  /** English translation of the completed sentence; shown only after an answer is picked. */
+  english?: DialectText;
   dialectVariants?: DialectVariantMap;
 }
 

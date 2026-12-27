@@ -1,3 +1,4 @@
+import { withGrammarEnglish } from '../../engine/grammarEnglish';
 import { LanguagePack } from '../../types';
 import { frenchMeta, frenchPlacement } from './meta';
 import { frenchCurriculum } from './curriculum';
@@ -13,7 +14,7 @@ export const frenchPack: LanguagePack = {
   deck: frenchDeck,
   stories: frenchStories,
   conjugation: frenchConjugation,
-  grammarDrills: frenchGrammarDrills,
+  grammarDrills: withGrammarEnglish('fr', frenchGrammarDrills),
   shadowing: frenchShadowing,
   roleplays: frenchRoleplays
 };

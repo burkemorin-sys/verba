@@ -29,6 +29,7 @@ import { GamesHub } from './GamesHub';
 import { GameHighScores } from '../types';
 import { VocabItem } from '../engine/vocabGames';
 import { SlangPanel } from './SlangPanel';
+import { GrammarEnglishNote } from './GrammarEnglishNote';
 
 export type LabSubTab = 'conjugation' | 'grammar' | 'shadowing' | 'roleplay' | 'weakspots' | 'checkpoints' | 'games' | 'slang';
 
@@ -892,6 +893,7 @@ const GrammarDrillsPanel: React.FC<{
               <div className={`feedback-box ${picked === q.correctIndex ? 'ok' : 'err'}`}>
                 <strong>{picked === q.correctIndex ? 'Correct! ' : 'Not quite. '}</strong>
                 {resolveDialect(q.explanation, dialect.id)}
+                <GrammarEnglishNote q={q} dialectId={dialect.id} langId={pack.meta.id} />
               </div>
               <button
                 className="btn btn-primary btn-full"

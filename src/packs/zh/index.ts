@@ -1,3 +1,4 @@
+import { withGrammarEnglish } from '../../engine/grammarEnglish';
 import { LanguagePack } from '../../types';
 import { mandarinMeta, mandarinPlacement } from './meta';
 import { mandarinCurriculum } from './curriculum';
@@ -34,7 +35,7 @@ export const mandarinPack: LanguagePack = {
     ...mandarinStoriesMastery
   ],
   conjugation: mandarinConjugation,
-  grammarDrills: mandarinGrammarDrills,
+  grammarDrills: withGrammarEnglish('zh', mandarinGrammarDrills),
   shadowing: mandarinShadowing,
   roleplays: mandarinRoleplays
 };

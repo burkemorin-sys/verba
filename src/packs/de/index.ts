@@ -1,3 +1,4 @@
+import { withGrammarEnglish } from '../../engine/grammarEnglish';
 import { enrichCurriculumExercises } from '../../engine/lessonEnrich';
 import { LanguagePack } from '../../types';
 import { germanMeta, germanPlacement } from './meta';
@@ -14,7 +15,7 @@ export const germanPack: LanguagePack = {
   deck: germanDeck,
   stories: germanStories,
   conjugation: germanConjugation,
-  grammarDrills: germanGrammarDrills,
+  grammarDrills: withGrammarEnglish('de', germanGrammarDrills),
   shadowing: germanShadowing,
   roleplays: germanRoleplays
 };

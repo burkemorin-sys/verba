@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AudioSpeed, CEFRLevel, DialectOption, LanguagePack, LanguageProgress } from '../types';
+import { AudioSpeed, CEFRLevel, DialectOption, GrammarQuestion, LanguagePack, LanguageProgress } from '../types';
+import { GrammarEnglishNote } from './GrammarEnglishNote';
 import { GradeResult, gradeTypedAnswer, resolveDialect, stripAccents, todayKey } from '../engine/text';
 import { speech } from '../engine/speech';
 import { applyStudentGender } from '../engine/gender';
@@ -21,6 +22,8 @@ interface CheckpointQuestion {
   expected?: string;
   acceptedAnswers?: string[];
   explanation: string;
+  /** Source grammar-drill question (Lab grammar), used to show its English after answering. */
+  grammar?: GrammarQuestion;
 }
 
 interface Props {
@@ -99,7 +102,8 @@ function buildCheckpointExam(pack: LanguagePack, level: CEFRLevel, dialectId: st
         context: q.sentence ? applyStudentGender(resolveDialect(q.sentence, dialectId), gender, langId) : undefined,
         options: q.options,
         correctIndex: q.correctIndex,
-        explanation: resolveDialect(q.explanation, dialectId)
+        explanation: resolveDialect(q.explanation, dialectId),
+        grammar: q
       });
     }
   }
@@ -516,6 +520,9 @@ export const CefrCheckpointView: React.FC<Props> = ({
                     : `Answer: ${checked.grade.expected}`}
                 </div>
                 <div>{checked.explanation}</div>
+                {current.grammar && (
+                  <GrammarEnglishNote q={current.grammar} dialectId={dialect.id} langId={pack.meta.id} />
+                )}
               </div>
               <button className="btn btn-primary btn-full" onClick={handleNext} data-testid="cp-next">
                 {qIdx + 1 < exam.length ? 'Next Question' : 'See Exam Result'}
