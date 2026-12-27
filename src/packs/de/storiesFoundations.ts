@@ -1,3 +1,4 @@
+import { DE_STORY_GLOSSES } from './storyGlosses';
 import { Story, StorySentence, StoryToken } from '../../types';
 
 export interface LexEntry {
@@ -240,7 +241,10 @@ export function tokenizeDe(text: string, extraLex: Record<string, LexEntry> = {}
     if (!/[A-Za-zÄÖÜäöüß]/.test(p)) return { text: p, punct: true };
     const k = p.toLowerCase();
     const hit = extraLex[k] || DE_CORE_LEX[k];
-    return hit ? { text: p, ...hit } : { text: p, lemma: p, pos: /^[A-ZÄÖÜ]/.test(p) ? 'n.' : 'word', en: p };
+    if (hit) return { text: p, ...hit };
+    const curated = DE_STORY_GLOSSES[k];
+    if (curated) return { text: p, ...curated };
+    return { text: p, lemma: p, pos: /^[A-ZÄÖÜ]/.test(p) ? 'n.' : 'word', en: p };
   });
 }
 

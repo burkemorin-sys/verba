@@ -209,7 +209,7 @@ export function extractVocabPool(pack: LanguagePack, dialectId: string): VocabIt
         const pos = (tok.pos || '').toLowerCase().trim();
         // Skip tiny function words (articles, prepositions, etc.) when shorter than 4 chars
         if (!isHanzi && SKIP_POS.has(pos) && tok.text.trim().length < 4) continue;
-        if (pos === 'prop. n.') continue;
+        if (pos === 'prop. n.' || pos === 'func.') continue;
         // Prefer lemma for nouns/adjectives/verbs when clean, else surface text
         const display = tok.text.trim();
         addItem(display, tok.en, story.level, { pinyin: tok.pinyin, pos: tok.pos });

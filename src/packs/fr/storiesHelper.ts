@@ -1,4 +1,5 @@
 import { CEFRLevel, Story, StorySentence, StoryToken } from '../../types';
+import { FR_STORY_GLOSSES } from './storyGlosses';
 
 export interface LexEntry {
   lemma: string;
@@ -199,6 +200,13 @@ export function tokenizeFr(
     }
     const lower = raw.toLowerCase();
     const afterApos = lower.includes('’') ? lower.split('’').pop()! : lower.includes("'") ? lower.split("'").pop()! : lower;
+    const norm = lower.replace(/'/g, '’');
+    const curated = FR_STORY_GLOSSES[norm];
+    const exact = extraLex?.[lower] || FR_LEX[lower];
+    // A curated full-form gloss wins over an elision fallback (l’été must not inherit été = been).
+    if (curated && (!exact || norm === 'l’été')) {
+      return { text: raw, lemma: curated.lemma, pos: curated.pos, en: curated.en };
+    }
     const hit =
       extraLex?.[lower] ||
       extraLex?.[afterApos] ||

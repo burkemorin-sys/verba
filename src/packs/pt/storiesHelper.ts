@@ -1,3 +1,4 @@
+import { PT_STORY_GLOSSES } from './storyGlosses';
 import { CEFRLevel, DialectText, Story, StorySentence, StoryToken } from '../../types';
 
 export interface PtLexEntry {
@@ -214,7 +215,10 @@ export function tokPt(text: string, extraLex?: Record<string, PtLexEntry>): Stor
     if (!/^[A-Za-zÁÂÃÀÇÉÊÍÓÔÕÚáâãàçéêíóôõú-]+$/.test(p) || p === '-' || p === '—') return { text: p, punct: true };
     const low = p.toLowerCase();
     const e = extraLex?.[low] || PORTUGUESE_CORE_LEX[low];
-    return e ? { text: p, ...e } : { text: p, lemma: low, pos: 'word', en: p };
+    if (e) return { text: p, ...e };
+    const curated = PT_STORY_GLOSSES[low];
+    if (curated) return { text: p, ...curated };
+    return { text: p, lemma: low, pos: 'word', en: p };
   });
 }
 
